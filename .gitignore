@@ -1,0 +1,38 @@
+# Reading material is kept locally and referenced through PAPERS.md.
+*.pdf
+*.djvu
+*.url
+
+# Private or large research data.
+data/
+raw_data/
+artifacts/
+*.parquet
+*.feather
+*.arrow
+*.csv.gz
+*.jsonl.gz
+
+# Local configuration and credentials.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python and notebooks.
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# Editors and operating systems.
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini
