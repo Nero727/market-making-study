@@ -12,8 +12,9 @@ merge, or begin live trading without operator approval.
 
 ## Current milestone: Phase 1 — market factsheet
 
-Branch: `fable/phase-1-market-factsheet`
-Working copy: `../Quant_Market_Making_Study_Fable` (Git worktree)
+Working copy: this repository (`Quant_Market_Making_Study`, single checkout,
+branch `main`; the earlier `fable/*` worktree topology was retired at operator
+request on 2026-08-04).
 
 Sequence:
 

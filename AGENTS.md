@@ -6,14 +6,21 @@ inside a task without explicit operator approval recorded in Git.
 
 ## Roles
 
-- **Fable** — the research lead session. Works only in the
-  `Quant_Market_Making_Study_Fable` worktree on a `fable/*` branch.
-- **Sol** — adversarial reviewer and certifier (separate Codex session). Specs and
-  deliverables go to Sol for review; Sol's rulings are binding for locked artifacts.
+- **Fable** — the research lead session. Works in this repository
+  (`Quant_Market_Making_Study` is the single checkout, on `main`).
+- **Sol** — adversarial reviewer (dedicated Codex session). Findings and
+  deliverables go to Sol for audit before they are pushed or treated as locked.
 - **Operator** — approves pushes, merges, scope changes, and anything live.
 
-Never run two write-capable agents against the same checkout. The main checkout
-(`Quant_Market_Making_Study`) stays on `main` as the review copy.
+Only one write-capable agent session works in this checkout at a time.
+
+## Working mode (operator reframe, 2026-08-04)
+
+This study is a **ground-up analysis the operator can understand and follow**.
+v10 data files are acceptable as inputs; v10 results, labels, and conclusions
+are never imported — re-derive everything, and use prior labels only as
+cross-checks. Deliverables are readable, well-commented scripts plus
+plain-language reports tied to the operator's reading progress.
 
 ## Hard data rules (from `DATA_MAP.md` in the PolyBot root — the canonical contract)
 
