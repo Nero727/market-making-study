@@ -7,6 +7,8 @@
 data/
 raw_data/
 artifacts/
+# Volatile run provenance — outside the deterministic output set.
+**/outputs/volatile/
 *.parquet
 *.feather
 *.arrow
