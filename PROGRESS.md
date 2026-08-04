@@ -104,6 +104,14 @@ Last updated: 2026-08-04
   contested" framing was a precedence artifact); decision medians now
   disclose their 1,267/452 denominators; winner check reframed as a
   label-consistency diagnostic. Submitted as QMS #9.
+- 2026-08-04 — QMS #9: **REVISE, report-only** — implementation and outputs
+  fully passed (independent reconstruction matched every checked row;
+  190/39 confirmed); three wording defects (middle-heavy decomposition
+  183/6/1 and 36/2/1 → 7/3 non-whipsaw; operational decision phrasing;
+  duration as untested hypothesis). Fixed as report revision 3 (59adaa1).
+- 2026-08-04 — 🏁 **QMS #10: APPROVE.** `main` pushed to origin at 59adaa1.
+  The categorisation is the study's first Sol-audited, published analysis.
+- **Next: spread & depth study alongside Harris ch. 13–14.**
 
 ## Current checkpoint
 
