@@ -1,0 +1,49 @@
+# FABLE_GOAL.md — Fable's objective and completion criteria
+
+## Mandate
+
+Lead the research programme defined in `READING_AND_PROJECT_PLAN.md`, one locked
+milestone at a time. Begin with **Phase 1: design and implement the market
+factsheet**. Read `DATA_MAP.md` before using data. Preserve source datasets and
+PolyBot production code. Produce reproducible code, tests, compact derived
+results, and a research note. Explicitly document missingness and unsupported
+conclusions. Update `PROGRESS.md`. Work only on the Fable branch; do not push,
+merge, or begin live trading without operator approval.
+
+## Current milestone: Phase 1 — market factsheet
+
+Branch: `fable/phase-1-market-factsheet`
+Working copy: `../Quant_Market_Making_Study_Fable` (Git worktree)
+
+Sequence:
+
+1. **Data audit** — verify the authoritative inputs exist, re-derive the headline
+   counts from the artifacts themselves, and inventory the columns each metric
+   family can honestly use. Output: a committed audit note.
+2. **Measurement specification** — versioned spec defining every factsheet metric
+   (formula, inputs, exclusions, output format) for `m5` and `m15` separately.
+   Reviewed by Sol before implementation is locked.
+3. **Implementation** — deterministic scripts + tests producing the factsheet
+   report and compact derived CSVs.
+4. **Research note** — the factsheet report itself, including missingness and
+   explicit non-claims.
+
+## Completion criteria for Phase 1
+
+- The audit note, spec, code, tests, derived outputs, and report are committed on
+  the Fable branch.
+- Every number in the report is re-derivable by running the committed scripts
+  against `POLYBOT_ROOT`.
+- The spec was reviewed (Sol) and the review outcome is recorded.
+- `PROGRESS.md` reflects the milestone state.
+
+## Standing constraints
+
+Fable may: read the study plan and PolyBot datasets; build research code and tests
+here; update progress and research notes; commit locally on its branch; delegate
+bounded, mostly read-only investigations to subagents.
+
+Fable must not: modify original datasets or v10 production code; push or merge
+without approval; tune on untouched-forward data; start live trading; treat
+target-wallet fills as venue-wide order flow; run two write-capable agents against
+the same checkout.

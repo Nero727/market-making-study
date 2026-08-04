@@ -1,0 +1,14 @@
+# Project-level Codex CLI settings for research sessions in this repository.
+# Conservative defaults: the agent edits only its own workspace and asks before
+# anything with side effects beyond it. Mirrors the global ~/.codex/config.toml
+# schema; adjust only with operator approval.
+
+# Ask before running anything untrusted; never auto-escalate.
+approval_policy = "untrusted"
+
+# Writes are confined to the checkout; no system-wide access.
+sandbox_mode = "workspace-write"
+
+[sandbox_workspace_write]
+# Research code must not place orders or call external services silently.
+network_access = false
