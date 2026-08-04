@@ -62,6 +62,15 @@ Last updated: 2026-08-04
   pos_pnl_rate primary), spec v0.5, audit Rev5 (four-way invalid counts +
   zero-spread + full-pass ratio check, all re-derived and matching QMS #4).
   Submitted as QMS #5.
+- 2026-08-04 — QMS #5 (header-verified): **REVISE**, 4 findings; §5 items
+  all accepted. Substantive: post-resolution snapshots (16,974 m5 / 6,054
+  m15, up to ~31 s late, mins_left clipped to 0.0) contaminate the
+  analytical population → nominal-window rule dictated; m15 F7 gate 466→465.
+- 2026-08-04 — REV6 built: analytical-population definition + full new gate
+  table (all re-derived, matching), coverage_post_end_overrun_s, post-end/
+  pre-start/degenerate-window count identities, n_observations semantics
+  bound, both unfiltered sell diagnostics exempted, audit editorial fixes.
+  Submitted as QMS #6.
 
 ## Current checkpoint
 

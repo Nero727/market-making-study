@@ -1,6 +1,6 @@
 {
   "artifact": "output_identifier_manifest",
-  "spec_version": "v0_5",
+  "spec_version": "v0_6",
   "normative": true,
   "csv_columns": ["family", "market", "metric", "segment_axis", "segment", "statistic", "basis", "variant", "leg", "side", "unit", "status", "value", "n_windows", "n_observations", "undefined_replicates", "ci_lo", "ci_hi"],
   "primary_key": ["family", "market", "metric", "segment_axis", "segment", "statistic", "basis", "variant", "leg", "side"],
@@ -63,7 +63,8 @@
       "stale_time_share": {"unit": "fraction", "axes": ["all"], "legs": ["none"], "sides": ["none"], "stats": "share", "bases": ["primary", "pooled"], "variants": ["thr5", "thr10", "thr30", "thr60"]},
       "observed_span_s": {"unit": "seconds", "axes": ["all"], "legs": ["none"], "sides": ["none"], "stats": "dist", "bases": ["primary"], "variants": ["none"]},
       "coverage_first_gap_s": {"unit": "seconds", "axes": ["all"], "legs": ["none"], "sides": ["none"], "stats": "dist", "bases": ["primary"], "variants": ["none"]},
-      "coverage_last_gap_s": {"unit": "seconds", "axes": ["all"], "legs": ["none"], "sides": ["none"], "stats": "dist", "bases": ["primary"], "variants": ["none"]}
+      "coverage_last_gap_s": {"unit": "seconds", "axes": ["all"], "legs": ["none"], "sides": ["none"], "stats": "dist", "bases": ["primary"], "variants": ["none"]},
+      "coverage_post_end_overrun_s": {"unit": "seconds", "axes": ["all"], "legs": ["none"], "sides": ["none"], "stats": "dist", "bases": ["primary"], "variants": ["none"]}
     }},
     "f06": {"markets": ["m5", "m15"], "metrics": {
       "prob_time_share": {"unit": "fraction", "axes": ["prob"], "legs": ["none"], "sides": ["none"], "stats": "share", "bases": ["primary", "pooled"], "variants": ["cap1", "cap5", "cap10", "cap60"]},
@@ -87,6 +88,11 @@
       "dup_key_count": {"unit": "count", "axes": ["all"], "legs": ["none"], "sides": ["none"], "stats": "count", "bases": ["none"], "variants": ["none"]},
       "excess_row_count": {"unit": "count", "axes": ["all"], "legs": ["none"], "sides": ["none"], "stats": "count", "bases": ["none"], "variants": ["none"]},
       "snapshot_count": {"unit": "count", "axes": ["all"], "legs": ["none"], "sides": ["none"], "stats": "count", "bases": ["none"], "variants": ["none"]},
+      "analytical_snapshot_count": {"unit": "count", "axes": ["all"], "legs": ["none"], "sides": ["none"], "stats": "count", "bases": ["none"], "variants": ["none"]},
+      "pre_start_row_count": {"unit": "count", "axes": ["all"], "legs": ["none"], "sides": ["none"], "stats": "count", "bases": ["none"], "variants": ["none"]},
+      "post_end_row_count": {"unit": "count", "axes": ["all"], "legs": ["none"], "sides": ["none"], "stats": "count", "bases": ["none"], "variants": ["none"]},
+      "post_end_window_count": {"unit": "count", "axes": ["all"], "legs": ["none"], "sides": ["none"], "stats": "count", "bases": ["none"], "variants": ["none"]},
+      "updates_per_min_undefined_window_count": {"unit": "count", "axes": ["all"], "legs": ["none"], "sides": ["none"], "stats": "count", "bases": ["none"], "variants": ["none"]},
       "d5_integrity_refused_count": {"unit": "count", "axes": ["all"], "legs": ["up", "dn"], "sides": ["none"], "stats": "count", "bases": ["none"], "variants": ["none"]},
       "d5_missing_count": {"unit": "count", "axes": ["all"], "legs": ["up", "dn"], "sides": ["none"], "stats": "count", "bases": ["none"], "variants": ["none"]},
       "d5_boundary_count": {"unit": "count", "axes": ["all"], "legs": ["up", "dn"], "sides": ["none"], "stats": "count", "bases": ["none"], "variants": ["none"]},
@@ -131,8 +137,8 @@
     }}
   },
   "row_semantics": {
-    "sell_side_behavior_note": "All f09 rows with side=sell except taker_sell_phantom_share are computed on the role=MAKER subset per DATA_MAP rule 2.",
-    "n_columns": "n_windows = eligible-window count W; n_observations = raw observation count. Both are required on every dist and share row; n_observations is empty on window-scalar rows where it would equal n_windows.",
+    "sell_side_behavior_note": "All f09 rows with side=sell except the two unfiltered diagnostics sell_maker_share_unfiltered and taker_sell_phantom_share are computed on the role=MAKER subset per DATA_MAP rule 2.",
+    "n_columns": "n_windows = eligible-window count W; n_observations = raw observation count (for duration-weighted shares: the contributing inter-snapshot interval count). Every dist or share row reports BOTH counts; for per-window distributions/shares, n_observations = n_windows. Empty n_observations is permitted only for scalar and count statistic sets where no observation population applies.",
     "status": "ok = defined value (CI columns populated only where ci_rule applies); ci_unavailable = value defined, CI not (undefined_replicates set); undefined = no value (value empty).",
     "numbers": "Negative zero is normalized to 0; nonfinite values are refused (build failure); Decimal values are rendered in fixed-point notation with redundant trailing zeros stripped, never exponent form; floats use shortest round-trip repr."
   },

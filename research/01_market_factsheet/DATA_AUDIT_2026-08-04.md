@@ -1,11 +1,12 @@
-# Phase 1 data audit — 2026-08-04 (Revision 5)
+# Phase 1 data audit — 2026-08-04 (Revision 6)
 
 Author: Fable (research lead session). Status: audit note; scope limited to what
 was actually checked, stated per item below.
 
-Revision 5 applies the Sol QMS dispatch #4 findings (Revision 4 is preserved
-byte-exact at study-repo commit `7b34cdfcbbdc4d45c93f780185567476e76a84cd`;
-Revision 3 at `88eb80e184fb5e625ca3cfad312ee43783ef13f5`; Revision 2 at
+Revision 6 applies the Sol QMS dispatch #5 findings (Revision 5 is preserved
+byte-exact at study-repo commit `d742ce00f58a8db3cc6fc6beece6b70750ae32f8`;
+Revision 4 at `7b34cdfcbbdc4d45c93f780185567476e76a84cd`; Revision 3 at
+`88eb80e184fb5e625ca3cfad312ee43783ef13f5`; Revision 2 at
 `66fd12f8c153b55d957ea7c0307cb0e01b088b45`; Revision 1 at
 `3509320a43dc4d88da4c07001453663853465564`).
 
@@ -144,7 +145,7 @@ Full headers for all checked files are in `outputs/data_inventory_audit.json`
   positive; m15 $79,163.09 with 287 of 478. These match Sol's #167 figures and
   are the F10 run-time gates.
 
-## 8. Revision-4 derivations (all computed 2026-08-04)
+## 8. Derivations, Revisions 4–6 (all computed 2026-08-04)
 
 **Per-leg invalid snapshot counts** (F6 unobserved-invalid drivers;
 discrepancy RESOLVED by QMS #4 finding 1: the #169 figures were
@@ -176,6 +177,31 @@ independent full pass (~2.25e-16).
 17 runtime inputs are pinned in `input_identity_manifest.json` (hashed
 2026-08-04); the build refuses to run on any mismatch.
 
+**Analytical population under the nominal-window rule** (QMS #5 finding 1,
+all re-derived 2026-08-04 and matching Sol's figures). The tape contains
+deduplicated snapshots strictly after nominal resolution — their `mins_left`
+is clipped to 0.0, so unbounded they would contaminate the final TTR bucket
+and the F6/F7 populations. Under
+`window_ts ≤ ts_unix ≤ window_ts + duration` (300 s m5 / 900 s m15,
+inclusive end):
+
+| figure | m5 | m15 |
+|---|---:|---:|
+| pre-start rows | 0 | 0 |
+| post-end rows | 16,974 | 6,054 |
+| post-end windows | 1,216 | 428 |
+| max lateness | 31 s | 30 s |
+| analytical snapshots | 349,320 | 372,996 |
+| invalid `up` / `dn` leg | 29,879 / 29,881 | 29,293 / 29,285 |
+| neither leg valid | 29,835 | 29,264 |
+| not both legs valid | 29,925 | 29,314 |
+| F7 eligible windows (≥30 one-second returns) | 1,317 | **465** |
+| windows with < 2 analytical snapshots | 0 | 0 |
+
+The m15 F7 retention gate changed from 466 to 465 with this population fix.
+The full-D1 four-way counts in the table above this section remain valid as
+**ingestion diagnostics**; the analytical gates are these.
+
 **F9 field domains** (full passes over both Dune files): `side` values exactly
 `{BUY, SELL}`; `role` exactly `{MAKER, TAKER}`; 0 rows with a `fill_time` not
 matching `YYYY-MM-DD HH:MM:SS.000 UTC`; 0 rows with any empty
@@ -189,10 +215,8 @@ Distance to the nearest 0.001 multiple: m15 — 86,222 rows > 1e-9, 12,120
 > 1e-6, 7,225 > 1e-4, max 0.0005; m5 — 53,969 / 9,235 / 5,651, max 0.0005.
 So some deviation is float noise (the m5 minimum above) and thousands of rows
 are genuinely off-grid: a blanket rounding rule would corrupt real values.
-On 2,000-row samples of each file, `usdc_amount / shares` equals
-`effective_price` to < 1e-9 in 2,000/2,000 rows (sample evidence, not a
-population claim): the exact rational `usdc_amount/shares` is the candidate
-noise-free canonical fill price (spec v0.4 §5 puts this to Sol).
+The canonical fill price is the exact rational `usdc_amount/shares`, ruled in
+at QMS #4 §5.2 and verified by the full-population cross-check below.
 
 **Regime-file coverage and identity** (joined to the `window_index.csv`
 roster on `(market, window_ts)`, then `question` compared): m15 file has 415
