@@ -71,6 +71,18 @@ Last updated: 2026-08-04
   pre-start/degenerate-window count identities, n_observations semantics
   bound, both unfiltered sell diagnostics exempted, audit editorial fixes.
   Submitted as QMS #6.
+- 2026-08-04 — QMS #6 (header-verified): **REVISE** on three textual items
+  only (stale 466 gate paragraph; spec-header manifest status; one
+  cross-reference direction); measurement contract ruled substantively
+  correct; pre_start_row_count accepted. Fixed as REV6b (a26ea4b), QMS #7.
+- 2026-08-04 — 🏁 **QMS #7 (header-verified): APPROVE WITHOUT AMENDMENTS.**
+  Approved frozen commit `a26ea4b1425ce97398e2c487898e39af136f11f7`. Both
+  branches pushed to origin per operator instruction. Scope, quoted:
+  implementation may proceed against the approved specification; **factsheet
+  numbers remain provisional until the implementation and generated outputs
+  return for lock review.**
+- **Next step: implement `build_factsheet.py` + tests against spec v0.6 and
+  the two manifests; submit implementation + generated outputs for lock.**
 
 ## Current checkpoint
 
