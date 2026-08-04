@@ -1,0 +1,463 @@
+{
+  "script": "research/01_market_factsheet/audit_data_inventory.py",
+  "polybot_root_valid": true,
+  "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+  "authoritative_files": [
+    {
+      "path": "data/overlap_data_complete/event_tape_full.csv.gz",
+      "exists": true,
+      "bytes": 15653225
+    },
+    {
+      "path": "data/overlap_data_complete/window_index.csv",
+      "exists": true,
+      "bytes": 218100
+    },
+    {
+      "path": "data/overlap_data_complete/his_token_usdc_ledger_overlap_q7690216.csv",
+      "exists": true,
+      "bytes": 2211253
+    },
+    {
+      "path": "data/overlap_data_complete/true_per_window_ledger.csv",
+      "exists": true,
+      "bytes": 59412
+    },
+    {
+      "path": "data/overlap_data_complete/true_per_window_ledger_5min.csv",
+      "exists": true,
+      "bytes": 163100
+    },
+    {
+      "path": "data/overlap_data/outcomes.csv",
+      "exists": true,
+      "bytes": 537222
+    },
+    {
+      "path": "data/overlap_data/ctf_per_condition.csv",
+      "exists": true,
+      "bytes": 569289
+    },
+    {
+      "path": "data/overlap_data/ctf_redeem.csv",
+      "exists": true,
+      "bytes": 2728236
+    },
+    {
+      "path": "data/dune_0x8dxd_5min_ctf_per_condition.csv",
+      "exists": true,
+      "bytes": 1414184
+    },
+    {
+      "path": "data/dune_0x8dxd_15min_backfill.csv",
+      "exists": true,
+      "bytes": 309156255
+    },
+    {
+      "path": "data/dune_0x8dxd_5min_fills.csv",
+      "exists": true,
+      "bytes": 164529562
+    },
+    {
+      "path": "data/overlap_data/m15_book_overlap.csv.gz",
+      "exists": true,
+      "bytes": 118314147
+    },
+    {
+      "path": "data/overlap_data/m5_book_overlap.csv.gz",
+      "exists": true,
+      "bytes": 18464762
+    },
+    {
+      "path": "data/overlap_data_complete/completeness_audit_all_overlap_windows.csv",
+      "exists": true,
+      "bytes": 279201
+    },
+    {
+      "path": "data/overlap_data_complete/completeness_audit_5min.csv",
+      "exists": true,
+      "bytes": 375789
+    }
+  ],
+  "quarantined_present_and_excluded": [
+    {
+      "path": "data/_QUARANTINE_clipped_do_not_use",
+      "exists": true,
+      "files": 3,
+      "bytes": 77682985
+    },
+    {
+      "path": "v10/fill_behavior_enriched.csv",
+      "exists": true,
+      "bytes": 556389659
+    }
+  ],
+  "stage0d": {
+    "path": "v10/data/stage0d_book_capture_2026-05-21",
+    "exists": true,
+    "files": 14,
+    "bytes": 1295828182
+  },
+  "headers": {
+    "data/overlap_data_complete/window_index.csv": [
+      "market",
+      "window_ts",
+      "question",
+      "winner",
+      "pnl",
+      "pair_cost",
+      "comp_winner",
+      "sellback",
+      "n_book",
+      "n_buy",
+      "n_sell",
+      "buy_usd",
+      "redeem_usd"
+    ],
+    "data/overlap_data_complete/his_token_usdc_ledger_overlap_q7690216.csv": [
+      "token_id",
+      "dir",
+      "cp_class",
+      "n_txs",
+      "shares",
+      "shares_unpriced",
+      "shares_exact",
+      "usdc_exact",
+      "usdc_alloc"
+    ],
+    "data/overlap_data_complete/true_per_window_ledger.csv": [
+      "question",
+      "span_min",
+      "pnl",
+      "buy_usd",
+      "cash_in",
+      "terminal",
+      "w_vwap",
+      "l_vwap",
+      "pair_cost",
+      "comp_winner",
+      "sellback",
+      "w_resid",
+      "l_resid",
+      "neg_resid_flag"
+    ],
+    "data/overlap_data_complete/true_per_window_ledger_5min.csv": [
+      "question",
+      "span_min",
+      "pnl",
+      "buy_usd",
+      "cash_in",
+      "terminal",
+      "w_vwap",
+      "l_vwap",
+      "pair_cost",
+      "comp_winner",
+      "sellback",
+      "w_resid",
+      "l_resid",
+      "neg_resid_flag"
+    ],
+    "data/overlap_data/outcomes.csv": [
+      "condition_id",
+      "winning_outcome",
+      "winning_slot",
+      "payout_0",
+      "payout_1",
+      "outcome_slot_count",
+      "resolution_time",
+      "oracle",
+      "question",
+      "slug"
+    ],
+    "data/overlap_data/ctf_per_condition.csv": [
+      "condition_id",
+      "question",
+      "slug",
+      "self_split_amount",
+      "operator_split_amount",
+      "self_merge_amount",
+      "redeem_payout_usdc",
+      "split_count",
+      "merge_count",
+      "redeem_count",
+      "winning_outcome",
+      "winning_slot",
+      "resolution_time",
+      "first_event_time",
+      "last_event_time"
+    ],
+    "data/overlap_data/ctf_redeem.csv": [
+      "event_type",
+      "event_source",
+      "block_time",
+      "block_number",
+      "tx_hash",
+      "evt_index",
+      "condition_id",
+      "payout_raw",
+      "payout_usdc",
+      "collateral_token",
+      "raw_data",
+      "question",
+      "slug"
+    ],
+    "data/dune_0x8dxd_5min_ctf_per_condition.csv": [
+      "condition_id",
+      "question",
+      "slug",
+      "self_split_amount",
+      "operator_split_amount",
+      "self_merge_amount",
+      "redeem_payout_usdc",
+      "split_count",
+      "merge_count",
+      "redeem_count",
+      "winning_outcome",
+      "winning_slot",
+      "resolution_time",
+      "first_event_time",
+      "last_event_time"
+    ],
+    "data/dune_0x8dxd_15min_backfill.csv": [
+      "fill_time",
+      "block_number",
+      "evt_index",
+      "tx_hash",
+      "order_hash",
+      "role",
+      "counterparty",
+      "side",
+      "token_id",
+      "maker_asset_id",
+      "taker_asset_id",
+      "maker_amount",
+      "taker_amount",
+      "shares",
+      "usdc_amount",
+      "effective_price",
+      "fee_usdc",
+      "token_outcome_name",
+      "question",
+      "event_market_name"
+    ],
+    "data/dune_0x8dxd_5min_fills.csv": [
+      "fill_time",
+      "block_number",
+      "evt_index",
+      "tx_hash",
+      "order_hash",
+      "role",
+      "counterparty",
+      "side",
+      "token_id",
+      "maker_asset_id",
+      "taker_asset_id",
+      "maker_amount",
+      "taker_amount",
+      "shares",
+      "usdc_amount",
+      "effective_price",
+      "fee_usdc",
+      "token_outcome_name",
+      "question",
+      "event_market_name"
+    ],
+    "data/overlap_data/m15_book_overlap.csv.gz": [
+      "segment",
+      "timestamp",
+      "datetime_utc",
+      "binance_btc",
+      "coinbase_btc",
+      "avg_btc",
+      "m15_slug",
+      "m15_window_ts",
+      "m15_window_start_price",
+      "m15_mins_left",
+      "m15_up_bid",
+      "m15_up_ask",
+      "m15_down_bid",
+      "m15_down_ask",
+      "m15_fv_up",
+      "m15_fv_down",
+      "m15_up_depth_bids",
+      "m15_up_depth_asks",
+      "m15_down_depth_bids",
+      "m15_down_depth_asks"
+    ],
+    "data/overlap_data/m5_book_overlap.csv.gz": [
+      "segment",
+      "timestamp",
+      "datetime_utc",
+      "binance_btc",
+      "coinbase_btc",
+      "avg_btc",
+      "m5_slug",
+      "m5_window_ts",
+      "m5_window_start_price",
+      "m5_mins_left",
+      "m5_up_bid",
+      "m5_up_ask",
+      "m5_down_bid",
+      "m5_down_ask",
+      "m5_fv_up",
+      "m5_fv_down"
+    ],
+    "data/overlap_data_complete/completeness_audit_all_overlap_windows.csv": [
+      "question",
+      "slug",
+      "window_ts",
+      "window_start_utc",
+      "day",
+      "winner",
+      "deploy_usdc",
+      "redeem_usdc",
+      "ratio",
+      "missing_winner_shares",
+      "reconstructed_terminal_winner_shares",
+      "reconstructed_terminal_loser_shares",
+      "sell_clip_pct",
+      "clipped_sell_shares",
+      "total_sell_shares",
+      "buy_cash",
+      "sell_cash",
+      "sim_total_pnl",
+      "redeem_substituted_total_pnl",
+      "realized_sell_pnl",
+      "settle_pnl",
+      "raw_cost_up",
+      "raw_cost_dn",
+      "terminal_cost_up",
+      "terminal_cost_dn",
+      "terminal_shares_up",
+      "terminal_shares_dn",
+      "gross_buy_shares_up",
+      "gross_buy_shares_dn",
+      "gross_buy_cash_up",
+      "gross_buy_cash_dn",
+      "gross_sell_shares_up",
+      "gross_sell_shares_dn",
+      "gross_sell_cash_up",
+      "gross_sell_cash_dn",
+      "maker_buy_notional_share",
+      "buy_fill_count",
+      "sell_fill_count",
+      "clipped_sell_events",
+      "complete"
+    ],
+    "data/overlap_data_complete/completeness_audit_5min.csv": [
+      "question",
+      "slug",
+      "window_ts",
+      "window_start_utc",
+      "day",
+      "winner",
+      "deploy_usdc",
+      "redeem_usdc",
+      "ratio",
+      "buy_cash",
+      "sell_cash",
+      "realized_sell_pnl",
+      "settle_pnl",
+      "pair_cost",
+      "comp_winner",
+      "w_vwap",
+      "l_vwap",
+      "sellback",
+      "terminal_shares_up",
+      "terminal_shares_dn",
+      "gross_buy_shares_up",
+      "gross_buy_shares_dn",
+      "gross_sell_shares_up",
+      "gross_sell_shares_dn",
+      "gross_buy_cash_up",
+      "gross_buy_cash_dn",
+      "gross_sell_cash_up",
+      "gross_sell_cash_dn",
+      "maker_buy_notional_share",
+      "buy_fill_count",
+      "sell_fill_count",
+      "neg_resid_flag",
+      "complete"
+    ]
+  },
+  "row_counts": {
+    "data/overlap_data_complete/window_index.csv": 1798,
+    "data/overlap_data_complete/true_per_window_ledger.csv": 478,
+    "data/overlap_data_complete/true_per_window_ledger_5min.csv": 1320
+  },
+  "event_tape": {
+    "path": "data/overlap_data_complete/event_tape_full.csv.gz",
+    "columns": [
+      "market",
+      "window_ts",
+      "question",
+      "winner",
+      "etype",
+      "ts_unix",
+      "mins_left",
+      "side",
+      "role",
+      "leg",
+      "price",
+      "shares",
+      "usd",
+      "up_bid",
+      "up_ask",
+      "dn_bid",
+      "dn_ask",
+      "btc",
+      "pnl",
+      "pair_cost",
+      "comp_winner",
+      "sellback",
+      "buy_usd",
+      "exch_sell_usd",
+      "burn_usd",
+      "terminal_usd",
+      "redeem_usd"
+    ],
+    "data_rows": 2078931,
+    "etype_counts": {
+      "BOOK": 1631536,
+      "BUY": 249617,
+      "SELL": 195980,
+      "WINDOW": 1798
+    },
+    "etype_counts_by_market": {
+      "m15": {
+        "BOOK": 829058,
+        "BUY": 80239,
+        "SELL": 66706,
+        "WINDOW": 478
+      },
+      "m5": {
+        "BOOK": 802478,
+        "BUY": 169378,
+        "SELL": 129274,
+        "WINDOW": 1320
+      }
+    },
+    "windows_by_market": {
+      "m15": 478,
+      "m5": 1320
+    },
+    "windows_without_book_by_market": {
+      "m15": [
+        "1772460000",
+        "1772561700",
+        "1772562600",
+        "1772643600",
+        "1772644500",
+        "1773346500",
+        "1773743400",
+        "1774134000",
+        "1774134900",
+        "1774135800"
+      ],
+      "m5": []
+    },
+    "book_prices_all_on_0.001_grid": true,
+    "book_price_min": "0.0",
+    "book_price_max": "1.0"
+  }
+}
