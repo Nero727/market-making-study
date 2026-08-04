@@ -83,6 +83,15 @@ Last updated: 2026-08-04
   return for lock review.**
 - **Next step: implement `build_factsheet.py` + tests against spec v0.6 and
   the two manifests; submit implementation + generated outputs for lock.**
+- 2026-08-04 — **Operator reframe: the study is a ground-up, followable
+  analysis track. v10 data files are acceptable as inputs; results are
+  re-derived, never imported.** First deliverable done:
+  `research/02_market_categorisation/` — readable script + report. Headline:
+  m5/m15 are whipsaw markets (58%/66% of windows cross 50/50 ≥4 times; ~6/~9
+  mean crossings), almost none stay contested (~0.5%), median decision at
+  ~2/3 of the window, higher BTC vol ⇒ earlier decisions, median spread
+  $0.01 (10× the 0.001 grid), our implied winner agrees with the recorded
+  label 98.1%. Next: spread & depth study alongside Harris ch. 13-14.
 
 ## Current checkpoint
 
