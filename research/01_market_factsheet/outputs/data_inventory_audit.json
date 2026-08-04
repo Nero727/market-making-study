@@ -2,7 +2,7 @@
   "script": "research/01_market_factsheet/audit_data_inventory.py",
   "polybot_root_valid": true,
   "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
-  "authoritative_files": [
+  "factsheet_input_files": [
     {
       "path": "data/overlap_data_complete/event_tape_full.csv.gz",
       "exists": true,
@@ -79,25 +79,10 @@
       "bytes": 375789
     }
   ],
-  "quarantined_present_and_excluded": [
-    {
-      "path": "data/_QUARANTINE_clipped_do_not_use",
-      "exists": true,
-      "files": 3,
-      "bytes": 77682985
-    },
-    {
-      "path": "v10/fill_behavior_enriched.csv",
-      "exists": true,
-      "bytes": 556389659
-    }
+  "quarantined_declared_not_inspected": [
+    "data/_QUARANTINE_clipped_do_not_use",
+    "v10/fill_behavior_enriched.csv"
   ],
-  "stage0d": {
-    "path": "v10/data/stage0d_book_capture_2026-05-21",
-    "exists": true,
-    "files": 14,
-    "bytes": 1295828182
-  },
   "headers": {
     "data/overlap_data_complete/window_index.csv": [
       "market",

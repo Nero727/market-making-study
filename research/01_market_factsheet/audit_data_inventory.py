@@ -22,8 +22,10 @@ from collections import Counter, defaultdict
 from decimal import Decimal
 from pathlib import Path
 
-# Files the factsheet depends on, exactly as listed in DATA_MAP.md.
-AUTHORITATIVE = [
+# The 15 Phase-1 factsheet input files — a selection from DATA_MAP.md's
+# authoritative tables, NOT the complete DATA_MAP authoritative population
+# (raw captures and further derived files are deliberately not enumerated here).
+FACTSHEET_INPUTS = [
     "data/overlap_data_complete/event_tape_full.csv.gz",
     "data/overlap_data_complete/window_index.csv",
     "data/overlap_data_complete/his_token_usdc_ledger_overlap_q7690216.csv",
@@ -41,12 +43,13 @@ AUTHORITATIVE = [
     "data/overlap_data_complete/completeness_audit_5min.csv",
 ]
 
-QUARANTINED = [
+# Declared and excluded. The instrument never opens, enumerates, or stats these
+# paths (Sol #167 finding 2): no facts are produced about forbidden files.
+QUARANTINED_DECLARED_NOT_INSPECTED = [
     "data/_QUARANTINE_clipped_do_not_use",
     "v10/fill_behavior_enriched.csv",
 ]
 
-STAGE0D_DIR = "v10/data/stage0d_book_capture_2026-05-21"
 TAPE = "data/overlap_data_complete/event_tape_full.csv.gz"
 
 
@@ -58,13 +61,9 @@ def open_maybe_gz(path: Path):
 
 def file_entry(root: Path, rel: str) -> dict:
     p = root / rel
-    entry = {"path": rel, "exists": p.exists()}
+    entry = {"path": rel, "exists": p.is_file()}
     if p.is_file():
         entry["bytes"] = p.stat().st_size
-    elif p.is_dir():
-        files = [f for f in p.rglob("*") if f.is_file()]
-        entry["files"] = len(files)
-        entry["bytes"] = sum(f.stat().st_size for f in files)
     return entry
 
 
@@ -160,12 +159,11 @@ def main() -> None:
         "script": "research/01_market_factsheet/audit_data_inventory.py",
         "polybot_root_valid": True,
         "python": sys.version,
-        "authoritative_files": [file_entry(root, rel) for rel in AUTHORITATIVE],
-        "quarantined_present_and_excluded": [file_entry(root, rel) for rel in QUARANTINED],
-        "stage0d": file_entry(root, STAGE0D_DIR),
+        "factsheet_input_files": [file_entry(root, rel) for rel in FACTSHEET_INPUTS],
+        "quarantined_declared_not_inspected": QUARANTINED_DECLARED_NOT_INSPECTED,
         "headers": {
             rel: csv_header(root, rel)
-            for rel in AUTHORITATIVE
+            for rel in FACTSHEET_INPUTS
             if rel != TAPE
         },
         "row_counts": {

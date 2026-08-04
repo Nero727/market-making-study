@@ -13,6 +13,15 @@ Last updated: 2026-08-04
 - 2026-08-04 — Market-factsheet measurement spec v0.1 drafted
   (`research/01_market_factsheet/FACTSHEET_SPEC_V0_1_2026-08-04.md`).
   **Status: draft, awaiting review (Sol) before implementation is locked.**
+- 2026-08-04 — Sol dispatch #167 (header-verified): **REVISE** — counts
+  reproduce, 18 findings, all 5 open questions ruled. No push, no
+  implementation under that verdict.
+- 2026-08-04 — Revision package built: corrected audit instrument + regenerated
+  JSON, audit note Revision 2, spec v0.2 (all findings + rulings applied;
+  Sol's supplied numbers independently re-derived before pinning: duplicate
+  book-second keys m5 172,913 / m15 177,667; PnL gates $3,060.13 with 668/1320
+  and $79,163.09 with 287/478). Submitted together as dispatch #168 per #167
+  sequencing.
 
 ## Current checkpoint
 
