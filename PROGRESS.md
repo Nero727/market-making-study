@@ -33,6 +33,22 @@ Last updated: 2026-08-04
   5 s cap + UNOBSERVED_STALE, F7 exact-1 s returns with retention gates
   1,317/1,320 and 466/468, F9 frozen roster/identity mapping + five location
   bins, frozen CSV contract). Submitted as dispatch #169.
+- 2026-08-04 — Sol #169 (header-verified): **REVISE** — #168 findings 1,4-10
+  closed; remaining: F5 fraction, D8 population reporting, CSV schema
+  (rejected → frozen identifier manifest required), new F6
+  UNOBSERVED_INVALID_STATE defect; 10 findings + 5 rulings.
+- 2026-08-04 — REV4 built: `output_identifier_manifest.json` (normative; 71
+  metrics, 18 columns, 10-column key), spec v0.4, audit note Revision 4. New
+  facts re-derived: F9 domains clean (side/role enums exact, 0 malformed
+  rows), effective_price float-noise + genuine off-grid mass quantified,
+  canonical-price candidate `usdc/shares` verified on samples, regime
+  coverage 415/1,313 rows with 0 question mismatches. ⚠️ One count I could
+  NOT reproduce: both-legs-invalid snapshots — mine 46,682/35,315 vs Sol's
+  46,783/35,365 — pinned as §5.1 question, no gate until ruled.
+- 2026-08-04 — **Operator directive: move this study to a NEW dedicated Sol
+  session** (separate from the maintained CAND-B session). QMS dispatch #4
+  seeds the new session; predecessors #167-#169 remain archived under
+  `v10/sol_exchange/`.
 
 ## Current checkpoint
 
