@@ -16,29 +16,32 @@ Last updated: 2026-08-04
 
 ## Current checkpoint
 
-Reported milestone: Chapter 8 of Larry Harris's *Trading and Exchanges* completed.
+Reported milestone (2026-08-04): everything up to Chapter 11 of Larry Harris's
+*Trading and Exchanges* read — i.e. Chapters 1–10 complete, including the
+non-plan Chapters 3 and 7. Next first-pass reading: Chapters 13 and 14.
 
 ## Harris first pass
 
-- [ ] Chapter 1 — Introduction
-- [ ] Chapter 2 — Trading Stories
-- [ ] Chapter 4 — Orders and Order Properties
-- [ ] Chapter 5 — Market Structures
-- [ ] Chapter 6 — Order-Driven Markets
+- [x] Chapter 1 — Introduction
+- [x] Chapter 2 — Trading Stories
+- [x] Chapter 4 — Orders and Order Properties
+- [x] Chapter 5 — Market Structures
+- [x] Chapter 6 — Order-Driven Markets
 - [x] Chapter 8 — Why People Trade
-- [ ] Chapter 9 — Good Markets
-- [ ] Chapter 10 — Informed Traders and Market Efficiency
+- [x] Chapter 9 — Good Markets
+- [x] Chapter 10 — Informed Traders and Market Efficiency
 - [ ] Chapter 13 — Dealers
 - [ ] Chapter 14 — Bid/Ask Spreads
 - [ ] Chapter 19 — Liquidity
 - [ ] Chapter 21 — Liquidity and Transaction Cost Measurement
 - [ ] Chapter 27 — Floor versus Automated Trading Systems
 
-Only Chapter 8 is checked because it is the milestone explicitly recorded here. Earlier chapters can be marked complete when the reading history is reviewed.
+(Chapters 11–12 belong to the second pass; no need to read them yet.)
 
 ## Immediate next actions
 
-1. Read Chapters 9 and 10.
+1. Read Chapters 13 and 14 (Dealers; Bid/Ask Spreads) — they map directly onto
+   factsheet families F1/F2 (spread, tick binding) and F9 (maker behavior).
 2. ~~Start the `market-factsheet` specification~~ — done 2026-08-04; spec v0.1
    drafted, next step is external review (Sol), then implementation.
 3. For each completed chapter, write one measurable prediction and map it to available data.
