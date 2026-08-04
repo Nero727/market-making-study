@@ -71,14 +71,15 @@ Two facts to hold together — they sound contradictory and are not:
    least 4 times: mean 5.1 true crossings per m5 window, 8.1 per m15 window.
 2. **A meaningful minority is also middle-heavy.** Ignoring label precedence,
    **190 m5 windows (14%) and 39 m15 (8%)** spent at least half their valid
-   time in the 0.40–0.60 band — but almost all of them *also* crossed sides
-   ≥ 4 times, so WHIPSAW claims them first. Only 6 + 2 windows are
-   middle-heavy *without* whipsawing. So "contested" in these markets means
-   *churning around 50/50*, not *parked at 50/50*.
+   time in the 0.40–0.60 band. Their decomposition: 183 / 36 are claimed by
+   WHIPSAW first, 6 / 2 are labelled CONTESTED, and 1 / 1 fell to THIN_DATA —
+   so **7 m5 and 3 m15** middle-heavy windows did not whipsaw. "Contested" in
+   these markets means *churning around 50/50*, not *parked at 50/50*.
 
-m15 windows cross sides more than m5 (8.1 vs 5.1 on average). A longer window
-mechanically gives BTC more opportunities to recross its start price; whether
-that fully explains the difference is not established here.
+m15 windows cross sides more than m5 (8.1 vs 5.1 on average). A candidate
+explanation is simply that a longer window gives BTC more opportunities to
+recross its start price — but this analysis does not test whether duration
+explains the m15–m5 difference (see the honesty box).
 
 ## 4. When do these markets decide?
 
@@ -87,8 +88,11 @@ the probability reached the 0.80/0.20 zone and was **never again observed** in
 the middle band. Such a point exists in **1,267 of 1,320** m5 windows and
 **452 of 468** m15 windows; the medians below are over those windows only.
 
-- Median decision point: **68%** of the way through (m5), **63%** (m15). The
-  typical market spends roughly two-thirds of its life genuinely in play.
+- Median terminal-decision point, under the stated observed-path rule:
+  **0.677** of the window (m5), **0.626** (m15). Note what this measures: the
+  first terminal observation after the last observed middle-band state — it
+  does not establish that the market was continuously competitive before
+  that point.
 - **Higher BTC volatility is associated with earlier decisions** (descriptive
   association, not a causal claim): EARLY_DECIDED counts rise across our
   re-derived volatility terciles (m5: 95 → 109 → 145; m15: 32 → 42 → 45)
@@ -141,7 +145,8 @@ volatility terciles.
   not of the full window; the per-window denominators are in the CSVs.
 - The five thresholds (4 crossings, 0.80 terminal, 50% shares, 30 snapshots,
   60 s carry cap) are declared choices, easy to vary in the script.
-- Section 1's population statements and section 6's spread mechanisms are
+- Section 1's population statements, section 3's duration interpretation of
+  the m15–m5 crossing difference, and section 6's spread mechanisms are
   Harris-motivated hypotheses, not results of this analysis.
 - This data was analysed many times by the earlier v10 effort. We re-derive
   rather than trust — and hypotheses formed on this data still need untouched
