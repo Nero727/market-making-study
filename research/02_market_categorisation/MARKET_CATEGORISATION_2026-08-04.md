@@ -1,9 +1,11 @@
 # How the BTC up/down markets actually behave — a first categorisation
 
-*2026-08-04 · the study's first ground-up analysis. Everything in this note
-was computed by [`categorise_markets.py`](categorise_markets.py) from one
-input file (the recorded event tape). No prior conclusion, label, or derived
-statistic was imported. Rerun it yourself:*
+*2026-08-04, revision 2 — corrected after the QMS #8 audit (tie-safe crossing
+counting, explicit probability partition, final-snapshot carry, usable-snapshot
+gating, and tightened claims). Everything here was computed by
+[`categorise_markets.py`](categorise_markets.py) from one input file (the
+recorded event tape). No prior conclusion or label is imported; the tape's
+`winner` column appears only as a label-consistency check. Rerun it:*
 
 ```
 python categorise_markets.py --root <POLYBOT_ROOT>
@@ -11,129 +13,136 @@ python categorise_markets.py --root <POLYBOT_ROOT>
 
 ## 1. The markets, in one paragraph
 
-Polymarket runs binary contracts on "will BTC be up or down at the end of
-this window" — a new market every 5 minutes (`m5`) and every 15 minutes
-(`m15`). A share of the winning side pays $1, the loser pays 0, so the price
-of the UP share (between 0 and 1) reads directly as *the market's probability
-that BTC ends up*. Harris's early chapters are about who shows up to trade
-and why (ch. 2, 8): here the natural population is speculators with BTC
-views, hedgers are rare, and — because the contract expires in minutes — the
-"informed trader" of ch. 10 is mostly someone reacting to the live BTC price
-faster than the rest of the book.
+Polymarket runs binary contracts on "will BTC be up or down at the end of this
+window" — a new market every 5 minutes (`m5`) and every 15 minutes (`m15`). A
+share of the winning side pays $1, the loser 0, so the price of the UP share
+reads directly as *the market's probability that BTC ends up*. Framing
+hypotheses from Harris (ch. 2, 8, 10), **not measured here**: the trading
+population is presumably speculators with BTC views; hedging demand should be
+rare at these horizons; and the closest thing to an "informed trader" is
+plausibly whoever reacts to the public BTC price fastest. The analyses that
+could test these come later (fill-level work).
 
 ## 2. What the data is, re-derived
 
 - **1,320 m5 windows and 478 m15 windows** (March 2–22, 2026). Ten m15
-  windows have no book data at all and appear nowhere below; two more per
-  market have too few snapshots to classify (`THIN_DATA`).
-- After keeping one book snapshot per second and cutting rows recorded after
-  a window had already resolved (23,028 of them — up to ~30 s late), we get
-  **722,316 usable snapshots**. A pleasant check: this pandas pipeline was
-  written independently of the earlier audit code and reproduced its counts
-  exactly.
-- The book updates about **once per second** (median ≈ 59 updates/min in
-  both markets) and covers ~95–98% of each window's lifetime (median).
-- **Median quoted spread: $0.01 — ten times the 0.001 price grid.** The
-  spread is set by competition, not pinned at the minimum increment. Keep
-  this in mind for Harris ch. 13–14: someone is *choosing* that width.
+  windows have no book data and appear nowhere below; 3 m5 + 2 m15 more have
+  fewer than 30 usable snapshots (`THIN_DATA`).
+- One snapshot per second, bounded to each window's own lifetime: **722,316
+  snapshots** (23,028 rows recorded after resolution were dropped). This
+  pandas pipeline was written independently of the earlier audit code and
+  reproduced its counts exactly.
+- The book updates about **once per second** (median ≈ 59 updates/min, both
+  markets), covers ~95–98% of the window's lifetime (median), and provides a
+  valid two-sided UP book for a median **90% (m5) / 92% (m15) of the nominal
+  window** — the denominator for every "time share" below.
+- **Median quoted spread: $0.01 — ten times the 0.001 price grid.** Why it is
+  ten ticks rather than one is a question this note *raises* for Harris
+  ch. 13–14; the spread/depth study will address it.
 
 ## 3. A five-way window taxonomy
 
 Each window gets exactly one label; the first matching rule wins. All
-thresholds are declared at the top of the script.
+thresholds are declared at the top of the script. A "crossing" is a **true
+side change** of 0.5 — touching 0.5 and returning to the same side does not
+count (907 m5 and 382 m15 observations sit exactly at 0.5, so this matters).
 
 | label | rule (plain language) |
 |---|---|
-| `THIN_DATA` | fewer than 30 usable snapshots — unclassifiable |
-| `WHIPSAW` | the probability crossed 50/50 at least 4 times |
-| `CONTESTED` | ≥ half the window's time spent in the 0.40–0.60 band |
-| `EARLY_DECIDED` | reached ≥ 0.80 (or ≤ 0.20) in the first half and never came back to the middle |
-| `LATE_DECIDED` | everything else — decided in the second half, or never firmly |
+| `THIN_DATA` | fewer than 30 *usable* (two-sided) snapshots |
+| `WHIPSAW` | the probability changed sides at least 4 times |
+| `CONTESTED` | ≥ half of valid state time in 0.40–0.60, and not already THIN/WHIPSAW |
+| `EARLY_DECIDED` | reached ≥ 0.80 (or ≤ 0.20) in the first half and was never again observed in 0.40–0.60 |
+| `LATE_DECIDED` | everything else |
 
 **Result:**
 
 | | m5 (1,320) | m15 (468) |
 |---|---:|---:|
-| WHIPSAW | **57.7%** | **65.6%** |
-| EARLY_DECIDED | 24.5% | 24.1% |
-| LATE_DECIDED | 17.0% | 9.4% |
-| CONTESTED | 0.6% | 0.4% |
-| THIN_DATA | 0.2% | 0.4% |
+| WHIPSAW | **53.1%** (701) | **63.5%** (297) |
+| EARLY_DECIDED | 26.4% (349) | 25.4% (119) |
+| LATE_DECIDED | 19.8% (261) | 10.3% (48) |
+| CONTESTED | 0.5% (6) | 0.4% (2) |
+| THIN_DATA | 0.2% (3) | 0.4% (2) |
 
-Three things worth internalising:
+Two facts to hold together — they sound contradictory and are not:
 
-1. **These are whipsaw markets.** The modal window flips across 50/50 at
-   least four times — on average ~6 crossings in five minutes (m5) and ~9 in
-   fifteen (m15). The probability is not a slow drift toward an answer; it
-   chases the live BTC price back and forth across the strike.
-2. **Almost nothing stays contested.** Only ~0.5% of windows *park* near
-   50/50. BTC essentially never sits exactly at the window's start price, so
-   the market is nearly always leaning one way — it just changes its lean
-   constantly.
-3. **m15 whipsaws more than m5** (66% vs 58%, ~9 vs ~6 crossings) for the
-   simple reason that a longer window gives BTC more chances to recross its
-   start price.
+1. **These are side-changing markets.** The modal window changes sides at
+   least 4 times: mean 5.1 true crossings per m5 window, 8.1 per m15 window.
+2. **A meaningful minority is also middle-heavy.** Ignoring label precedence,
+   **190 m5 windows (14%) and 39 m15 (8%)** spent at least half their valid
+   time in the 0.40–0.60 band — but almost all of them *also* crossed sides
+   ≥ 4 times, so WHIPSAW claims them first. Only 6 + 2 windows are
+   middle-heavy *without* whipsawing. So "contested" in these markets means
+   *churning around 50/50*, not *parked at 50/50*.
+
+m15 windows cross sides more than m5 (8.1 vs 5.1 on average). A longer window
+mechanically gives BTC more opportunities to recross its start price; whether
+that fully explains the difference is not established here.
 
 ## 4. When do these markets decide?
 
 `decision_frac` = the point in the window (0 = open, 1 = close) after which
-the probability reached the 0.80/0.20 zone and never returned to the middle.
+the probability reached the 0.80/0.20 zone and was **never again observed** in
+the middle band. Such a point exists in **1,267 of 1,320** m5 windows and
+**452 of 468** m15 windows; the medians below are over those windows only.
 
-- Median decision point: **68% of the way through** an m5 window, **63%**
-  through an m15 window. The typical market spends two-thirds of its life
-  genuinely in play.
-- **Higher BTC volatility ⇒ earlier decisions.** EARLY_DECIDED counts rise
-  across our re-derived volatility terciles (m5: 91 → 100 → 132 from calm to
-  wild; m15: 32 → 39 → 42) while LATE_DECIDED falls (95 → 76 → 54; 21 → 10 →
-  13). Intuition: a big BTC move puts distance between price and strike, and
-  the contract is decided early. WHIPSAW is roughly flat across terciles —
-  chop is the default state at every volatility level.
+- Median decision point: **68%** of the way through (m5), **63%** (m15). The
+  typical market spends roughly two-thirds of its life genuinely in play.
+- **Higher BTC volatility is associated with earlier decisions** (descriptive
+  association, not a causal claim): EARLY_DECIDED counts rise across our
+  re-derived volatility terciles (m5: 95 → 109 → 145; m15: 32 → 42 → 45)
+  while LATE_DECIDED falls (104 → 90 → 66; 22 → 13 → 13). WHIPSAW is roughly
+  flat across terciles.
 
-Averaged over all windows, the probability spends ~26–29% of its time in the
-0.40–0.60 band and distributes the rest roughly symmetrically — consistent
-with a market that is usually leaning but rarely certain until late.
+Averaged over windows, the probability spends ~26–29% of valid state time in
+the 0.40–0.60 band, with the remainder spread roughly symmetrically across
+the outer bands.
 
-## 5. Does our answer match the recorded outcome?
+## 5. Label-consistency check
 
-As a cross-check (not an input), we called the winner ourselves from the
-final valid mid (> 0.5 ⇒ UP) and compared it with the tape's recorded winner
-label: **98.1% agreement in both markets** (25 m5 + 9 m15 disagreements).
-The disagreements cluster where you'd expect — windows whose final observed
-mid sat near 0.5 or whose book data ends early. They're listed in the output
-CSVs (`winner_agrees == False`) and are worth a look as their own follow-up:
-*the market was still wrong (or blind) at the last observable second in ~2%
-of windows.*
+We called the final side ourselves (last valid mid vs 0.5) and compared it
+with the tape's recorded `winner` label: **98.1% agreement** in both markets
+(25 m5 + 9 m15 disagreements). This is a *consistency diagnostic between two
+labels*, not an accuracy claim about either: saying "the market was wrong" in
+those windows would require independently deriving winners from the
+authoritative CTF/redemption data, which we have not done (follow-up
+candidate). A first look shows near-tie finishes or thin coverage explain
+only about half the disagreements (12/25 and 5/9 under
+`|final_mid − 0.5| ≤ 0.10` or coverage < 0.9) — the rest are unexplained and
+listed in the CSVs (`winner_agrees == False`).
 
 ## 6. What this sets up — read Harris 13–14 with these numbers in mind
 
-You've read through ch. 10; the next first-pass chapters are **13 (Dealers)
-and 14 (Bid/Ask Spreads)**. This categorisation gives you live questions to
-carry into them:
+Questions (not findings) to carry into the Dealers and Bid/Ask Spreads
+chapters:
 
-- Harris says a dealer's spread compensates for **adverse selection** (ch.
-  13/14) — being picked off by better-informed traders. In a whipsaw market
-  where the "information" is the public BTC price, who is picking off whom?
-  Why is the spread $0.01 and not $0.001 or $0.05?
-- Harris's **inventory risk** story: a dealer leaning UP in a window that
-  whipsaws 6–9 times gets repeatedly caught on the wrong side. Does that
-  explain wide spreads better than adverse selection here?
-- `EARLY_DECIDED` windows near 0.9 probability are Harris's "one-sided
-  markets": what should a dealer quote when there's almost nothing left to
-  win? (This is the terminal-risk theme that returns in Phase 5.)
+- The spread sits at $0.01, ten times the grid. Harris ch. 13–14 offers three
+  candidate components — adverse selection, inventory risk, order-processing
+  cost. Which fits a market whose "information" is a public BTC feed?
+- A dealer holding inventory through a window that changes sides 5–8 times is
+  repeatedly wrong-footed. Does inventory risk, rather than adverse
+  selection, dominate the spread here?
+- In EARLY_DECIDED windows near 0.9, what should a dealer quote when there is
+  almost nothing left to earn on the favourite? (Terminal-risk theme,
+  returns in Phase 5.)
 
-**Natural next analysis:** the spread & depth study — how the $0.01 spread
-and the m15 depth ladders behave across our categories, time-to-resolution,
-and volatility terciles. That is the direct empirical companion to ch. 13–14.
+**Natural next analysis:** the spread & depth study — how the spread and the
+m15 depth ladders behave across these categories, time-to-resolution, and
+volatility terciles.
 
 ## 7. Honesty box
 
 - One-second snapshots: everything between updates is invisible; all
   statements are snapshot-based.
-- Probability = mid of the UP leg only; the DOWN leg exists and should agree
-  (a consistency check worth adding).
-- The five thresholds (4 crossings, 0.80 terminal band, 50% shares, etc.)
-  are reasonable choices, not laws; the script makes them easy to vary.
-- This data has been analysed many times before in this repository (by the
-  v10 effort). We re-derive rather than trust, but *hypotheses* formed on
-  this data still need untouched forward data before they count as evidence
-  — the plan's Phase 7 rule.
+- Probability = mid of the UP leg only; DOWN-leg consistency is untested
+  here (worth adding).
+- Time shares are shares of *valid state time* (~90% of the window, median),
+  not of the full window; the per-window denominators are in the CSVs.
+- The five thresholds (4 crossings, 0.80 terminal, 50% shares, 30 snapshots,
+  60 s carry cap) are declared choices, easy to vary in the script.
+- Section 1's population statements and section 6's spread mechanisms are
+  Harris-motivated hypotheses, not results of this analysis.
+- This data was analysed many times by the earlier v10 effort. We re-derive
+  rather than trust — and hypotheses formed on this data still need untouched
+  forward data before they count as evidence (the plan's Phase 7 rule).

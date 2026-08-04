@@ -92,6 +92,18 @@ Last updated: 2026-08-04
   ~2/3 of the window, higher BTC vol ⇒ earlier decisions, median spread
   $0.01 (10× the 0.001 grid), our implied winner agrees with the recorded
   label 98.1%. Next: spread & depth study alongside Harris ch. 13-14.
+- 2026-08-04 — QMS #8 (Sol audit of the categorisation): **REVISE** — Sol
+  reproduced the outputs byte-for-byte, then found four real code bugs
+  (touch-counted crossings; band-endpoint mismatch; final-snapshot carry;
+  THIN gate on total not usable snapshots) and several over-claims. All of
+  Sol's corrected figures re-derived and matched exactly.
+- 2026-08-04 — Categorisation **revision 2**: corrected script + regenerated
+  outputs + rewritten report. Headline changes: WHIPSAW 53.1%/63.5% (was
+  57.7%/65.6%), mean true crossings 5.1/8.1 (was 6.0/9.1); new disclosure:
+  190/39 windows are middle-heavy but mostly also whipsaw (the old "~0.5%
+  contested" framing was a precedence artifact); decision medians now
+  disclose their 1,267/452 denominators; winner check reframed as a
+  label-consistency diagnostic. Submitted as QMS #9.
 
 ## Current checkpoint
 

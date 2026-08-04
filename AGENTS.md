@@ -61,8 +61,8 @@ plain-language reports tied to the operator's reading progress.
 
 ## Git discipline
 
-- Fable commits locally on its `fable/*` branch. **No push, no merge, no history
-  rewrite without operator approval.**
+- Fable commits locally on `main` (single checkout). **No push, no merge, no
+  history rewrite without operator approval.**
 - No live trading, no shadow trading, no order placement of any kind from this
   repository without an explicit operator-approved design lock.
 - Update `PROGRESS.md` with each meaningful step.

@@ -2,53 +2,54 @@
   "m5": {
     "windows": 1320,
     "categories": {
-      "WHIPSAW": 762,
-      "EARLY_DECIDED": 323,
-      "LATE_DECIDED": 225,
-      "CONTESTED": 8,
-      "THIN_DATA": 2
+      "WHIPSAW": 701,
+      "EARLY_DECIDED": 349,
+      "LATE_DECIDED": 261,
+      "CONTESTED": 6,
+      "THIN_DATA": 3
     },
     "category_pct": {
-      "WHIPSAW": 57.7,
-      "EARLY_DECIDED": 24.5,
-      "LATE_DECIDED": 17.0,
-      "CONTESTED": 0.6,
+      "WHIPSAW": 53.1,
+      "EARLY_DECIDED": 26.4,
+      "LATE_DECIDED": 19.8,
+      "CONTESTED": 0.5,
       "THIN_DATA": 0.2
     },
+    "middle_heavy_windows": 190,
     "median_coverage": 0.947,
+    "median_valid_state_share": 0.903,
     "median_updates_per_min": 58.8,
     "median_spread": 0.010000000000000009,
+    "decision_defined_windows": 1267,
     "median_decision_frac": 0.677,
-    "mean_crossings_05": 5.99,
+    "mean_crossings_05": 5.13,
     "time_share_means_pct": {
-      "0.0-0.2": 16.8,
-      "0.2-0.4": 20.1,
-      "0.4-0.6": 28.6,
-      "0.6-0.8": 18.9,
-      "0.8-1.0": 15.7
+      "le0.20": 17.0,
+      "0.20-0.40": 19.9,
+      "0.40-0.60": 28.7,
+      "0.60-0.80": 18.7,
+      "ge0.80": 15.7
     },
     "winner_agreement_pct": 98.11,
     "winner_disagreements": 25,
-    "vol_tercile_bounds": {
-      "q33": 6.0886694224780573e-05,
-      "q67": 9.518699206009657e-05
-    },
     "category_by_vol": {
       "low": {
-        "WHIPSAW": 247,
-        "LATE_DECIDED": 95,
-        "EARLY_DECIDED": 91,
-        "CONTESTED": 6
+        "WHIPSAW": 235,
+        "LATE_DECIDED": 104,
+        "EARLY_DECIDED": 95,
+        "CONTESTED": 4,
+        "THIN_DATA": 1
       },
       "mid": {
-        "WHIPSAW": 263,
-        "EARLY_DECIDED": 100,
-        "LATE_DECIDED": 76
+        "WHIPSAW": 239,
+        "EARLY_DECIDED": 109,
+        "LATE_DECIDED": 90,
+        "CONTESTED": 1
       },
       "high": {
-        "WHIPSAW": 252,
-        "EARLY_DECIDED": 132,
-        "LATE_DECIDED": 54,
+        "WHIPSAW": 227,
+        "EARLY_DECIDED": 145,
+        "LATE_DECIDED": 66,
         "CONTESTED": 1
       }
     }
@@ -56,52 +57,51 @@
   "m15": {
     "windows": 468,
     "categories": {
-      "WHIPSAW": 307,
-      "EARLY_DECIDED": 113,
-      "LATE_DECIDED": 44,
+      "WHIPSAW": 297,
+      "EARLY_DECIDED": 119,
+      "LATE_DECIDED": 48,
       "THIN_DATA": 2,
       "CONTESTED": 2
     },
     "category_pct": {
-      "WHIPSAW": 65.6,
-      "EARLY_DECIDED": 24.1,
-      "LATE_DECIDED": 9.4,
+      "WHIPSAW": 63.5,
+      "EARLY_DECIDED": 25.4,
+      "LATE_DECIDED": 10.3,
       "THIN_DATA": 0.4,
       "CONTESTED": 0.4
     },
+    "middle_heavy_windows": 39,
     "median_coverage": 0.981,
+    "median_valid_state_share": 0.923,
     "median_updates_per_min": 58.6,
     "median_spread": 0.010000000000000009,
+    "decision_defined_windows": 452,
     "median_decision_frac": 0.626,
-    "mean_crossings_05": 9.05,
+    "mean_crossings_05": 8.09,
     "time_share_means_pct": {
-      "0.0-0.2": 18.6,
-      "0.2-0.4": 18.3,
-      "0.4-0.6": 25.5,
-      "0.6-0.8": 19.0,
-      "0.8-1.0": 18.7
+      "le0.20": 18.6,
+      "0.20-0.40": 18.2,
+      "0.40-0.60": 25.6,
+      "0.60-0.80": 18.8,
+      "ge0.80": 18.7
     },
     "winner_agreement_pct": 98.08,
     "winner_disagreements": 9,
-    "vol_tercile_bounds": {
-      "q33": 6.387741519262446e-05,
-      "q67": 9.363905437666116e-05
-    },
     "category_by_vol": {
       "low": {
-        "WHIPSAW": 101,
+        "WHIPSAW": 100,
         "EARLY_DECIDED": 32,
-        "LATE_DECIDED": 21,
+        "LATE_DECIDED": 22,
         "CONTESTED": 1
       },
       "mid": {
-        "WHIPSAW": 106,
-        "EARLY_DECIDED": 39,
-        "LATE_DECIDED": 10
-      },
-      "high": {
         "WHIPSAW": 100,
         "EARLY_DECIDED": 42,
+        "LATE_DECIDED": 13
+      },
+      "high": {
+        "WHIPSAW": 97,
+        "EARLY_DECIDED": 45,
         "LATE_DECIDED": 13
       }
     }
