@@ -1,10 +1,12 @@
-# Phase 1 data audit — 2026-08-04 (Revision 2)
+# Phase 1 data audit — 2026-08-04 (Revision 3)
 
 Author: Fable (research lead session). Status: audit note; scope limited to what
 was actually checked, stated per item below.
 
-Revision 2 applies the Sol dispatch #167 findings. Revision 1 is preserved
-byte-exact at study-repo commit `3509320a43dc4d88da4c07001453663853465564`.
+Revision 3 applies the Sol dispatch #168 findings (Revision 2, which applied
+the #167 findings, is preserved byte-exact at study-repo commit
+`66fd12f8c153b55d957ea7c0307cb0e01b088b45`; Revision 1 at
+`3509320a43dc4d88da4c07001453663853465564`).
 
 Method: every figure in the "re-derived" position of this note was computed on
 2026-08-04 by `audit_data_inventory.py` (committed alongside; machine-readable
@@ -13,15 +15,22 @@ described inline. Figures quoted from `DATA_MAP.md`, the study plan, or file
 READMEs appear only as labeled comparison targets or labeled claims — they are
 never presented as verified. CPython 3.12.10 on Windows.
 
-## 1. File inventory — the 15 Phase-1 input files checked, all present
+## 1. File inventory — the 17 Phase-1 input files checked, all present
 
-The 15 files this factsheet plans to read — a selection from DATA_MAP's
-authoritative tables, **not** the complete DATA_MAP authoritative population —
-all exist under `POLYBOT_ROOT`; paths and byte sizes are in
-`outputs/data_inventory_audit.json` → `factsheet_input_files`. Notable sizes:
-`event_tape_full.csv.gz` 15,653,225 B; `m15_book_overlap.csv.gz` 118,314,147 B;
-`m5_book_overlap.csv.gz` 18,464,762 B; the two Dune fill files 309,156,255 B
-and 164,529,562 B. This claim covers exactly those 15 files.
+The 17 files that form the factsheet pipeline's complete runtime input set — a
+selection from DATA_MAP's authoritative tables, **not** the complete DATA_MAP
+authoritative population — all exist under `POLYBOT_ROOT`; paths and byte
+sizes are in `outputs/data_inventory_audit.json` → `factsheet_input_files`.
+Notable sizes: `event_tape_full.csv.gz` 15,653,225 B; `m15_book_overlap.csv.gz`
+118,314,147 B; `m5_book_overlap.csv.gz` 18,464,762 B; the two Dune fill files
+309,156,255 B and 164,529,562 B. This claim covers exactly those 17 files.
+
+Path deviation found (#168 finding 1, verified on disk 2026-08-04): the m5
+regime file is `v10/window_regime9_5min.csv` — DATA_MAP's
+"`v10/window_regime9_2026-06-21.csv` (+ `_5min.csv`)" shorthand does **not**
+expand to a dated m5 name; no `v10/window_regime9_2026-06-21_5min.csv` exists.
+Both regime files share the header `window_ts, question, early, late, bracket,
+pair, churn_pct, roi_pct`.
 
 Quarantined inputs (`data/_QUARANTINE_clipped_do_not_use/`,
 `v10/fill_behavior_enriched.csv`) are declared and excluded. The instrument
@@ -114,9 +123,17 @@ Full headers for all checked files are in `outputs/data_inventory_audit.json`
   #167 open-question ruling 3).
 - The Dune fill files are the **source** the cohesive builder copied fills
   from (`v10/analysis/build_cohesive_dataset.py`), not an independent
-  cross-check of the tape. They carry what the tape truncates or omits:
-  sub-second `fill_time`, `fee_usdc`, `effective_price`, `counterparty`, and
-  tx/order identifiers.
+  cross-check of the tape. Correcting a Revision-2 error (#168 finding 9,
+  re-derived 2026-08-04): their `fill_time` is **second-granular, not
+  sub-second** — 0 of 566,195 (m15) and 0 of 298,652 (m5) values carry a
+  nonzero sub-second part (all end `.000`), and the builder's `ts_of` parses
+  only the first 19 characters anyway. What the Dune files uniquely carry is
+  `fee_usdc`, `effective_price`, `counterparty`, and the tx/order identifiers
+  (`tx_hash`, `evt_index`, `order_hash`, `token_id`).
+- F7 retention under the exactly-one-second return rule (#168 ruling 3,
+  re-derived 2026-08-04 from the deduplicated tape stream): 1,317 of 1,320 m5
+  windows and 466 of 468 book-bearing m15 windows have ≥ 30 valid one-second
+  BTC returns. These match Sol's #168 figures and are F7/F8 gates.
 - Per-window ledgers carry `pnl`, `pair_cost`, `comp_winner`, `sellback`,
   `w_vwap`/`l_vwap` — the authoritative economics for the factsheet. Note:
   `comp_winner` is winner-leg buy dollars over total buy dollars

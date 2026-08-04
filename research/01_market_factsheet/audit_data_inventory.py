@@ -22,9 +22,12 @@ from collections import Counter, defaultdict
 from decimal import Decimal
 from pathlib import Path
 
-# The 15 Phase-1 factsheet input files — a selection from DATA_MAP.md's
-# authoritative tables, NOT the complete DATA_MAP authoritative population
-# (raw captures and further derived files are deliberately not enumerated here).
+# The 17 Phase-1 factsheet input files — the complete runtime input set of the
+# factsheet pipeline, selected from DATA_MAP.md's authoritative tables; NOT the
+# complete DATA_MAP authoritative population (raw captures and further derived
+# files are deliberately not enumerated here).
+# Note: the m5 regime file is v10/window_regime9_5min.csv on disk — DATA_MAP's
+# "(+ _5min.csv)" shorthand does NOT expand to a dated name (verified 2026-08-04).
 FACTSHEET_INPUTS = [
     "data/overlap_data_complete/event_tape_full.csv.gz",
     "data/overlap_data_complete/window_index.csv",
@@ -41,6 +44,8 @@ FACTSHEET_INPUTS = [
     "data/overlap_data/m5_book_overlap.csv.gz",
     "data/overlap_data_complete/completeness_audit_all_overlap_windows.csv",
     "data/overlap_data_complete/completeness_audit_5min.csv",
+    "v10/window_regime9_2026-06-21.csv",
+    "v10/window_regime9_5min.csv",
 ]
 
 # Declared and excluded. The instrument never opens, enumerates, or stats these

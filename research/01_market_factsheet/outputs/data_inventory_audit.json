@@ -77,6 +77,16 @@
       "path": "data/overlap_data_complete/completeness_audit_5min.csv",
       "exists": true,
       "bytes": 375789
+    },
+    {
+      "path": "v10/window_regime9_2026-06-21.csv",
+      "exists": true,
+      "bytes": 54264
+    },
+    {
+      "path": "v10/window_regime9_5min.csv",
+      "exists": true,
+      "bytes": 168420
     }
   ],
   "quarantined_declared_not_inspected": [
@@ -363,6 +373,26 @@
       "sell_fill_count",
       "neg_resid_flag",
       "complete"
+    ],
+    "v10/window_regime9_2026-06-21.csv": [
+      "window_ts",
+      "question",
+      "early",
+      "late",
+      "bracket",
+      "pair",
+      "churn_pct",
+      "roi_pct"
+    ],
+    "v10/window_regime9_5min.csv": [
+      "window_ts",
+      "question",
+      "early",
+      "late",
+      "bracket",
+      "pair",
+      "churn_pct",
+      "roi_pct"
     ]
   },
   "row_counts": {

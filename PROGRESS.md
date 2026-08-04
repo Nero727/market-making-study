@@ -22,6 +22,17 @@ Last updated: 2026-08-04
   book-second keys m5 172,913 / m15 177,667; PnL gates $3,060.13 with 668/1320
   and $79,163.09 with 287/478). Submitted together as dispatch #168 per #167
   sequencing.
+- 2026-08-04 — Sol dispatch #168 (header-verified): **REVISE**, converging —
+  hashes reproduce; quarantine/Stage-0d/D1/D6/D7/F10/determinism repairs
+  confirmed; 12 narrower findings + rulings on all 5 v0.2 conventions.
+- 2026-08-04 — REV3 built: instrument inventories the two v10 regime files
+  (17 inputs; m5 path is `v10/window_regime9_5min.csv`, verified), audit note
+  Revision 3 (corrects my false "sub-second fill_time" claim — all 566,195 +
+  298,652 Dune values end `.000`, re-derived), spec v0.3 (D5 integrity class,
+  D8 mixture weights + per-estimand SHA-256 seeds, F5 stale-time split, F6
+  5 s cap + UNOBSERVED_STALE, F7 exact-1 s returns with retention gates
+  1,317/1,320 and 466/468, F9 frozen roster/identity mapping + five location
+  bins, frozen CSV contract). Submitted as dispatch #169.
 
 ## Current checkpoint
 
