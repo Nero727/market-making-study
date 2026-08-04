@@ -133,9 +133,10 @@ Full headers for all checked files are in `outputs/data_inventory_audit.json`
   `fee_usdc`, `effective_price`, `counterparty`, and the tx/order identifiers
   (`tx_hash`, `evt_index`, `order_hash`, `token_id`).
 - F7 retention under the exactly-one-second return rule (#168 ruling 3,
-  re-derived 2026-08-04 from the deduplicated tape stream): 1,317 of 1,320 m5
-  windows and 466 of 468 book-bearing m15 windows have ≥ 30 valid one-second
-  BTC returns. These match Sol's #168 figures and are F7/F8 gates.
+  re-based to the analytical population by QMS #5): the **current F7/F8
+  gates are m5 1,317/1,320 and m15 465/468** (see the analytical-population
+  table in §8). The full-D1 m15 value 466 is retained only as a labeled
+  historical diagnostic of the pre-QMS#5 population; it is not a gate.
 - Per-window ledgers carry `pnl`, `pair_cost`, `comp_winner`, `sellback`,
   `w_vwap`/`l_vwap` — the authoritative economics for the factsheet. Note:
   `comp_winner` is winner-leg buy dollars over total buy dollars
@@ -216,7 +217,7 @@ Distance to the nearest 0.001 multiple: m15 — 86,222 rows > 1e-9, 12,120
 So some deviation is float noise (the m5 minimum above) and thousands of rows
 are genuinely off-grid: a blanket rounding rule would corrupt real values.
 The canonical fill price is the exact rational `usdc_amount/shares`, ruled in
-at QMS #4 §5.2 and verified by the full-population cross-check below.
+at QMS #4 §5.2 and verified by the full-population cross-check above.
 
 **Regime-file coverage and identity** (joined to the `window_index.csv`
 roster on `(market, window_ts)`, then `question` compared): m15 file has 415

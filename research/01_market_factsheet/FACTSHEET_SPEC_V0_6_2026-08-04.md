@@ -6,8 +6,8 @@ Supersedes v0.5 (preserved at study-repo commit
 editorial items, and the 3 §5 rulings of Sol QMS dispatch #5. Earlier
 revisions: v0.4 at `7b34cdfc…`, v0.3 at `88eb80e1…`, v0.2 at `66fd12f8…`,
 v0.1 at `3509320a…`. **Normative companions:**
-`output_identifier_manifest.json` and `input_identity_manifest.json`
-(unchanged this revision). Prerequisite reading: `DATA_AUDIT_2026-08-04.md`
+`output_identifier_manifest.json` (updated to spec_version v0_6 this
+revision) and `input_identity_manifest.json` (unchanged). Prerequisite reading: `DATA_AUDIT_2026-08-04.md`
 (Revision 6) and `<POLYBOT_ROOT>/DATA_MAP.md`.
 
 ## 0. Purpose and scope
