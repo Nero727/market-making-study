@@ -1,11 +1,11 @@
-# Phase 1 data audit — 2026-08-04 (Revision 4)
+# Phase 1 data audit — 2026-08-04 (Revision 5)
 
 Author: Fable (research lead session). Status: audit note; scope limited to what
 was actually checked, stated per item below.
 
-Revision 4 applies the Sol dispatch #169 findings and adds the §9 derivations
-(Revision 3 is preserved byte-exact at study-repo commit
-`88eb80e184fb5e625ca3cfad312ee43783ef13f5`; Revision 2 at
+Revision 5 applies the Sol QMS dispatch #4 findings (Revision 4 is preserved
+byte-exact at study-repo commit `7b34cdfcbbdc4d45c93f780185567476e76a84cd`;
+Revision 3 at `88eb80e184fb5e625ca3cfad312ee43783ef13f5`; Revision 2 at
 `66fd12f8c153b55d957ea7c0307cb0e01b088b45`; Revision 1 at
 `3509320a43dc4d88da4c07001453663853465564`).
 
@@ -146,15 +146,35 @@ Full headers for all checked files are in `outputs/data_inventory_audit.json`
 
 ## 8. Revision-4 derivations (all computed 2026-08-04)
 
-**Snapshots lacking both valid legs** (F6 `UNOBSERVED_INVALID_STATE` driver).
-My definition: on the D1 deduplicated keep-last stream, a leg is valid iff both
-fields are non-empty, parse as finite decimals in `[0,1]` on the 0.001 grid,
-and satisfy `0 < bid ≤ ask < 1` (D5 class 5); a snapshot "lacks both valid
-legs" iff neither leg is valid. Result: **m5 46,682; m15 35,315**.
-⚠️ Sol's #169 figures are m5 46,783 and m15 35,365 (+101/+50). I could not
-reproduce those under this definition and do not pin them; the discrepancy and
-my exact definition are put to Sol in the REV4 dispatch. No gate is set until
-the definition is ruled.
+**Per-leg invalid snapshot counts** (F6 unobserved-invalid drivers;
+discrepancy RESOLVED by QMS #4 finding 1: the #169 figures were
+`not(up_valid and dn_valid)`, my Revision-4 figures were
+`not up_valid and not dn_valid` — both correct for their definitions). On the
+D1 deduplicated stream with D5 class-5 validity per leg, re-derived
+2026-08-04 and matching all four QMS #4 figures:
+
+| count | m5 | m15 |
+|---|---:|---:|
+| invalid `up` leg | 46,727 | 35,344 |
+| invalid `dn` leg | 46,738 | 35,336 |
+| neither leg valid | 46,682 | 35,315 |
+| not both legs valid | 46,783 | 35,365 |
+
+All four are F8 gates in spec v0.5.
+
+**Zero-spread snapshots** (bid = ask, D5-valid; drives the `spread_bin`
+domain 0.000–0.998): m5 — 3 on `up`, 2 on `dn`; m15 — 3 on `up`, 1 on `dn`
+(re-derived; QMS #4 reported five m5 and four m15 in total, matching).
+
+**Canonical-price cross-check, full population** (promoted to a zero-mismatch
+gate by QMS #4 §5.3): my full pass over all 864,847 fills (566,195 m15 +
+298,652 m5): 0 rows with `|usdc_amount/shares − effective_price| > 1e-9`;
+maximum difference 2.249e-16 (exact-rational arithmetic). Matches Sol's
+independent full pass (~2.25e-16).
+
+**Input identities frozen** (QMS #4 finding 8): sha256 and byte size of all
+17 runtime inputs are pinned in `input_identity_manifest.json` (hashed
+2026-08-04); the build refuses to run on any mismatch.
 
 **F9 field domains** (full passes over both Dune files): `side` values exactly
 `{BUY, SELL}`; `role` exactly `{MAKER, TAKER}`; 0 rows with a `fill_time` not

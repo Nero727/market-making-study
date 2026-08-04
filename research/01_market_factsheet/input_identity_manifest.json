@@ -1,0 +1,94 @@
+{
+  "artifact": "input_identity_manifest",
+  "spec_version": "v0_5",
+  "normative": true,
+  "hashed": "2026-08-04",
+  "note": "The complete 17-file runtime input set of the Phase-1 factsheet pipeline, frozen before implementation (QMS #4 finding 8). The build refuses to run if any file's sha256 or byte size differs.",
+  "inputs": [
+    {
+      "path": "data/overlap_data_complete/event_tape_full.csv.gz",
+      "bytes": 15653225,
+      "sha256": "68bd60b8edecd443b4036ef82f7adb27d3c5b624627623fcee672cf03319f6c4"
+    },
+    {
+      "path": "data/overlap_data_complete/window_index.csv",
+      "bytes": 218100,
+      "sha256": "9e1c700c72660e7fdaa28c844dce372945f839190c3ca68245df51c0fce73561"
+    },
+    {
+      "path": "data/overlap_data_complete/his_token_usdc_ledger_overlap_q7690216.csv",
+      "bytes": 2211253,
+      "sha256": "3de91a90fc567dc24e88363079eab22fe51969bc87e5e2070fed621ab1867f27"
+    },
+    {
+      "path": "data/overlap_data_complete/true_per_window_ledger.csv",
+      "bytes": 59412,
+      "sha256": "ee46c2f95c932bf664e3a175baf0bcc26d1b7d4babbbab75dd41c836d34764a6"
+    },
+    {
+      "path": "data/overlap_data_complete/true_per_window_ledger_5min.csv",
+      "bytes": 163100,
+      "sha256": "b7231f8aca646cb8912bf7e9aed92e119733d525f8de8ef8e93fc68756c2ed08"
+    },
+    {
+      "path": "data/overlap_data/outcomes.csv",
+      "bytes": 537222,
+      "sha256": "71d23c17cc39b640587912831465b7abaf2b32650f5c7a1b4e0481bfbe3625f5"
+    },
+    {
+      "path": "data/overlap_data/ctf_per_condition.csv",
+      "bytes": 569289,
+      "sha256": "df5cfa0d1a99954b5396b99f3713a2a1f15630a23d4583c637dd33c71c232984"
+    },
+    {
+      "path": "data/overlap_data/ctf_redeem.csv",
+      "bytes": 2728236,
+      "sha256": "6653316f4ed6138bd55e5f1a7df496358e6eb262fd0e7fb4da0e77faf4f83a56"
+    },
+    {
+      "path": "data/dune_0x8dxd_5min_ctf_per_condition.csv",
+      "bytes": 1414184,
+      "sha256": "25e05b990ccdaa152986345201bd47c454ba643499d61c8806e58020a5853e69"
+    },
+    {
+      "path": "data/dune_0x8dxd_15min_backfill.csv",
+      "bytes": 309156255,
+      "sha256": "44da9e79e7c6c9255af1a62bee8aca1048e9459f8b771ac663cee6b1dda617d5"
+    },
+    {
+      "path": "data/dune_0x8dxd_5min_fills.csv",
+      "bytes": 164529562,
+      "sha256": "f87cf29d8f1e099cd70bc4142dc611c4304298be6bd6cc5185b44a74107fecf7"
+    },
+    {
+      "path": "data/overlap_data/m15_book_overlap.csv.gz",
+      "bytes": 118314147,
+      "sha256": "c91e34a1c941ef14c8eee00626ae3ca2e3ca1a2e76ba8b42e1db0c42e40092c2"
+    },
+    {
+      "path": "data/overlap_data/m5_book_overlap.csv.gz",
+      "bytes": 18464762,
+      "sha256": "75d25a44e12f1398cf66c6adfe0e85750827bf36d82a57fc2bd553a734c3b473"
+    },
+    {
+      "path": "data/overlap_data_complete/completeness_audit_all_overlap_windows.csv",
+      "bytes": 279201,
+      "sha256": "b5fdd49d1a3ed52c0e01ee18c81291891dbe8dfb27b0c52e181b5c445067049a"
+    },
+    {
+      "path": "data/overlap_data_complete/completeness_audit_5min.csv",
+      "bytes": 375789,
+      "sha256": "b0cbe444af3d9c86a7a47f9b049a9128e905f492a0c3b116295c2c574cb4d5d5"
+    },
+    {
+      "path": "v10/window_regime9_2026-06-21.csv",
+      "bytes": 54264,
+      "sha256": "110d35ba8a56f6f9c2d02b58d05dcb46fe33b7ac21189205189ffabe9d379a9a"
+    },
+    {
+      "path": "v10/window_regime9_5min.csv",
+      "bytes": 168420,
+      "sha256": "6947ce4f0e530bc0fb5bba384e101c1b8f9545be694f5dca406a712480d128b0"
+    }
+  ]
+}

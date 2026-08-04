@@ -49,6 +49,19 @@ Last updated: 2026-08-04
   session** (separate from the maintained CAND-B session). QMS dispatch #4
   seeds the new session; predecessors #167-#169 remain archived under
   `v10/sol_exchange/`.
+- 2026-08-04 — QMS #4 (header-verified, new session
+  `019fcd8d-cd8d-7630-9c1e-ca622b3e7eb2`): **REVISE**, 8 findings. #169
+  findings 1,3,4,5,7,9 closed. **Count discrepancy RESOLVED**: #169 counted
+  not-both-legs-valid, mine was neither-leg-valid — both correct; F6 needs
+  per-leg invalid shares with three sum-to-one gates. Canonical rational
+  price ACCEPTED; cross-check promoted to zero-mismatch gate; input hashes
+  must freeze pre-implementation.
+- 2026-08-04 — REV5 built: `input_identity_manifest.json` (17 sha256/byte
+  pins), manifest v0_5 (per-leg invalid shares, spread_bin 0.000-0.998,
+  renamed/added counts, buy-only maker_share + unfiltered sell diagnostic,
+  pos_pnl_rate primary), spec v0.5, audit Rev5 (four-way invalid counts +
+  zero-spread + full-pass ratio check, all re-derived and matching QMS #4).
+  Submitted as QMS #5.
 
 ## Current checkpoint
 
