@@ -1,13 +1,14 @@
 """Surface-level market-structure characterisation of the BTC up/down markets.
 
-Revision 2 — applies QMS #11 findings: parity computed in exact integer grid
-units (no binary-float tolerance bugs); executable pair sums reported
-alongside quote-centre parity; the session section reports segmented-sample
-facts instead of implying 24/7 trading; the raw fills section drops all fee
-semantics (the `fee_usdc` column is not the venue fee — operator attestation
-2026-08-05) and labels its role/side counts as RAW file composition
-including the phantom TAKER-SELL artifact rows (behavioral populations live
-in participants_summary.json).
+Revision 3 — applies the QMS #11 findings (exact integer-grid parity;
+executable pair sums alongside quote-centre parity; segmented-sample session
+facts instead of a 24/7 implication; fee semantics dropped per the operator
+attestation 2026-08-05; raw fills labeled as file composition including the
+phantom TAKER-SELL artifact rows) and the QMS #12 findings (the fill-price
+grid distribution is additionally computed on the phantom-excluded
+analytical population, which carries the execution claim; the raw
+distribution is retained only as labeled export composition). Behavioral
+populations live in participants_summary.json.
 
 Usage:
     python characterise_market_structure.py --root <POLYBOT_ROOT>
