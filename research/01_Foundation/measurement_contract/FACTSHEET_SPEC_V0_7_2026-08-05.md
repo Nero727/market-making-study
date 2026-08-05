@@ -17,12 +17,17 @@ manifest and from F9:
 - `fee_rate_aggregate`
 - `fee_total_usd`
 
-F9 emits **no fee statistic of any kind**; the `fee_usdc` column appears
-nowhere in any output. F9's other content (mapping, identity and
-reconciliation gates, canonical rational fill price with its zero-mismatch
-cross-check, location bins, MAKER-only behavioral population) is unchanged —
-the `f9_effprice_ratio_mismatch_count` diagnostic in F8 is a *price*
-cross-check, not a fee quantity, and remains.
+**No final factsheet row reports a fee statistic or interprets `fee_usdc`
+as a venue fee.** Two inherited raw-field uses are explicitly PRESERVED and
+are not fee interpretations: the audit instrument's column-header inventory
+(`outputs/data_inventory_audit.json` lists `fee_usdc` among the source
+columns), and F9's domain-validation gate, which continues to require
+`fee_usdc` to parse as a finite nonnegative decimal purely as a
+data-integrity check on the raw export. F9's other content (mapping,
+identity and reconciliation gates, canonical rational fill price with its
+zero-mismatch cross-check, location bins, MAKER-only behavioral population)
+is unchanged — the `f9_effprice_ratio_mismatch_count` diagnostic in F8 is a
+*price* cross-check, not a fee quantity, and remains.
 
 **Why.** After v0.6 was approved, the operator attested (2026-08-05) that
 the Dune fill exports' `fee_usdc` column is **not** the Polymarket fee; its
@@ -35,9 +40,11 @@ attestation those metrics would quantify an unknown field under a fee name.
 schedule (taker-only `feeRate·p·(1−p)`, makers free) is *documentary
 context* recorded in the market-structure module, and the exact March-2026
 fee curve is [open], so no honest fee metric can be derived from the frozen
-inputs. Wallet fee economics remain covered, correctly, by the ledger-based
-F10 (whose per-window `pnl` is net of whatever costs actually applied
-on-chain).
+inputs. The ledger-based F10 remains the authoritative net wallet-economics
+carrier, scoped precisely: its per-window `pnl` is net of the costs
+**reflected in the transfer/redemption ledger cash flows** — it is not
+established to capture every cost (e.g., gas or external charges), and it
+cannot isolate a fee amount or rate.
 
 ## Unchanged
 

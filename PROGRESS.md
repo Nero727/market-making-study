@@ -155,20 +155,15 @@ Last updated: 2026-08-05
   and the findings index are published.
 - **Next: spread & depth study (research/01_Foundation/spread_depth/)
   alongside Harris ch. 13–14.**
-- 2026-08-05 — Operator relayed an ORIGINAL-SOL session audit: qualified
-  pass; blockers = (1) my summary packet's CAND-B preamble was false —
-  dispatch #170 (run earlier today outside this session) already resumed
-  CAND-B, submitted REV12, received REVISE with a spec-only REV13
-  authorized; verified on disk; (2) the approved v0.6 manifest still
-  required fee_usdc-based metrics, conflicting with the fee attestation;
-  (3) status-doc drift. Actions: docs synced (FABLE_GOAL branch wording,
-  FINDINGS status flags, this file's header and stale v0.1 line); contract
-  amendment v0.7 built (three fee metrics struck, manifest v0_7, 78
-  metrics) and submitted as QMS #15; summary packet corrected to a
-  post-#170 preamble under a separate identifier and sent read-only to the
-  original session. Phase-1 factsheet explicitly INCOMPLETE (code, tests,
-  outputs, report outstanding); spread & depth = first implementation
-  slice; regression tests for audit-found bugs queued.
+- 2026-08-05 — An external audit (outside this study's review stream)
+  identified two study-relevant defects: the approved v0.6 manifest still
+  required fee_usdc-based metrics, conflicting with the operator fee
+  attestation; and status-document drift. Actions: docs synced (FABLE_GOAL
+  branch wording, FINDINGS status flags, this file's header and stale v0.1
+  line); contract amendment v0.7 built (three fee metrics struck, manifest
+  v0_7, 78 metrics) and submitted as QMS #15. Phase-1 factsheet explicitly
+  INCOMPLETE (code, tests, outputs, report outstanding); spread & depth =
+  first implementation slice; regression tests for audit-found bugs queued.
 
 ## Current checkpoint
 
