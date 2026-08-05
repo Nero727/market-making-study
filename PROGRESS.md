@@ -164,6 +164,13 @@ Last updated: 2026-08-05
   v0_7, 78 metrics) and submitted as QMS #15. Phase-1 factsheet explicitly
   INCOMPLETE (code, tests, outputs, report outstanding); spread & depth =
   first implementation slice; regression tests for audit-found bugs queued.
+- 2026-08-05 — QMS #15: fee strike verified (81→78, exactly the three
+  identities); REVISE on four items (cross-arc material in this log — now
+  removed per the session charter; mixed hash conventions — resolved by
+  declaring canonical LF/git-blob sha256 for all study identities; two
+  wording precision fixes). QMS #16: **APPROVE — v0.7 is the controlling
+  measurement contract.** `main` pushed at d0b157a. Implementation must
+  return for audit before any factsheet values are locked.
 
 ## Current checkpoint
 
