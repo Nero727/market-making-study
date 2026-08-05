@@ -180,6 +180,12 @@ Last updated: 2026-08-05
   merged into TASKS.md and retired; README rerouted README → TASKS →
   report/code; stale "(Fable branch)" log heading fixed. No audited report,
   script, or output path changed. Submitted as QMS #17 before push.
+- 2026-08-05/06 — QMS #17: **REVISE**, six wording/status findings (v0.7
+  contradiction in this file; duplicate milestones checklist; task-5 status
+  emoji; task-4 reading list; three dropped qualifiers in the task-2
+  summary; stale plan/README wording). Fixed as rev 2 (1fd3a76).
+  QMS #18: **APPROVE** — `main` pushed. TASKS.md is now the single
+  authoritative task table.
 
 
 ## Current checkpoint
