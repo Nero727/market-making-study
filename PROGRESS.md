@@ -2,7 +2,7 @@
 
 Last updated: 2026-08-05
 
-## Phase 1 research log (Fable branch)
+## Phase 1 research log
 
 - 2026-08-04 — Data inventory audit complete
   (`research/01_market_factsheet/DATA_AUDIT_2026-08-04.md`): all 15 checked
@@ -171,6 +171,16 @@ Last updated: 2026-08-05
   wording precision fixes). QMS #16: **APPROVE — v0.7 is the controlling
   measurement contract.** `main` pushed at d0b157a. Implementation must
   return for audit before any factsheet values are locked.
+- 2026-08-05 — Navigation rework per external-review directive (doc-only):
+  TASKS.md created as the single authoritative task → reading → outcome →
+  status table (16 rows, one per paper-derived task; combined papers
+  separated; factsheet 🔨 with categorisation/structure as completed
+  supporting results); task tracking removed from
+  READING_AND_PROJECT_PLAN.md (curriculum only + one pointer); FINDINGS.md
+  merged into TASKS.md and retired; README rerouted README → TASKS →
+  report/code; stale "(Fable branch)" log heading fixed. No audited report,
+  script, or output path changed. Submitted as QMS #17 before push.
+
 
 ## Current checkpoint
 

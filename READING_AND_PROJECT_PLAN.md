@@ -19,27 +19,11 @@ The files in this folder are either:
 
 Commercial books that are not openly distributable are listed later but have not been copied into this folder.
 
-## Deliverables and answers (living index)
+## Where the work lives
 
-*Added 2026-08-05, updated as tasks complete. Every finished task links its
-answer: a self-contained, human-readable MD report (method, results, honesty
-box) with a rerunnable script beside it. Status: ✅ done & audited · 🔨 in
-progress · 🗓 planned.*
-
-| Plan task | Answer | Status |
-|---|---|---|
-| Phase 1 groundwork — how do the m5/m15 windows behave? | [Market categorisation report](research/01_Foundation/market_categorisation/MARKET_CATEGORISATION_2026-08-04.md) | ✅ |
-| Phase 1 groundwork — what kind of market is this? (CLOB, fees, session, participants) | [Market structure report](research/01_Foundation/market_structure/MARKET_STRUCTURE_2026-08-05.md) | ✅ |
-| Phase 1 — factsheet measurement contract | [Spec v0.7 (controlling)](research/01_Foundation/measurement_contract/FACTSHEET_SPEC_V0_7_2026-08-05.md) | ✅ |
-| Phase 1 — **the market factsheet itself** (report + tested code) | starts with the spread & depth study, alongside Harris ch. 13–14 | 🔨 next |
-| Phase 2 — markout study (Glosten–Milgrom) · impact study (Kyle) | — | 🗓 |
-| Phase 3 — inventory-aware quoting ladder | — | 🗓 |
-| Phase 4 — snapshot-OFI · queue/fill models | — | 🗓 |
-| Phase 5 — binary-settlement extension | — | 🗓 |
-| Phases 6–7 — backtester · preregistered forward test | — | 🗓 |
-
-One-page shortcut: [FINDINGS.md](FINDINGS.md) maps every paper to its
-question, answer, and status. Process history: [PROGRESS.md](PROGRESS.md).
+Task and status tracking is deliberately kept out of this curriculum file:
+[TASKS.md](TASKS.md) is the single authoritative task → reading → outcome →
+status table, and [PROGRESS.md](PROGRESS.md) is the working log.
 
 ## What the repository can support
 
@@ -119,14 +103,6 @@ Produce a versioned report for `m5` and `m15` separately:
 - settlement-aware wallet economics from the authoritative ledgers.
 
 This report becomes the reference against which every simulator assumption is calibrated.
-
-> **Status 2026-08-05:** groundwork complete and audited — the
-> [categorisation](research/01_Foundation/market_categorisation/MARKET_CATEGORISATION_2026-08-04.md)
-> and [structure](research/01_Foundation/market_structure/MARKET_STRUCTURE_2026-08-05.md)
-> reports answer the "what do these markets look like" question qualitatively,
-> and the measurement contract (v0.7) freezes every metric definition. The
-> factsheet report itself is **not yet built**; the spread & depth study is
-> its first implementation slice.
 
 ## Phase 2 — Adverse selection and price impact
 

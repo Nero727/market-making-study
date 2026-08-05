@@ -4,23 +4,23 @@ A structured reading, research, and engineering programme for learning market mi
 
 The project connects foundational theory to empirical work on order books, adverse selection, inventory risk, order-flow imbalance, queue dynamics, and binary settlement. It is a learning and research repository, not financial advice or a claim of profitability.
 
-## Current milestone
+## Start here
 
-- Larry Harris, *Trading and Exchanges*: Chapters 1–10 read; next: 13–14
-  (Dealers; Bid/Ask Spreads).
-- Phase 1 (market mechanics): two audited analyses published — [market
-  categorisation](research/01_Foundation/market_categorisation/MARKET_CATEGORISATION_2026-08-04.md)
-  and [market structure](research/01_Foundation/market_structure/MARKET_STRUCTURE_2026-08-05.md) —
-  and the factsheet measurement contract is approved at v0.7. The factsheet
-  implementation is next, starting with the spread & depth study.
+**[TASKS.md](TASKS.md)** — the task table: every paper-derived task, its
+reading, its answer report, and its status. Each completed row links a
+self-contained MD report with a rerunnable script beside it.
 
-See [FINDINGS.md](FINDINGS.md) for the one-page answers index,
-[PROGRESS.md](PROGRESS.md) for the working log, and
-[READING_AND_PROJECT_PLAN.md](READING_AND_PROJECT_PLAN.md) for the full
-curriculum with the deliverables index.
+Current state: Harris chapters 1–10 read (next: 13–14); two audited
+analyses published (market categorisation; market structure); the factsheet
+measurement contract approved at v0.7; the factsheet implementation is in
+progress, starting with the spread & depth study.
+
+Supporting files: [READING_AND_PROJECT_PLAN.md](READING_AND_PROJECT_PLAN.md)
+(the curriculum) and [PROGRESS.md](PROGRESS.md) (the working log).
 
 ## Repository contents
 
+- `TASKS.md` — the authoritative task → reading → outcome → status table.
 - `READING_AND_PROJECT_PLAN.md` — 20-week reading and implementation plan.
 - `PAPERS.md` — bibliography, official sources, and local filenames.
 - `PROGRESS.md` — reading and project milestones.
