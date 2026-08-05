@@ -112,6 +112,19 @@ Last updated: 2026-08-04
 - 2026-08-04 — 🏁 **QMS #10: APPROVE.** `main` pushed to origin at 59adaa1.
   The categorisation is the study's first Sol-audited, published analysis.
 - **Next: spread & depth study alongside Harris ch. 13–14.**
+- 2026-08-05 — Market-structure characterisation built
+  (`research/03_market_structure/`): Harris-style institutional report with
+  measured / documented / open tags. Measured: parity median 0, within 0.001
+  in 94% (m15); all 24 UTC hours active; fills 84% on the 0.01 grid; 18,059
+  m15 counterparties, top-1 = 30.3% of volume, 7,806 acting as makers (top
+  maker 9.0%). Documented (URLs in report): hybrid CLOB (off-chain matching,
+  on-chain CTF settlement), order types incl. post-only, per-market tick
+  set, taker-only fee feeRate·p(1−p) with makers free + rebates (crypto
+  series first to get fees, Jan/Feb 2026), Chainlink BTC/USD resolution with
+  ties→Up, TWAP regime change effective 2026-08-07 (flagged for Phase 7).
+  Operator attestation recorded: Dune fee_usdc is NOT the venue fee —
+  excluded from the characterisation. Mechanical subtasks executed by Opus
+  agents per operator directive. Submitted as QMS #11.
 
 ## Current checkpoint
 

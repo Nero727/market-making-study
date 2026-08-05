@@ -1,0 +1,91 @@
+{
+  "generated_from": [
+    "data/overlap_data_complete/event_tape_full.csv.gz",
+    "data/dune_0x8dxd_15min_backfill.csv",
+    "data/dune_0x8dxd_5min_fills.csv"
+  ],
+  "book_venue_wide": {
+    "m15": {
+      "snapshots": 372996,
+      "up_leg_valid_share": 0.9215,
+      "dn_leg_valid_share": 0.9215,
+      "both_legs_valid_share": 0.9214,
+      "median_spread_up": 0.010000000000000009,
+      "median_spread_dn": 0.010000000000000009,
+      "parity": {
+        "n": 343682,
+        "median": 0.0,
+        "mean_abs": 0.00064876833817308,
+        "p95_abs": 0.004999999999999893,
+        "share_abs_le_0.001": 0.9392,
+        "share_abs_le_0.01": 0.9748
+      },
+      "around_the_clock": {
+        "utc_hours_with_activity": 24,
+        "min_hour_share": 0.0169,
+        "max_hour_share": 0.0696
+      }
+    },
+    "m5": {
+      "snapshots": 349320,
+      "up_leg_valid_share": 0.9145,
+      "dn_leg_valid_share": 0.9145,
+      "both_legs_valid_share": 0.9143,
+      "median_spread_up": 0.010000000000000009,
+      "median_spread_dn": 0.010000000000000009,
+      "parity": {
+        "n": 319395,
+        "median": 0.0,
+        "mean_abs": 0.0013631318586702975,
+        "p95_abs": 0.0050000000000001155,
+        "share_abs_le_0.001": 0.8966,
+        "share_abs_le_0.01": 0.9555
+      },
+      "around_the_clock": {
+        "utc_hours_with_activity": 24,
+        "min_hour_share": 0.0176,
+        "max_hour_share": 0.0685
+      }
+    }
+  },
+  "fills_target_wallet_only": {
+    "m15": {
+      "n_fills_wallet_scope": 566195,
+      "roles": {
+        "MAKER": 350409,
+        "TAKER": 215786
+      },
+      "sides": {
+        "SELL": 244730,
+        "BUY": 321465
+      },
+      "fills_with_positive_fee": 566195,
+      "total_fee_usdc": "1630787.014021",
+      "total_usdc": "9853441.775380",
+      "exact_price_grid": {
+        "0.01": 477945,
+        "finer_than_0.001": 88125,
+        "0.001": 125
+      }
+    },
+    "m5": {
+      "n_fills_wallet_scope": 298652,
+      "roles": {
+        "MAKER": 195780,
+        "TAKER": 102872
+      },
+      "sides": {
+        "BUY": 169378,
+        "SELL": 129274
+      },
+      "fills_with_positive_fee": 298652,
+      "total_fee_usdc": "640718.258544",
+      "total_usdc": "3738666.597774",
+      "exact_price_grid": {
+        "0.01": 244194,
+        "finer_than_0.001": 54428,
+        "0.001": 30
+      }
+    }
+  }
+}
