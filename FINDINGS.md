@@ -21,9 +21,10 @@ per-module reports — one digestible file per topic.*
 - *Categorisation* (✅): churning markets — 53%/63% of windows flip across
   50/50 ≥ 4 times; median decision at ~⅔ of the window; higher BTC vol ⇒
   earlier decisions.
-- *Structure* (🔎): a 24/7 hybrid CLOB with no designated dealer, maker-free
-  fees, tight $1-pair parity, a two-tier participant population — market
-  making is structurally possible and visibly practiced; its economics for
+- *Structure* (🔎): a hybrid CLOB with no designated dealer, taker-only fees
+  with maker rebates, tight quote-centre complementarity of the $1 pair, and
+  a top-heavy counterparty population; the study wallet ran ~95% maker —
+  market making is structurally possible and practiced; its economics for
   us are the open question.
 
 *Infrastructure (not findings): the frozen measurement contract in

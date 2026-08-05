@@ -1,18 +1,13 @@
 """Surface-level market-structure characterisation of the BTC up/down markets.
 
-Harris-style institutional questions, answered from OUR data where the data
-can answer them: does the book behave like a continuous two-sided limit-order
-market; does trading run around the clock; what price increments do book and
-fills actually use; how tightly does UP + DOWN price to $1 (the binary-pair
-parity that mint/merge arbitrage should enforce); what do maker/taker roles
-and fees look like in the recorded fills.
-
-Scope caveats, deliberately repeated in the outputs:
-- Book facts are venue-wide observations (the recorded book is the venue's).
-- Fill facts are TARGET-WALLET fills only - they say nothing about
-  venue-wide flow.
-- Matching/priority rules cannot be verified from this data at all; those are
-  documentary claims and live in the report, labeled as such.
+Revision 2 — applies QMS #11 findings: parity computed in exact integer grid
+units (no binary-float tolerance bugs); executable pair sums reported
+alongside quote-centre parity; the session section reports segmented-sample
+facts instead of implying 24/7 trading; the raw fills section drops all fee
+semantics (the `fee_usdc` column is not the venue fee — operator attestation
+2026-08-05) and labels its role/side counts as RAW file composition
+including the phantom TAKER-SELL artifact rows (behavioral populations live
+in participants_summary.json).
 
 Usage:
     python characterise_market_structure.py --root <POLYBOT_ROOT>
@@ -26,7 +21,6 @@ import csv
 import json
 import os
 from collections import Counter
-from datetime import datetime, timezone
 from decimal import Decimal
 from fractions import Fraction
 from pathlib import Path
@@ -38,15 +32,12 @@ TAPE = "data/overlap_data_complete/event_tape_full.csv.gz"
 FILLS = {"m15": "data/dune_0x8dxd_15min_backfill.csv",
          "m5": "data/dune_0x8dxd_5min_fills.csv"}
 DURATION = {"m5": 300, "m15": 900}
-PARITY_TOL = [Decimal("0.001"), Decimal("0.01")]   # |up_mid + dn_mid - 1| within
 
 
-def leg_frame(book: pd.DataFrame, leg: str) -> tuple[pd.Series, pd.Series]:
-    """Return (valid, mid) for one leg under the usual rule 0 < bid <= ask < 1."""
+def leg_frame(book: pd.DataFrame, leg: str) -> pd.Series:
+    """Validity of one leg under the usual rule 0 < bid <= ask < 1."""
     bid, ask = book[f"{leg}_bid"], book[f"{leg}_ask"]
-    valid = bid.notna() & ask.notna() & (bid > 0) & (ask < 1) & (bid <= ask)
-    mid = np.where(valid, (bid + ask) / 2, np.nan)
-    return valid, pd.Series(mid, index=book.index)
+    return bid.notna() & ask.notna() & (bid > 0) & (ask < 1) & (bid <= ask)
 
 
 def tape_section(root: Path) -> dict:
@@ -62,11 +53,31 @@ def tape_section(root: Path) -> dict:
 
     out = {}
     for mkt, b in book.groupby("market"):
-        up_valid, up_mid = leg_frame(b, "up")
-        dn_valid, dn_mid = leg_frame(b, "dn")
+        up_valid = leg_frame(b, "up")
+        dn_valid = leg_frame(b, "dn")
         both = up_valid & dn_valid
-        parity = (up_mid + dn_mid - 1)[both]
+        bb = b[both]
 
+        # --- parity in EXACT integer grid units (QMS #11 finding 3) --------
+        # All prices sit on the 0.001 grid, so 1000*(sum of the four prices)
+        # rounds to an exact integer s. parity = (up_mid + dn_mid) - 1
+        # = (s - 2000)/2000; |parity| <= 0.001 iff |s - 2000| <= 2, and
+        # |parity| <= 0.01 iff |s - 2000| <= 20. Integer comparisons only.
+        s = np.rint((bb.up_bid + bb.up_ask + bb.dn_bid + bb.dn_ask) * 1000
+                    ).astype(np.int64)
+        d = np.abs(s - 2000)
+        parity = (s - 2000) / 2000.0
+
+        # --- executable pair sums (QMS #11 finding 4): what you would PAY
+        # to buy both legs at ask, or RECEIVE selling both at bid -----------
+        ask_sum = np.rint((bb.up_ask + bb.dn_ask) * 1000).astype(np.int64) / 1000.0
+        bid_sum = np.rint((bb.up_bid + bb.dn_bid) * 1000).astype(np.int64) / 1000.0
+
+        # --- session: segmented-sample facts (QMS #11 finding 2) -----------
+        wts = np.sort(b.window_ts.unique())
+        nominal_span = (int(wts[-1]) - int(wts[0])) // DURATION[mkt] + 1
+        max_gap_h = float(np.max(np.diff(wts)) - DURATION[mkt]) / 3600 if len(wts) > 1 else 0.0
+        dates = pd.to_datetime(wts, unit="s", utc=True)
         hours = pd.to_datetime(b.ts, unit="s", utc=True).dt.hour
         hour_counts = hours.value_counts().sort_index()
 
@@ -80,43 +91,48 @@ def tape_section(root: Path) -> dict:
             "both_legs_valid_share": round(float(both.mean()), 4),
             "median_spread_up": float(up_spread.median()),
             "median_spread_dn": float(dn_spread.median()),
-            "parity": {   # up_mid + dn_mid - 1 on both-legs-valid snapshots
+            "parity_quote_centre": {   # up_mid + dn_mid - 1, exact grid units
                 "n": int(both.sum()),
-                "median": float(parity.median()),
-                "mean_abs": float(parity.abs().mean()),
-                "p95_abs": float(parity.abs().quantile(0.95)),
-                **{f"share_abs_le_{t}": round(float((parity.abs() <= float(t)).mean()), 4)
-                   for t in PARITY_TOL},
+                "median": float(np.median(parity)),
+                "mean_abs": float(np.mean(np.abs(parity))),
+                "p95_abs": float(np.percentile(np.abs(parity), 95)),
+                "share_abs_le_0.001": round(float((d <= 2).mean()), 4),
+                "share_abs_le_0.01": round(float((d <= 20).mean()), 4),
             },
-            "around_the_clock": {   # continuous-session evidence
-                "utc_hours_with_activity": int((hour_counts > 0).sum()),
-                "min_hour_share": round(float(hour_counts.min() / len(b)), 4),
-                "max_hour_share": round(float(hour_counts.max() / len(b)), 4),
+            "executable_pair_sums": {   # NOT arbitrage evidence: top-of-book only,
+                "median_ask_sum": float(np.median(ask_sum)),   # no depth/fees/latency
+                "median_bid_sum": float(np.median(bid_sum)),
+            },
+            "session_sample": {   # segmented capture - NOT evidence of 24/7 hours
+                "windows_observed": int(len(wts)),
+                "nominal_windows_in_span": int(nominal_span),
+                "window_coverage_of_span": round(len(wts) / nominal_span, 4),
+                "distinct_utc_dates": int(len(np.unique(dates.date))),
+                "max_gap_hours": round(max_gap_h, 1),
+                "utc_hour_bins_with_activity": int((hour_counts > 0).sum()),
+                "min_hour_bin_share": round(float(hour_counts.min() / len(b)), 4),
+                "max_hour_bin_share": round(float(hour_counts.max() / len(b)), 4),
             },
         }
     return out
 
 
 def fills_section(root: Path) -> dict:
-    """TARGET-WALLET fills only - never venue-wide flow."""
+    """RAW file composition, target-wallet scope. Includes the phantom
+    TAKER-SELL artifact rows (counted); behavioral statistics live in
+    participants_summary.json on the DATA_MAP-conforming population."""
     out = {}
     for mkt, rel in FILLS.items():
         roles, sides = Counter(), Counter()
-        n = fee_pos = 0
-        fee_sum = Decimal(0)
-        usdc_sum = Decimal(0)
-        grid = Counter()   # finest grid the exact price ratio sits on
+        n = phantom = 0
+        grid = Counter()
         with open(root / rel, newline="", encoding="utf-8") as fh:
             for row in csv.DictReader(fh):
                 n += 1
                 roles[row["role"]] += 1
                 sides[row["side"]] += 1
-                fee = Decimal(row["fee_usdc"])
-                fee_sum += fee
-                usdc_sum += Decimal(row["usdc_amount"])
-                if fee > 0:
-                    fee_pos += 1
-                # exact fill price = usdc/shares as a rational (no float noise)
+                if row["side"] == "SELL" and row["role"] == "TAKER":
+                    phantom += 1
                 r = Fraction(Decimal(row["usdc_amount"])) / Fraction(Decimal(row["shares"]))
                 if (r * 100).denominator == 1:
                     grid["0.01"] += 1
@@ -125,13 +141,11 @@ def fills_section(root: Path) -> dict:
                 else:
                     grid["finer_than_0.001"] += 1
         out[mkt] = {
-            "n_fills_wallet_scope": n,
-            "roles": dict(roles),
-            "sides": dict(sides),
-            "fills_with_positive_fee": fee_pos,
-            "total_fee_usdc": str(fee_sum),
-            "total_usdc": str(usdc_sum),
-            "exact_price_grid": dict(grid),
+            "raw_rows": n,
+            "raw_roles": dict(roles),
+            "raw_sides": dict(sides),
+            "phantom_taker_sell_rows": phantom,
+            "exact_price_grid_raw": dict(grid),
         }
     return out
 
@@ -145,7 +159,7 @@ def main() -> None:
     report = {
         "generated_from": [TAPE, FILLS["m15"], FILLS["m5"]],
         "book_venue_wide": tape_section(root),
-        "fills_target_wallet_only": fills_section(root),
+        "fills_raw_composition_target_wallet_only": fills_section(root),
     }
 
     out_dir = Path(__file__).parent / "outputs"

@@ -125,6 +125,23 @@ Last updated: 2026-08-04
   Operator attestation recorded: Dune fee_usdc is NOT the venue fee —
   excluded from the characterisation. Mechanical subtasks executed by Opus
   agents per operator directive. Submitted as QMS #11.
+- 2026-08-05 — QMS #11: **REVISE, 9 findings**. Major: participants script
+  violated DATA_MAP rule 2 (phantom TAKER-SELL rows counted, ~1/3 of the
+  population) — corrected story: wallet ~95% maker, 1,851 counterparty-maker
+  addresses ($310k, 4.4% of volume, seen through the ~5% taker keyhole);
+  "24/7" downgraded (segmented ~118h sample, 12 dates, max gap ~133h — only
+  hour-bin coverage is measured); parity float bug fixed with exact grid
+  arithmetic (≤0.01 share is 98.9%, better than reported); parity reframed
+  as quote-centre complementarity (executable sums 1.01/0.99); fee-field
+  names purged; March fee curve marked open; pUSD date → Apr 28; resolution
+  split into source (Chainlink) vs mechanism (UMA) layers; [measured]
+  provenance broadened. ⚠️ Procedural: my freeze claim failed (committed
+  FINDINGS/taxonomy during review) — next dispatch pins true HEAD, hard
+  freeze after. All of Sol's corrected figures re-derived and matched.
+- 2026-08-05 — Research taxonomy mirrored to the reading folders (operator
+  request): modules moved under `research/01_Foundation/` via git mv;
+  category folders 02-05 created with READMEs. Structure module revision 2
+  built and rerun; submitted as QMS #12.
 
 ## Current checkpoint
 

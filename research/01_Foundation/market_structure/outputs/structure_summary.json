@@ -12,18 +12,27 @@
       "both_legs_valid_share": 0.9214,
       "median_spread_up": 0.010000000000000009,
       "median_spread_dn": 0.010000000000000009,
-      "parity": {
+      "parity_quote_centre": {
         "n": 343682,
         "median": 0.0,
-        "mean_abs": 0.00064876833817308,
-        "p95_abs": 0.004999999999999893,
-        "share_abs_le_0.001": 0.9392,
-        "share_abs_le_0.01": 0.9748
+        "mean_abs": 0.0006487683381730787,
+        "p95_abs": 0.005,
+        "share_abs_le_0.001": 0.9394,
+        "share_abs_le_0.01": 0.989
       },
-      "around_the_clock": {
-        "utc_hours_with_activity": 24,
-        "min_hour_share": 0.0169,
-        "max_hour_share": 0.0696
+      "executable_pair_sums": {
+        "median_ask_sum": 1.01,
+        "median_bid_sum": 0.99
+      },
+      "session_sample": {
+        "windows_observed": 468,
+        "nominal_windows_in_span": 1902,
+        "window_coverage_of_span": 0.2461,
+        "distinct_utc_dates": 12,
+        "max_gap_hours": 133.2,
+        "utc_hour_bins_with_activity": 24,
+        "min_hour_bin_share": 0.0169,
+        "max_hour_bin_share": 0.0696
       }
     },
     "m5": {
@@ -33,55 +42,60 @@
       "both_legs_valid_share": 0.9143,
       "median_spread_up": 0.010000000000000009,
       "median_spread_dn": 0.010000000000000009,
-      "parity": {
+      "parity_quote_centre": {
         "n": 319395,
         "median": 0.0,
-        "mean_abs": 0.0013631318586702975,
-        "p95_abs": 0.0050000000000001155,
+        "mean_abs": 0.0013631318586702988,
+        "p95_abs": 0.005,
         "share_abs_le_0.001": 0.8966,
-        "share_abs_le_0.01": 0.9555
+        "share_abs_le_0.01": 0.9747
       },
-      "around_the_clock": {
-        "utc_hours_with_activity": 24,
-        "min_hour_share": 0.0176,
-        "max_hour_share": 0.0685
+      "executable_pair_sums": {
+        "median_ask_sum": 1.01,
+        "median_bid_sum": 0.99
+      },
+      "session_sample": {
+        "windows_observed": 1320,
+        "nominal_windows_in_span": 5701,
+        "window_coverage_of_span": 0.2315,
+        "distinct_utc_dates": 12,
+        "max_gap_hours": 133.6,
+        "utc_hour_bins_with_activity": 24,
+        "min_hour_bin_share": 0.0176,
+        "max_hour_bin_share": 0.0685
       }
     }
   },
-  "fills_target_wallet_only": {
+  "fills_raw_composition_target_wallet_only": {
     "m15": {
-      "n_fills_wallet_scope": 566195,
-      "roles": {
+      "raw_rows": 566195,
+      "raw_roles": {
         "MAKER": 350409,
         "TAKER": 215786
       },
-      "sides": {
+      "raw_sides": {
         "SELL": 244730,
         "BUY": 321465
       },
-      "fills_with_positive_fee": 566195,
-      "total_fee_usdc": "1630787.014021",
-      "total_usdc": "9853441.775380",
-      "exact_price_grid": {
+      "phantom_taker_sell_rows": 197258,
+      "exact_price_grid_raw": {
         "0.01": 477945,
         "finer_than_0.001": 88125,
         "0.001": 125
       }
     },
     "m5": {
-      "n_fills_wallet_scope": 298652,
-      "roles": {
+      "raw_rows": 298652,
+      "raw_roles": {
         "MAKER": 195780,
         "TAKER": 102872
       },
-      "sides": {
+      "raw_sides": {
         "BUY": 169378,
         "SELL": 129274
       },
-      "fills_with_positive_fee": 298652,
-      "total_fee_usdc": "640718.258544",
-      "total_usdc": "3738666.597774",
-      "exact_price_grid": {
+      "phantom_taker_sell_rows": 94058,
+      "exact_price_grid_raw": {
         "0.01": 244194,
         "finer_than_0.001": 54428,
         "0.001": 30

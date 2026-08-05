@@ -1,61 +1,63 @@
 {
-  "caveat": "wallet-relative sample: only accounts that traded against the target wallet are visible",
+  "caveats": [
+    "wallet-relative sample: only accounts that traded against the target wallet are visible",
+    "addresses are pseudonymous, not identities",
+    "phantom role=TAKER SELL rows excluded per DATA_MAP rule 2"
+  ],
   "m15": {
-    "n_fills_wallet_scope": 566195,
-    "total_usdc": "9853441.775380",
-    "distinct_counterparties": 18059,
+    "raw_rows_in_file": 566195,
+    "phantom_taker_sell_rows_excluded": 197258,
+    "phantom_share_of_raw": 0.3484,
+    "analytical_rows": 368937,
+    "analytical_usdc": "7071180.043456",
+    "wallet_maker_share_of_analytical": 0.9498,
+    "distinct_counterparties": 15574,
     "volume_share_top": {
-      "1": 0.3032,
-      "5": 0.4078,
-      "10": 0.4602,
-      "50": 0.5972
-    },
-    "counterparty_fill_count_tiers": {
-      ">=10000": 3,
-      "1000-9999": 75,
-      "100-999": 632,
-      "10-99": 4276,
-      "1-9": 13073
-    },
-    "counterparties_acting_as_maker": 7806,
-    "counterparties_acting_as_taker": 15085,
-    "counterparties_acting_as_both": 4832,
-    "usdc_volume_where_counterparty_was_maker": 3092552.01,
-    "top_counterparty_maker_volume_share": 0.0895,
-    "per_fill_fee_rate": {
-      "p25": 0.1,
-      "median": 0.2041,
-      "p75": 0.2703,
-      "share_zero": 0.0
-    }
-  },
-  "m5": {
-    "n_fills_wallet_scope": 298652,
-    "total_usdc": "3738666.597774",
-    "distinct_counterparties": 21373,
-    "volume_share_top": {
-      "1": 0.2893,
-      "5": 0.362,
-      "10": 0.4002,
-      "50": 0.5573
+      "1": 0.4225,
+      "5": 0.5159,
+      "10": 0.5619,
+      "50": 0.6866
     },
     "counterparty_fill_count_tiers": {
       ">=10000": 1,
-      "1000-9999": 29,
-      "100-999": 323,
-      "10-99": 2990,
-      "1-9": 18030
+      "1000-9999": 38,
+      "100-999": 382,
+      "10-99": 3168,
+      "1-9": 11985
     },
-    "counterparties_acting_as_maker": 5937,
-    "counterparties_acting_as_taker": 19327,
-    "counterparties_acting_as_both": 3891,
-    "usdc_volume_where_counterparty_was_maker": 1093301.51,
-    "top_counterparty_maker_volume_share": 0.0511,
-    "per_fill_fee_rate": {
-      "p25": 0.1,
-      "median": 0.2041,
-      "p75": 0.2564,
-      "share_zero": 0.0
-    }
+    "counterparty_addresses_acting_as_maker": 1851,
+    "counterparty_addresses_acting_as_taker": 15085,
+    "counterparty_addresses_acting_as_both": 1362,
+    "usdc_volume_where_counterparty_was_maker": 310290.28,
+    "cp_maker_volume_share_of_analytical": 0.0439,
+    "top_counterparty_maker_address_volume_share": 0.1426
+  },
+  "m5": {
+    "raw_rows_in_file": 298652,
+    "phantom_taker_sell_rows_excluded": 94058,
+    "phantom_share_of_raw": 0.3149,
+    "analytical_rows": 204594,
+    "analytical_usdc": "2741440.684044",
+    "wallet_maker_share_of_analytical": 0.9569,
+    "distinct_counterparties": 19686,
+    "volume_share_top": {
+      "1": 0.3946,
+      "5": 0.4547,
+      "10": 0.4828,
+      "50": 0.5916
+    },
+    "counterparty_fill_count_tiers": {
+      ">=10000": 1,
+      "1000-9999": 10,
+      "100-999": 234,
+      "10-99": 2280,
+      "1-9": 17161
+    },
+    "counterparty_addresses_acting_as_maker": 1126,
+    "counterparty_addresses_acting_as_taker": 19327,
+    "counterparty_addresses_acting_as_both": 767,
+    "usdc_volume_where_counterparty_was_maker": 96075.6,
+    "cp_maker_volume_share_of_analytical": 0.035,
+    "top_counterparty_maker_address_volume_share": 0.1363
   }
 }

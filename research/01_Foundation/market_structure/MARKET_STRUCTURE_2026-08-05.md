@@ -1,18 +1,24 @@
 # The BTC up/down markets as an institution — a Harris-style characterisation
 
-*2026-08-05 · surface-level structural characterisation of the Polymarket
-5-minute and 15-minute BTC up/down markets, in the taxonomy of Harris,
-"Trading and Exchanges" (chs. 3–7). Every claim carries one of three tags:*
+*2026-08-05, revision 2 — corrected after the QMS #11 audit (phantom-row
+exclusion per the canonical data contract, exact-grid parity arithmetic,
+segmented-session framing, fee-field purge, resolution-layer split, and
+tightened claims). Structural characterisation of the Polymarket 5-minute
+and 15-minute BTC up/down markets in the taxonomy of Harris, "Trading and
+Exchanges" (chs. 3–7). Every claim carries a tag:*
 
-- **[measured]** — computed from our data by
-  [`characterise_market_structure.py`](characterise_market_structure.py) or
-  [`participants_check.py`](participants_check.py) (outputs in `outputs/`);
+- **[measured]** — computed from our data by this module's scripts
+  ([`characterise_market_structure.py`](characterise_market_structure.py),
+  [`participants_check.py`](participants_check.py); outputs in `outputs/`),
+  or, where explicitly noted, by the audited measurement-contract artifacts
+  in [`../measurement_contract/`](../measurement_contract/);
 - **[documented]** — stated by an official Polymarket source, URL given,
   retrieved 2026-08-05;
 - **[open]** — neither measured nor found in official sources.
 
-*Data window: 2026-03-02 → 03-22. Venue documentation reflects its
-2026-08-05 state; changes since the data window are flagged where found.*
+*Data window: 2026-03-02 → 03-22, a segmented ~118 h capture (see §3).
+Venue documentation reflects its 2026-08-05 state; post-window changes are
+flagged.*
 
 ## 1. The instrument
 
@@ -22,172 +28,190 @@ CTF). Every UP+DOWN pair is **fully collateralized by exactly $1**; pairs can
 be *split* (mint $1 → UP+DOWN), *merged* (pair → $1), and winning tokens
 *redeem* for $1.00 **[documented:**
 docs.polymarket.com/trading/positions/how-positions-work,
-concepts/resolution**]**. Collateral in our data window was USDC.e; pUSD
-replaced it on 2026-04-17 — after our window **[documented: changelog]**.
+concepts/resolution**]**. Collateral in our data window was USDC.e; the pUSD
+cutover went to production on 2026-04-28 (announced 2026-04-17) — after our
+window **[documented: changelog]**.
 
-Resolution: "Up" iff the Chainlink BTC/USD data-stream price at window end is
-**≥** the price at window start (ties resolve Up) **[documented: the market
-pages' own resolution text]**. Whether resolution is fully automated
-(Chainlink Automation) rather than UMA-voted is asserted in a Polymarket
-press release but not in docs — **[open]** in the docs' own terms. ⚠️ Regime
-change: from **2026-08-07**, resolution reportedly moves from last-price to
-TWAP (30 s for 5-min, 60 s for 15-min markets); the TWAP feeds and the
-Aug-4 launch date are documented, the resolution-rule mapping is not yet
-**[documented/partial: docs.polymarket.com/market-data/chainlink-twap]**.
-Any forward data we collect will straddle a different resolution regime than
-the historical window — this matters for Phase 7 planning.
-
-The empirical face of the $1-pair structure is **parity**: on snapshots where
-both legs quote a valid two-sided book, `UP mid + DOWN mid − 1` has median
-exactly 0, mean absolute deviation 0.0006 (m15) / 0.0014 (m5), and lies
-within 0.001 in 94% / 90% of snapshots **[measured]**. The law of one price
-holds tightly; whatever mint/merge arbitrage exists, it works.
+Resolution has **two layers, kept distinct**: the *price data source* for
+these series is the Chainlink BTC/USD data stream, with "Up" iff the
+end-of-window price is **≥** the start price (ties resolve Up) **[documented:
+the market pages' own resolution text]**; the *resolution mechanism* in
+Polymarket's general documentation is the UMA Optimistic Oracle, including
+propose/dispute paths **[documented: concepts/resolution]**. How exactly the
+automated price feed and the UMA mechanism interact for this series (whether
+outcomes are auto-proposed, and what the dispute path is in practice) is
+**[open]** — a press release describes Chainlink Automation, but the docs
+carve out no exception for these markets. ⚠️ Regime change: from
+**2026-08-07**, resolution reportedly moves from last-price to TWAP (30 s /
+60 s windows; feeds and launch date documented, the rule mapping not)
+**[documented/partial: market-data/chainlink-twap]**. Forward data will live
+under different resolution rules than our history — flagged for Phase 7.
 
 ## 2. Market type (Harris ch. 5 taxonomy)
 
-A **continuous, order-driven market with a central limit order book** —
-"Polymarket uses a Central Limit Order Book (CLOB) for trading", in a
-"hybrid-decentralized" design: orders are EIP-712 **signed messages**,
-matched **off-chain by an operator**, settled **atomically on-chain** by the
-CTF Exchange contract on Polygon **[documented:
+A **continuous-auction, order-driven market with a central limit order
+book** — "Polymarket uses a Central Limit Order Book (CLOB)", in a
+"hybrid-decentralized" design: EIP-712 **signed orders**, matched
+**off-chain by an operator**, settled **atomically on-chain** by the CTF
+Exchange contract on Polygon **[documented:
 docs.polymarket.com/concepts/prices-orderbook, concepts/order-lifecycle,
 github.com/Polymarket/ctf-exchange]**. Matching can itself mint: crossing UP
 and DOWN offers summing to $1.00 creates a new pair **[documented:
 help.polymarket.com "how are prices calculated"]**.
 
 - Order types: limit (GTC / GTD), market (FAK / FOK), and **post-only**
-  (rejected rather than matched if marketable) **[documented:
-  docs.polymarket.com/trading/place-orders]**.
-- A **250 ms taker-delay window** holds marketable orders before matching on
-  markets that enable it **[documented: concepts/order-lifecycle]**.
-- **Priority rule: not officially documented.** Price-time priority is
-  asserted only by third parties; no Polymarket page states the matching
-  priority **[open]**.
-- No designated dealer or specialist exists in the documentation; liquidity
-  provision is voluntary (Harris's "order-driven market without designated
-  dealers"), encouraged by a maker-rebates program **[documented:
-  docs.polymarket.com/programs/maker-rebates]**.
+  **[documented: trading/place-orders]**.
+- A **250 ms taker-delay window** exists on markets that enable it
+  **[documented: concepts/order-lifecycle]**.
+- **Priority rule: not officially documented** — price-time priority is
+  asserted only by third parties **[open]**.
+- No designated dealer exists in the documentation; liquidity provision is
+  voluntary, encouraged by a maker-rebates program **[documented:
+  programs/maker-rebates]**.
 
-Our data is consistent with all of this: every fill carries an
-`order_hash` (signed order), a `tx_hash` (on-chain settlement), and a
-maker/taker role **[measured]**.
+Consistent with our data: every fill carries an `order_hash`, a `tx_hash`,
+and a maker/taker role — non-emptiness of these fields was validated over
+the full fill population by the measurement-contract audit **[measured:
+measurement_contract audit, F9 domain checks]**.
 
 ## 3. Trading session
 
-**Continuous and around the clock — measured, not documented.** The global
-venue's docs nowhere state trading hours **[open]**; our data shows book
-activity in **all 24 UTC hours** in both markets, with hourly shares ranging
-1.7%–7.0% (uniform would be 4.2%) — continuous trading with a mild intraday
-cycle **[measured]**. New windows open every 5 / 15 minutes; each market
-lives exactly one window. In Harris's terms: a continuous trading session in
-an endless series of very short-lived instruments.
+**What the data can and cannot say.** Our capture is **segmented**: 12
+distinct UTC dates, ~23% (m5) / ~25% (m15) of the nominal windows in its
+span, with a maximum idle gap of ~133 hours **[measured]**. Within that
+sample, book activity appears in **all 24 UTC hour-of-day bins** (hourly
+shares 1.7%–7.0%) **[measured]** — the venue trades at every hour of the
+clock face. Whether the session is *continuous* / 24-7 is **[open]**: the
+global venue's docs nowhere state trading hours, and a segmented sample
+cannot establish continuity. Structurally, new windows open every 5 / 15
+minutes and each market lives exactly one window — a continuous-auction
+design in an endless series of very short-lived instruments **[documented
+structure, measured lifetimes]**.
 
 ## 4. Price increments
 
-Tick size is a **per-market parameter** from the set {0.1, 0.01, 0.005,
-0.0025, 0.001, 0.0001}; the CLOB rejects non-conforming prices; the active
-value must be read from the market, not assumed **[documented:
-docs.polymarket.com/market-data/market-details]**. What we measured: every
-book price in the window sits on the 0.001 grid; ~84% of the wallet's fills
-execute at exact 0.01-grid prices; the remainder are mostly ratios finer
-than 0.001 (plausibly partial-execution arithmetic — unresolved)
-**[measured]**. The tick actually configured for these two market series
-during March 2026 was not determined here **[open** — checkable via the CLOB
-`minimum_tick_size` endpoint going forward**]**. Median quoted spread was
-$0.01 on both legs of both markets **[measured]**.
+Tick size is a **per-market parameter** from {0.1, 0.01, 0.005, 0.0025,
+0.001, 0.0001}; the CLOB rejects non-conforming prices; read the active
+value from the market **[documented: market-data/market-details]**. Measured:
+every book price in the window sits on the 0.001 grid **[measured:
+measurement_contract audit §4]**; ~84% of the wallet's fills execute at
+exact 0.01-grid prices, the rest mostly at finer exact ratios (plausibly
+partial-execution arithmetic — unresolved) **[measured]**. The tick actually
+configured for these series in March 2026 was not determined **[open**;
+checkable via the CLOB `minimum_tick_size` endpoint**]**. Median quoted
+spread: $0.01 on both legs of both markets **[measured]**.
 
-## 5. Fees
+## 5. The two-leg pair: quote-centre complementarity
 
-**The documented schedule governs** (operator directive 2026-08-05: the
-`fee_usdc` column in our Dune fill exports is *not* the Polymarket fee and
-must not be read as one — it is a query artifact whose semantics are
-unresolved; its statistics are excluded from this characterisation).
+On snapshots where both legs quote a valid two-sided book:
+`UP mid + DOWN mid − 1` has median exactly 0, mean absolute deviation
+0.00065 (m15) / 0.00136 (m5), and lies within 0.001 in **93.9% / 89.7%** and
+within 0.01 in **98.9% / 97.5%** of snapshots (exact grid arithmetic)
+**[measured]**. This is **quote-centre complementarity, not arbitrage
+evidence**: the *executable* pair sums straddle $1 — median cost to buy both
+legs at the ask is **$1.01**, median proceeds selling both at the bid
+**$0.99** (both markets) **[measured]** — so no top-of-book free lunch is
+implied, and demonstrating mint/merge arbitrage would require depth, fees,
+and execution analysis not attempted here.
 
-Documented schedule **[documented: docs.polymarket.com/trading/fees,
-changelog]**:
+## 6. Fees
 
-- **Makers are never charged fees. Only takers pay.**
-- Taker fee = `C × feeRate × p × (1 − p)` (C = shares, p = price) — maximal
-  at p = 0.5, vanishing toward the extremes.
-- The crypto up/down series was the **first** to carry taker fees: enabled on
-  15-minute markets 2026-01-05 and on 5-minute markets at their 2026-02-12
-  launch, "peaking at 1.56% at 50% probability" (implying feeRate 0.0625).
-  The current published crypto feeRate is **0.07** (peak 1.75%); no changelog
-  entry documents the raise **[documented/partial]**.
-- **Our data window (March 2026) therefore had taker fees live** at the
-  launch-era curve, and makers at zero, with a maker-rebates program.
+Per the operator attestation (2026-08-05), the `fee_usdc` column in our
+Dune fill exports is **not** the Polymarket fee; it is excluded from this
+characterisation entirely and its semantics remain an open data-provenance
+question **[open]**.
 
-For market-making economics the sign is favourable by construction: the
-venue prices *taking* liquidity and pays *making* — but the taker fee also
-taxes the aggressive side of any hedging or inventory-unwind a maker does.
+What official sources establish **[documented: trading/fees, changelog]**:
 
-## 6. Who trades here (wallet-relative sample)
+- **Current** schedule: makers are never charged; takers pay
+  `C × feeRate × p × (1−p)`, crypto feeRate 0.07 (peak 1.75% at p = 0.5);
+  maker-rebates program live.
+- **History**: taker fees were enabled on 15-minute crypto markets
+  2026-01-05 and on 5-minute markets at their 2026-02-12 launch, "peaking at
+  1.56% at 50% probability" — so fees **were live during our March window**.
+- **Not established**: the exact fee curve governing March 2026. The current
+  V2 formula is documented only as current; the pre-V2 exchange docs
+  describe a different `min(p, 1−p)` shape, and no archived per-market
+  parameters were found **[open]**.
 
-Our fills show only accounts that traded **against the target wallet** —
-a biased but large sample (566,195 m15 fills, $9.85M) **[measured]**:
+Directionally, the venue prices *taking* and pays *making* — favourable to
+market making by design — but the March-exact magnitudes are open.
 
-- **18,059 distinct counterparties** in m15 (21,373 in m5) over three weeks.
-- **Heavily two-tiered**: the single largest counterparty carries **30.3%**
-  of counterparty volume, the top 50 carry ~60% — while 13,073 accounts
-  (72%) appear fewer than 10 times. A handful of heavy accounts atop a long
-  occasional tail; consistent with Harris's ch. 8 population of a few
-  professionals amid many small speculators (that reading is a hypothesis —
-  addresses are pseudonymous **[open]**).
-- **Liquidity provision by others is real and dispersed**: 7,806
-  counterparties acted as *maker* against our wallet (≈$3.1M of volume), and
-  the largest single maker held only **9.0%** of that maker volume. Resting
-  liquidity is not one bot.
+## 7. Who trades here (wallet-relative, phantom-excluded)
 
-## 7. Is market making even possible here?
+Population discipline first: per the canonical data contract, the wallet's
+`role=TAKER` SELL rows are a ~3× tape artifact, **not** venue events —
+197,258 rows (34.8%) in m15 and 94,058 (31.5%) in m5 are excluded. The
+analytical population is every BUY plus MAKER SELLs: **368,937 m15 rows
+($7.07M)** / 204,594 m5 ($2.74M) **[measured]**.
 
-Three layers, kept separate:
+- **The wallet was almost purely a maker**: 95.0% (m15) / 95.7% (m5) of its
+  analytical rows have it on the maker side **[measured]**.
+- **15,574 distinct counterparty addresses** in m15 (19,686 in m5) over
+  three weeks; extremely top-heavy — the largest address carries **42.3%**
+  of counterparty volume, the top 50 carry 68.7%, while 11,985 addresses
+  appear fewer than ten times **[measured]**. Addresses are pseudonymous:
+  concentration is across *addresses*, not proven identities.
+- **Other liquidity providers are visible but through a keyhole**: when the
+  wallet took (only ~5% of its analytical rows), the counterparty was by
+  definition a maker — 1,851 distinct maker-acting addresses ($310k, 4.4%
+  of analytical volume), the largest holding 14.3% of that maker volume
+  **[measured]**. The small volume is partly a *viewing-angle artifact*: we
+  observe others' making only in the rare moments our wallet took. What is
+  established: resting-order liquidity from many distinct addresses existed
+  continuously enough for a 95%-maker wallet to trade $7M against.
 
-1. **Structurally: yes.** A CLOB with resting limit orders, post-only
-   support, no designated dealer, open access, and a maker role in every
-   fill **[documented + measured]**.
-2. **In practice: yes, it is practiced.** Thousands of counterparties rest
-   orders (§6) **[measured, wallet-relative]**; the target wallet itself
-   operated maker-heavy (62% of its m15 fills as maker) at scale, and its
-   per-window economics — from the audited ledgers, not fills — netted
-   **+$79,163 over 478 m15 windows** (287 positive) **[measured]**. Caveat:
-   that is the wallet's *total* economics; nothing here attributes it to
-   spread capture vs directional trading.
-3. **Economically, for us: not established.** The favourable pieces: makers
-   pay no fees and earn rebates **[documented]**; spreads sit at $0.01 on a
-   tight-parity book **[measured]**. The unpriced risks: these are whipsaw
-   markets (5–8 true side-changes per window — see the categorisation
-   report), so inventory risk is structural; adverse selection against
-   faster BTC-feed readers is unmeasured (Phase 2's markout study is the
-   test); and the terminal-risk problem near expiry is untouched. Harris ch.
-   13–14 gives the framework: the spread must pay for adverse selection +
-   inventory + processing. Whether $0.01 minus zero fees covers those costs
-   *for us* is exactly what the rest of this study exists to find out.
+Harris's ch. 8 population reading (a few professionals over a long retail
+tail) fits these shapes but remains a hypothesis **[open]**.
 
-## 8. Harris mapping, in one table
+## 8. Is market making even possible here?
+
+1. **Structurally: yes.** CLOB, resting limit orders, post-only, maker
+   role, no designated dealer, open access **[documented + measured]**.
+2. **Practiced: yes — by our study wallet at scale.** It ran ~95% maker
+   across $7M+ of analytical volume, and its per-window economics — from
+   audited ledgers, not fills — netted **+$79,163.09 over 478 m15 windows**
+   (287 positive) **[measured: measurement_contract derivations]**; nothing
+   here attributes that PnL to spread capture vs direction. Making by
+   *other* addresses is directly visible only through the keyhole of §7 —
+   real, dispersed across 1,851 addresses, small in observed volume.
+3. **Economically, for us: not established.** Favourable: taker-pays fee
+   design with maker rebates **[documented]**; $0.01 spreads on a
+   tight-complementarity book **[measured]**. Unpriced: adverse selection
+   against faster BTC-feed readers (Phase-2 markouts), inventory risk in
+   markets that change sides 5–8 times per window (categorisation module),
+   terminal risk at expiry, and the open March fee curve. Harris chs. 13–14
+   frame exactly this: the spread must pay for adverse selection +
+   inventory + processing. Whether it does *here* is the study's central
+   open question.
+
+## 9. Harris mapping, in one table
 
 | Harris dimension | These markets | Evidence |
 |---|---|---|
-| Instrument | Binary contingent claim, $1-collateralized pair, cash-settled | documented + measured parity |
-| Market structure | Continuous order-driven CLOB, no designated dealer | documented |
+| Instrument | Binary contingent claim, $1-collateralized CTF pair, cash-settled | documented + measured complementarity |
+| Market structure | Continuous-auction order-driven CLOB, no designated dealer | documented |
 | Matching | Off-chain operator matching, atomic on-chain settlement; priority rule unpublished | documented / open |
-| Session | Continuous, 24/7, rolling 5/15-min instruments | measured |
+| Session | Segmented sample covers all 24 UTC hour bins; continuity undetermined | measured / open |
 | Orders | Signed limit orders; GTC/GTD; FAK/FOK; post-only; 250 ms taker delay | documented |
 | Price increments | Per-market tick from a documented set; books on 0.001 grid, fills ~84% at 0.01 | documented + measured |
-| Fees | Taker-only `feeRate·p(1−p)`, makers free + rebates | documented |
-| Participants | ~20k counterparties/market in 3 weeks, top-1 ≈ 30% of volume, dispersed maker population | measured (wallet-relative) |
+| Fees | Taker-only, maker-free with rebates (current `0.07·p(1−p)`); March curve open | documented / open |
+| Participants | 15,574 counterparty addresses (m15), top-1 ≈ 42% of volume; 1,851 maker-acting addresses seen through a ~5% keyhole | measured (wallet-relative) |
 | Transparency | Public book (venue API), public on-chain settlement | documented |
 
-## 9. Honesty box
+## 10. Honesty box
 
-- Participant facts are **wallet-relative**: only counterparties of one
-  wallet, with unknown identities; venue-wide flow is not observed.
-- The matching priority rule, the exact March-2026 tick configuration, and
-  the automated-resolution claim are **not established** by official
-  sources we could retrieve.
-- The Dune `fee_usdc` column is excluded per operator attestation; its
-  semantics remain an open data-provenance question.
-- Venue documentation was read on 2026-08-05; three post-window changes are
-  flagged above (pUSD collateral, crypto feeRate 0.0625→0.07, the Aug-7
-  TWAP resolution change).
-- All of §7's economic reasoning is framework, not evidence; profitability
-  of market making here is untested by this note.
+- Participant facts are **wallet-relative and phantom-excluded**; addresses
+  are not identities; the counterparty-maker view covers only the ~5% of
+  analytical rows where our wallet took.
+- The matching priority rule, March tick configuration, March fee curve,
+  automated-resolution workflow, and global trading hours are **[open]**.
+- Quote-centre complementarity is not an arbitrage demonstration (§5).
+- Three [measured] claims rest on named measurement-contract artifacts
+  rather than this module's scripts: the 0.001 book grid (audit §4), fill
+  identifier non-emptiness (F9 domain checks), and the ledger PnL figures
+  (audit §7/§8 derivations).
+- Venue documentation read 2026-08-05; post-window changes flagged (pUSD
+  2026-04-28, crypto feeRate now 0.07, TWAP resolution from 2026-08-07).
+- §8's economics is framework, not evidence; nothing here shows market
+  making is profitable for us.
