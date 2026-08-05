@@ -125,27 +125,36 @@ def fills_section(root: Path) -> dict:
     for mkt, rel in FILLS.items():
         roles, sides = Counter(), Counter()
         n = phantom = 0
-        grid = Counter()
+        grid_raw = Counter()          # raw export composition incl. phantoms
+        grid_analytical = Counter()   # DATA_MAP population: execution evidence
         with open(root / rel, newline="", encoding="utf-8") as fh:
             for row in csv.DictReader(fh):
                 n += 1
                 roles[row["role"]] += 1
                 sides[row["side"]] += 1
-                if row["side"] == "SELL" and row["role"] == "TAKER":
-                    phantom += 1
+                is_phantom = row["side"] == "SELL" and row["role"] == "TAKER"
+                phantom += is_phantom
                 r = Fraction(Decimal(row["usdc_amount"])) / Fraction(Decimal(row["shares"]))
                 if (r * 100).denominator == 1:
-                    grid["0.01"] += 1
+                    key = "0.01"
                 elif (r * 1000).denominator == 1:
-                    grid["0.001"] += 1
+                    key = "0.001"
                 else:
-                    grid["finer_than_0.001"] += 1
+                    key = "finer_than_0.001"
+                grid_raw[key] += 1
+                if not is_phantom:
+                    grid_analytical[key] += 1
+        n_analytical = n - phantom
         out[mkt] = {
             "raw_rows": n,
             "raw_roles": dict(roles),
             "raw_sides": dict(sides),
             "phantom_taker_sell_rows": phantom,
-            "exact_price_grid_raw": dict(grid),
+            "analytical_rows": n_analytical,
+            "exact_price_grid_analytical": dict(grid_analytical),
+            "analytical_share_on_0.01_grid": round(
+                grid_analytical["0.01"] / n_analytical, 4),
+            "exact_price_grid_raw_export_composition_only": dict(grid_raw),
         }
     return out
 

@@ -41,11 +41,14 @@ propose/dispute paths **[documented: concepts/resolution]**. How exactly the
 automated price feed and the UMA mechanism interact for this series (whether
 outcomes are auto-proposed, and what the dispute path is in practice) is
 **[open]** — a press release describes Chainlink Automation, but the docs
-carve out no exception for these markets. ⚠️ Regime change: from
-**2026-08-07**, resolution reportedly moves from last-price to TWAP (30 s /
-60 s windows; feeds and launch date documented, the rule mapping not)
-**[documented/partial: market-data/chainlink-twap]**. Forward data will live
-under different resolution rules than our history — flagged for Phase 7.
+carve out no exception for these markets. ⚠️ Possible regime change: the
+official docs establish 30 s / 60 s Chainlink TWAP feeds and an RTDS launch
+of 2026-08-04 **[documented: market-data/chainlink-twap]**; that these
+series' *resolution rule* switches to TWAP, on what date, and with which
+window mapping is **[open]** (asserted only in unofficial channels). **If**
+such a switch applies, forward data would live under different resolution
+rules than our history — a conditional flag for Phase 7, to be re-checked
+against the market pages' own resolution text.
 
 ## 2. Market type (Harris ch. 5 taxonomy)
 
@@ -94,9 +97,12 @@ Tick size is a **per-market parameter** from {0.1, 0.01, 0.005, 0.0025,
 0.001, 0.0001}; the CLOB rejects non-conforming prices; read the active
 value from the market **[documented: market-data/market-details]**. Measured:
 every book price in the window sits on the 0.001 grid **[measured:
-measurement_contract audit §4]**; ~84% of the wallet's fills execute at
+measurement_contract audit §4]**; on the phantom-excluded analytical fill
+population, **77.0% (m15) / 75.7% (m5)** of the wallet's fills execute at
 exact 0.01-grid prices, the rest mostly at finer exact ratios (plausibly
-partial-execution arithmetic — unresolved) **[measured]**. The tick actually
+partial-execution arithmetic — unresolved) **[measured]** (the raw export,
+phantoms included, shows ~84% — retained in the outputs only as export
+composition, not execution evidence). The tick actually
 configured for these series in March 2026 was not determined **[open**;
 checkable via the CLOB `minimum_tick_size` endpoint**]**. Median quoted
 spread: $0.01 on both legs of both markets **[measured]**.
@@ -157,9 +163,13 @@ analytical population is every BUY plus MAKER SELLs: **368,937 m15 rows
   definition a maker — 1,851 distinct maker-acting addresses ($310k, 4.4%
   of analytical volume), the largest holding 14.3% of that maker volume
   **[measured]**. The small volume is partly a *viewing-angle artifact*: we
-  observe others' making only in the rare moments our wallet took. What is
-  established: resting-order liquidity from many distinct addresses existed
-  continuously enough for a 95%-maker wallet to trade $7M against.
+  observe others' making only in the rare moments our wallet took. The
+  bounded conclusion: within the wallet-taker subset (18,528 m15 rows),
+  1,851 distinct addresses supplied resting orders totalling $310k — that
+  is all this data establishes about *others'* liquidity provision. The
+  wallet's $7M of maker volume evidences counterparty **taker demand** for
+  its quotes, not other addresses' resting liquidity; neither continuity
+  nor scale of other-address making was measured.
 
 Harris's ch. 8 population reading (a few professionals over a long retail
 tail) fits these shapes but remains a hypothesis **[open]**.
@@ -194,7 +204,7 @@ tail) fits these shapes but remains a hypothesis **[open]**.
 | Matching | Off-chain operator matching, atomic on-chain settlement; priority rule unpublished | documented / open |
 | Session | Segmented sample covers all 24 UTC hour bins; continuity undetermined | measured / open |
 | Orders | Signed limit orders; GTC/GTD; FAK/FOK; post-only; 250 ms taker delay | documented |
-| Price increments | Per-market tick from a documented set; books on 0.001 grid, fills ~84% at 0.01 | documented + measured |
+| Price increments | Per-market tick from a documented set; books on 0.001 grid, analytical fills ~77% at 0.01 | documented + measured |
 | Fees | Taker-only, maker-free with rebates (current `0.07·p(1−p)`); March curve open | documented / open |
 | Participants | 15,574 counterparty addresses (m15), top-1 ≈ 42% of volume; 1,851 maker-acting addresses seen through a ~5% keyhole | measured (wallet-relative) |
 | Transparency | Public book (venue API), public on-chain settlement | documented |
@@ -212,6 +222,7 @@ tail) fits these shapes but remains a hypothesis **[open]**.
   identifier non-emptiness (F9 domain checks), and the ledger PnL figures
   (audit §7/§8 derivations).
 - Venue documentation read 2026-08-05; post-window changes flagged (pUSD
-  2026-04-28, crypto feeRate now 0.07, TWAP resolution from 2026-08-07).
+  2026-04-28, crypto feeRate now 0.07; a TWAP resolution switch for these
+  series is reported but unconfirmed in official docs — [open]).
 - §8's economics is framework, not evidence; nothing here shows market
   making is profitable for us.

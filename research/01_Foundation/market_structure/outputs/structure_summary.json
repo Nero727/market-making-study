@@ -78,7 +78,14 @@
         "BUY": 321465
       },
       "phantom_taker_sell_rows": 197258,
-      "exact_price_grid_raw": {
+      "analytical_rows": 368937,
+      "exact_price_grid_analytical": {
+        "0.01": 284015,
+        "finer_than_0.001": 84855,
+        "0.001": 67
+      },
+      "analytical_share_on_0.01_grid": 0.7698,
+      "exact_price_grid_raw_export_composition_only": {
         "0.01": 477945,
         "finer_than_0.001": 88125,
         "0.001": 125
@@ -95,7 +102,14 @@
         "SELL": 129274
       },
       "phantom_taker_sell_rows": 94058,
-      "exact_price_grid_raw": {
+      "analytical_rows": 204594,
+      "exact_price_grid_analytical": {
+        "0.01": 154886,
+        "finer_than_0.001": 49680,
+        "0.001": 28
+      },
+      "analytical_share_on_0.01_grid": 0.757,
+      "exact_price_grid_raw_export_composition_only": {
         "0.01": 244194,
         "finer_than_0.001": 54428,
         "0.001": 30
