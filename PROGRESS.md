@@ -173,9 +173,9 @@ Last updated: 2026-08-05
   return for audit before any factsheet values are locked.
 - 2026-08-05 — Navigation rework per external-review directive (doc-only):
   TASKS.md created as the single authoritative task → reading → outcome →
-  status table (16 rows, one per paper-derived task; combined papers
-  separated; factsheet 🔨 with categorisation/structure as completed
-  supporting results); task tracking removed from
+  status table (16 rows, one per planned research or engineering task;
+  combined papers separated; factsheet 🔨 with categorisation/structure as
+  completed supporting results); task tracking removed from
   READING_AND_PROJECT_PLAN.md (curriculum only + one pointer); FINDINGS.md
   merged into TASKS.md and retired; README rerouted README → TASKS →
   report/code; stale "(Fable branch)" log heading fixed. No audited report,
@@ -210,10 +210,9 @@ non-plan Chapters 3 and 7. Next first-pass reading: Chapters 13 and 14.
 
 1. Read Chapters 13 and 14 (Dealers; Bid/Ask Spreads) — they map directly onto
    factsheet families F1/F2 (spread, tick binding) and F9 (maker behavior).
-2. ~~Start the `market-factsheet` specification~~ — spec APPROVED at v0.6
-   (QMS #7, 2026-08-04); a v0.7 fee-metrics amendment is under review (the
-   approved manifest still required fee_usdc-based metrics, conflicting with
-   the operator attestation). Implementation (`build_factsheet.py` + tests +
+2. ~~Start the `market-factsheet` specification~~ — **v0.7 is the
+   controlling measurement contract** (QMS #16 APPROVE, 2026-08-05; the
+   fee-metrics amendment). Implementation (`build_factsheet.py` + tests +
    outputs + report) is the outstanding Phase-1 work; the spread & depth
    study is its first slice.
 3. For each completed chapter, write one measurable prediction and map it to available data.
@@ -223,13 +222,4 @@ non-plan Chapters 3 and 7. Next first-pass reading: Chapters 13 and 14.
 
 ## Core project milestones
 
-- [ ] Market factsheet
-- [ ] Target-wallet post-fill markout study
-- [ ] Price-impact study with explicit flow limitations
-- [ ] Inventory-skew simulator
-- [ ] Avellaneda–Stoikov baseline
-- [ ] Snapshot-OFI study
-- [ ] Queue-depletion and fill-probability model
-- [ ] Binary-settlement extension
-- [ ] Integrated queue-aware backtester
-- [ ] Preregistered untouched-forward evaluation
+Tracked in one place only: [TASKS.md](TASKS.md).

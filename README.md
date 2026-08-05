@@ -6,9 +6,11 @@ The project connects foundational theory to empirical work on order books, adver
 
 ## Start here
 
-**[TASKS.md](TASKS.md)** — the task table: every paper-derived task, its
-reading, its answer report, and its status. Each completed row links a
-self-contained MD report with a rerunnable script beside it.
+**[TASKS.md](TASKS.md)** — the task table: every planned research or
+engineering task, its reading, its outcome, and its status. Completed
+analysis rows link self-contained MD reports with rerunnable scripts beside
+them; the measurement-contract row links its approved specification and
+manifests.
 
 Current state: Harris chapters 1–10 read (next: 13–14); two audited
 analyses published (market categorisation; market structure); the factsheet
@@ -25,7 +27,8 @@ Supporting files: [READING_AND_PROJECT_PLAN.md](READING_AND_PROJECT_PLAN.md)
 - `PAPERS.md` — bibliography, official sources, and local filenames.
 - `PROGRESS.md` — reading and project milestones.
 - `notes/` — concise reading-note templates and future notes.
-- `research/` — specifications for the empirical portfolio projects.
+- `research/` — the empirical portfolio projects: reports, scripts, outputs,
+  and specifications, organised to mirror the reading folders.
 - `scripts/download_open_papers.ps1` — downloads the author/preprint-hosted core readings that permit straightforward automated retrieval.
 
 PDFs, raw market data, credentials, and large artifacts are deliberately excluded from Git.

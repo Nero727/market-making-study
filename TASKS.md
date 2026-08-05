@@ -1,9 +1,10 @@
 # TASKS.md — the authoritative task table
 
-*One row per paper-derived task: what the task asks, which reading it pairs
-with, where its answer lives, and where it stands. Reports are
-self-contained, human-readable MD files with a rerunnable script beside
-them. Status: ✅ done & audited · 🔨 in progress · 🗓 planned.*
+*One row per planned research or engineering task: what it asks, which
+reading it pairs with, where its answer lives, and where it stands. Analysis
+outcomes are self-contained, human-readable MD reports with a rerunnable
+script beside them; task 3's outcome is an approved specification/manifest
+package. Status: ✅ done & audited · 🔨 in progress · 🗓 planned.*
 
 *Updated 2026-08-05. Curriculum details:
 [READING_AND_PROJECT_PLAN.md](READING_AND_PROJECT_PLAN.md). Working log:
@@ -14,8 +15,8 @@ them. Status: ✅ done & audited · 🔨 in progress · 🗓 planned.*
 | 1 | Market categorisation — how do the m5/m15 windows behave? | Harris chs. 1–10 | [Report](research/01_Foundation/market_categorisation/MARKET_CATEGORISATION_2026-08-04.md) · [script](research/01_Foundation/market_categorisation/categorise_markets.py) | ✅ *(supporting result for task 4)* |
 | 2 | Market-structure characterisation — what kind of market is this? (CLOB, session, fees, participants, MM feasibility) | Harris chs. 3–7 | [Report](research/01_Foundation/market_structure/MARKET_STRUCTURE_2026-08-05.md) · [scripts](research/01_Foundation/market_structure/) | ✅ *(supporting result for task 4)* |
 | 3 | Factsheet measurement contract — frozen metric definitions, manifests, input pins | Harris chs. 1–10 (method) | [Spec v0.7 (controlling)](research/01_Foundation/measurement_contract/FACTSHEET_SPEC_V0_7_2026-08-05.md) · [manifests](research/01_Foundation/measurement_contract/) | ✅ |
-| 4 | **Market factsheet** — the Phase-1 deliverable: tested pipeline + versioned report of spreads, depth, staleness, missingness, wallet economics | Harris chs. 1–14 | first implementation slice = task 5 | 🔨 in progress |
-| 5 | Spread & depth study — what does the $0.01 spread compensate; how do the m15 ladders behave? | Harris chs. 13–14 *(reading next)* | — | 🔨 next |
+| 4 | **Market factsheet** — the Phase-1 deliverable: tested pipeline + versioned report of spreads, depth, staleness, missingness, wallet economics | Harris first-pass selections (chs. 1–2, 4–6, 8–10, 13–14, 19, 21, 27) | first implementation slice = task 5 | 🔨 in progress |
+| 5 | Spread & depth study — what does the $0.01 spread compensate; how do the m15 ladders behave? | Harris chs. 13–14 *(reading next)* | — | 🗓 next |
 | 6 | Post-fill markout study (target-wallet adverse selection) | Glosten–Milgrom (1985) | — | 🗓 |
 | 7 | Price-impact study, with explicit flow limitations | Kyle (1985) | — | 🗓 |
 | 8 | Inventory-skew simulator | Ho–Stoll (1981) | — | 🗓 |
@@ -34,12 +35,14 @@ them. Status: ✅ done & audited · 🔨 in progress · 🗓 planned.*
   50/50 at least 4 times (mean 5.1/8.1 true side-changes); median
   terminal-decision point at ~⅔ of the window; higher BTC volatility is
   associated with earlier decisions.
-- *Task 2*: a hybrid CLOB with no designated dealer and taker-only fees
-  (makers rebated); tight quote-centre complementarity of the $1 pair
-  (within one cent 98.9% of m15 snapshots) with executable pair sums
-  straddling $1; the study wallet ran ~95% maker; counterparty volume is
-  extremely top-heavy. Market making is structurally possible and
-  practiced; its economics for us are the study's central open question.
+- *Task 2*: a hybrid CLOB with no designated dealer; maker-free fees with a
+  maker-rebate program (takers pay); tight quote-centre complementarity of
+  the $1 pair (within one cent in 98.9% of the 343,682 both-legs-valid m15
+  snapshots) with executable pair sums straddling $1; the study wallet ran
+  ~95% maker; wallet-relative counterparty-address volume is extremely
+  top-heavy (addresses, not identities). Market making is structurally
+  possible and practiced; its economics for us are the study's central open
+  question.
 
 ## Working rules
 

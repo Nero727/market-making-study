@@ -1,6 +1,6 @@
 # Quant Trading and Market Making: Reading and Project Plan
 
-Updated: 2026-07-26
+Updated: 2026-08-05
 
 ## Objective
 
