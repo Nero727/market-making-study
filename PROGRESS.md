@@ -142,6 +142,19 @@ Last updated: 2026-08-04
   request): modules moved under `research/01_Foundation/` via git mv;
   category folders 02-05 created with READMEs. Structure module revision 2
   built and rerun; submitted as QMS #12.
+- 2026-08-05 — QMS #12: **REVISE, 3 findings** (fill-grid on the phantom
+  population → analytical 77.0%/75.7%; the $7M liquidity sentence had the
+  flow direction reversed → bounded to the $310k keyhole with $7M as taker
+  demand; TWAP switch made fully conditional). Freeze HELD. Rev 3 built,
+  figures re-derived and matching; QMS #13.
+- 2026-08-05 — QMS #13: all substantive findings closed, outputs
+  byte-reproduced; one header-provenance defect (docstring said Revision 2)
+  → fixed as 570d460; QMS #14.
+- 2026-08-05 — 🏁 **QMS #14: APPROVE.** `main` pushed at 570d460 — the
+  market-structure module (rev 3), the reading-mirrored research taxonomy,
+  and the findings index are published.
+- **Next: spread & depth study (research/01_Foundation/spread_depth/)
+  alongside Harris ch. 13–14.**
 
 ## Current checkpoint
 
