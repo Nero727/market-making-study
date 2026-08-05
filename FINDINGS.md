@@ -7,8 +7,8 @@ per-module reports — one digestible file per topic.*
 
 | Reading | Question | Report | Status |
 |---|---|---|---|
-| Harris 1–10 | How do the windows behave? | [Market categorisation](research/02_market_categorisation/MARKET_CATEGORISATION_2026-08-04.md) | ✅ |
-| Harris 3–7 | What kind of market is this institutionally? | [Market structure](research/03_market_structure/MARKET_STRUCTURE_2026-08-05.md) | 🔎 |
+| Harris 1–10 | How do the windows behave? | [Market categorisation](research/01_Foundation/market_categorisation/MARKET_CATEGORISATION_2026-08-04.md) | ✅ |
+| Harris 3–7 | What kind of market is this institutionally? | [Market structure](research/01_Foundation/market_structure/MARKET_STRUCTURE_2026-08-05.md) | 🔎 |
 | Harris 13–14 *(reading next)* | What does the $0.01 spread compensate? | spread & depth study | 🗓 |
 | Glosten–Milgrom 1985 | How toxic are the fills? | markout study | 🗓 |
 | Kyle 1985 | Does flow move prices? | impact study | 🗓 |
@@ -27,7 +27,7 @@ per-module reports — one digestible file per topic.*
   us are the open question.
 
 *Infrastructure (not findings): the frozen measurement contract in
-[`research/01_market_factsheet/`](research/01_market_factsheet/). Process
+[`research/01_Foundation/measurement_contract/`](research/01_Foundation/measurement_contract/). Process
 history: [`PROGRESS.md`](PROGRESS.md). Working rules: v10 data as raw input
 only, every result re-derived, Sol audit before any push, forward data is
 the only evidence.*
