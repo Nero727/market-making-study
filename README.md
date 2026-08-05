@@ -6,11 +6,18 @@ The project connects foundational theory to empirical work on order books, adver
 
 ## Current milestone
 
-- Larry Harris, *Trading and Exchanges*: Chapter 8 completed.
-- Current phase: market mechanics and the market-factsheet project.
-- Next reading checkpoint: Chapters 9 and 10.
+- Larry Harris, *Trading and Exchanges*: Chapters 1–10 read; next: 13–14
+  (Dealers; Bid/Ask Spreads).
+- Phase 1 (market mechanics): two audited analyses published — [market
+  categorisation](research/01_Foundation/market_categorisation/MARKET_CATEGORISATION_2026-08-04.md)
+  and [market structure](research/01_Foundation/market_structure/MARKET_STRUCTURE_2026-08-05.md) —
+  and the factsheet measurement contract is approved at v0.7. The factsheet
+  implementation is next, starting with the spread & depth study.
 
-See [PROGRESS.md](PROGRESS.md) for the working checklist and [READING_AND_PROJECT_PLAN.md](READING_AND_PROJECT_PLAN.md) for the full curriculum.
+See [FINDINGS.md](FINDINGS.md) for the one-page answers index,
+[PROGRESS.md](PROGRESS.md) for the working log, and
+[READING_AND_PROJECT_PLAN.md](READING_AND_PROJECT_PLAN.md) for the full
+curriculum with the deliverables index.
 
 ## Repository contents
 
