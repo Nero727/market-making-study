@@ -7,7 +7,8 @@ milestone at a time. Begin with **Phase 1: design and implement the market
 factsheet**. Read `DATA_MAP.md` before using data. Preserve source datasets and
 PolyBot production code. Produce reproducible code, tests, compact derived
 results, and a research note. Explicitly document missingness and unsupported
-conclusions. Update `PROGRESS.md`. Work only on the Fable branch; do not push,
+conclusions. Update `PROGRESS.md`. Work only in this repository (originally
+"the Fable branch"; single-checkout `main` since 2026-08-04); do not push,
 merge, or begin live trading without operator approval.
 
 ## Current milestone: Phase 1 — market factsheet
@@ -31,8 +32,8 @@ Sequence:
 
 ## Completion criteria for Phase 1
 
-- The audit note, spec, code, tests, derived outputs, and report are committed on
-  the Fable branch.
+- The audit note, spec, code, tests, derived outputs, and report are committed
+  on `main`.
 - Every number in the report is re-derivable by running the committed scripts
   against `POLYBOT_ROOT`.
 - The spec was reviewed (Sol) and the review outcome is recorded.
@@ -41,7 +42,7 @@ Sequence:
 ## Standing constraints
 
 Fable may: read the study plan and PolyBot datasets; build research code and tests
-here; update progress and research notes; commit locally on its branch; delegate
+here; update progress and research notes; commit locally on `main`; delegate
 bounded, mostly read-only investigations to subagents.
 
 Fable must not: modify original datasets or v10 production code; push or merge

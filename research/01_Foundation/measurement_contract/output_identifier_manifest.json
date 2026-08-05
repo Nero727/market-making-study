@@ -1,6 +1,6 @@
 {
   "artifact": "output_identifier_manifest",
-  "spec_version": "v0_6",
+  "spec_version": "v0_7",
   "normative": true,
   "csv_columns": ["family", "market", "metric", "segment_axis", "segment", "statistic", "basis", "variant", "leg", "side", "unit", "status", "value", "n_windows", "n_observations", "undefined_replicates", "ci_lo", "ci_hi"],
   "primary_key": ["family", "market", "metric", "segment_axis", "segment", "statistic", "basis", "variant", "leg", "side"],
@@ -120,9 +120,6 @@
       "maker_share": {"unit": "fraction", "axes": ["all"], "legs": ["none"], "sides": ["buy"], "stats": "share", "bases": ["primary", "pooled"], "variants": ["none"]},
       "sell_maker_share_unfiltered": {"unit": "fraction", "axes": ["all"], "legs": ["none"], "sides": ["sell"], "stats": "share", "bases": ["pooled"], "variants": ["none"]},
       "taker_sell_phantom_share": {"unit": "fraction", "axes": ["all"], "legs": ["none"], "sides": ["sell"], "stats": "share", "bases": ["pooled"], "variants": ["none"]},
-      "fee_rate_per_fill": {"unit": "fraction", "axes": ["all", "ttr"], "legs": ["none"], "sides": ["buy", "sell"], "stats": "dist", "bases": ["primary", "pooled"], "variants": ["none"]},
-      "fee_rate_aggregate": {"unit": "fraction", "axes": ["all"], "legs": ["none"], "sides": ["buy", "sell", "none"], "stats": "share", "bases": ["pooled"], "variants": ["none"]},
-      "fee_total_usd": {"unit": "usd", "axes": ["all"], "legs": ["none"], "sides": ["buy", "sell", "none"], "stats": "scalar", "bases": ["pooled"], "variants": ["none"]},
       "location_share": {"unit": "fraction", "axes": ["location_bin"], "legs": ["up", "dn"], "sides": ["buy", "sell"], "stats": "share", "bases": ["primary", "pooled"], "variants": ["age1", "age2", "age5"]}
     }},
     "f10": {"markets": ["m5", "m15"], "metrics": {

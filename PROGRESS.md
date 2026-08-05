@@ -1,6 +1,6 @@
 # Progress
 
-Last updated: 2026-08-04
+Last updated: 2026-08-05
 
 ## Phase 1 research log (Fable branch)
 
@@ -155,6 +155,20 @@ Last updated: 2026-08-04
   and the findings index are published.
 - **Next: spread & depth study (research/01_Foundation/spread_depth/)
   alongside Harris ch. 13–14.**
+- 2026-08-05 — Operator relayed an ORIGINAL-SOL session audit: qualified
+  pass; blockers = (1) my summary packet's CAND-B preamble was false —
+  dispatch #170 (run earlier today outside this session) already resumed
+  CAND-B, submitted REV12, received REVISE with a spec-only REV13
+  authorized; verified on disk; (2) the approved v0.6 manifest still
+  required fee_usdc-based metrics, conflicting with the fee attestation;
+  (3) status-doc drift. Actions: docs synced (FABLE_GOAL branch wording,
+  FINDINGS status flags, this file's header and stale v0.1 line); contract
+  amendment v0.7 built (three fee metrics struck, manifest v0_7, 78
+  metrics) and submitted as QMS #15; summary packet corrected to a
+  post-#170 preamble under a separate identifier and sent read-only to the
+  original session. Phase-1 factsheet explicitly INCOMPLETE (code, tests,
+  outputs, report outstanding); spread & depth = first implementation
+  slice; regression tests for audit-found bugs queued.
 
 ## Current checkpoint
 
@@ -184,8 +198,12 @@ non-plan Chapters 3 and 7. Next first-pass reading: Chapters 13 and 14.
 
 1. Read Chapters 13 and 14 (Dealers; Bid/Ask Spreads) — they map directly onto
    factsheet families F1/F2 (spread, tick binding) and F9 (maker behavior).
-2. ~~Start the `market-factsheet` specification~~ — done 2026-08-04; spec v0.1
-   drafted, next step is external review (Sol), then implementation.
+2. ~~Start the `market-factsheet` specification~~ — spec APPROVED at v0.6
+   (QMS #7, 2026-08-04); a v0.7 fee-metrics amendment is under review (the
+   approved manifest still required fee_usdc-based metrics, conflicting with
+   the operator attestation). Implementation (`build_factsheet.py` + tests +
+   outputs + report) is the outstanding Phase-1 work; the spread & depth
+   study is its first slice.
 3. For each completed chapter, write one measurable prediction and map it to available data.
 4. Record any question the current dataset cannot answer without new collection.
    First entry: m5 historical depth does not exist in any authoritative source
