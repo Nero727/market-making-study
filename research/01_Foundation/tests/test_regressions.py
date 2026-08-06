@@ -313,8 +313,12 @@ def test_no_fee_named_keys_in_structure_outputs(tmp_path):
     root = make_root(tmp_path, rows)
     for rel in struct.FILLS.values():
         write_csv(root / rel, [make_fill("MAKER", "BUY", "cpA", shares="10", usdc="5")])
-    report = {"book": struct.tape_section(root), "fills": struct.fills_section(root)}
-    assert not [k for k in _keys(report) if "fee" in k.lower()]
+    report = {
+        "book": struct.tape_section(root),
+        "fills": struct.fills_section(root),
+        "participants": parts.market_section(root / struct.FILLS["m15"]),
+    }
+    assert not [k for k in _keys(report) if "fee" in str(k).lower()]
 
 
 if __name__ == "__main__":

@@ -211,7 +211,10 @@ Last updated: 2026-08-05
   QMS #20 REVISE strengthened three assertions (exact retained-timestamp
   set; MAKER-SELL retention; value-based phantom exclusion with a $1M
   sentinel) and added five tests for uncovered remedies. Final: 16/16 pass
-  in both invocation modes. Resubmitted as QMS #21.
+  in both invocation modes. Resubmitted as QMS #21; QMS #21 REVISE on one
+  coverage gap (the no-fee key walk omitted the participants output) —
+  closed by adding parts.market_section to the walk; 16/16 both modes;
+  resubmitted as QMS #22.
 
 
 ## Current checkpoint
