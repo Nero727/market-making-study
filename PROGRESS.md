@@ -197,15 +197,21 @@ Last updated: 2026-08-05
 - 2026-08-06 — Structure cleanup: **QMS #19 APPROVE** (diff scope, hashes,
   TASKS integrity, row mappings all verified); pushed at 4b410a1 on
   explicit operator authorization.
-- 2026-08-06 — Regression suite (`research/01_Foundation/tests/`): 11 tests
-  freezing every audit-found bug (QMS #8 crossings/partition/carry/thin
-  gate; QMS #5-family dedup+window bounds; QMS #11 exact-grid parity and
-  phantom exclusion; QMS #12 analytical grid population and counterparty-
-  maker evidence direction). First run had 5 failures — all five were
-  TEST-fixture defects (wrong column form; over-tight rounding tolerance),
-  verified against the audited scripts' correct behavior and fixed; the
-  audited scripts were not modified. Final: 11/11 pass. Submitted as
-  QMS #20.
+- 2026-08-06 — Regression suite (`research/01_Foundation/tests/`): tests
+  freezing the unit-testable code/output regressions from the audit rounds
+  (QMS #8 crossings/partition/carry/thin gate/band-share denominator/
+  decision rule; QMS #5-family dedup+window bounds; QMS #11 exact-grid
+  parity, executable pair sums, session segmentation, no-fee-keys, phantom
+  exclusion; QMS #12 analytical grid population and counterparty-maker
+  evidence direction). Report/documentation-level audit findings are not
+  unit-testable and are not claimed. First run had 5 failures — all five
+  were TEST-fixture defects (wrong column form; over-tight rounding
+  tolerance), verified against the audited scripts' correct behavior and
+  fixed; the audited scripts were not modified. Submitted as QMS #20;
+  QMS #20 REVISE strengthened three assertions (exact retained-timestamp
+  set; MAKER-SELL retention; value-based phantom exclusion with a $1M
+  sentinel) and added five tests for uncovered remedies. Final: 16/16 pass
+  in both invocation modes. Resubmitted as QMS #21.
 
 
 ## Current checkpoint

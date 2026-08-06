@@ -1,4 +1,6 @@
-"""Regression tests: every bug an audit round found, frozen as a test.
+"""Regression tests for the unit-testable code/output findings of the audit
+rounds (QMS #5-family, #8, #11, #12). Report- and documentation-level
+findings from those rounds are not representable here and are NOT claimed.
 
 Each test names the audit finding it guards. The audited scripts are
 imported AS THEY ARE (no refactoring); inline logic is exercised through
@@ -141,7 +143,7 @@ def test_dedup_and_nominal_window_bounds(tmp_path):
         book(1301),                      # post-end -> dropped
     ]
     b = cat.load_snapshots(make_root(tmp_path, rows))
-    assert len(b) == 2
+    assert sorted(b.ts.tolist()) == [1000, 1300]   # exact retained set
     kept = b[b.ts == 1000].iloc[0]
     assert kept.up_bid == 0.40 and kept.up_ask == 0.42
 
@@ -174,9 +176,11 @@ def test_parity_exact_grid_inclusive(tmp_path):
 def test_phantom_rows_excluded_from_participants(tmp_path):
     f = tmp_path / "fills.csv"
     write_csv(f, [
-        make_fill("TAKER", "BUY", "cpA"),           # counterparty MADE
-        make_fill("MAKER", "SELL", "cpB"),          # wallet made
-        make_fill("TAKER", "SELL", "cpC"),          # phantom -> excluded
+        make_fill("TAKER", "BUY", "cpA", usdc="5"),     # counterparty MADE
+        make_fill("MAKER", "SELL", "cpB", usdc="5"),    # wallet made
+        # phantom with a DISTINCTIVE huge value: any leak into value-based
+        # statistics is loud (QMS #20 finding 3)
+        make_fill("TAKER", "SELL", "cpC", usdc="1000000"),
     ])
     out = parts.market_section(f)
     assert out["raw_rows_in_file"] == 3
@@ -185,6 +189,10 @@ def test_phantom_rows_excluded_from_participants(tmp_path):
     assert out["distinct_counterparties"] == 2          # cpC invisible
     assert out["counterparty_addresses_acting_as_maker"] == 1
     assert out["wallet_maker_share_of_analytical"] == 0.5
+    # value-based statistics must exclude the phantom's $1,000,000 too
+    assert out["analytical_usdc"] == "10"
+    assert out["volume_share_top"][1] == 0.5   # int key in-memory (str only in JSON)
+    assert out["usdc_volume_where_counterparty_was_maker"] == 5.0
 
 
 def test_phantom_rows_excluded_from_analytical_grid(tmp_path):
@@ -192,11 +200,14 @@ def test_phantom_rows_excluded_from_analytical_grid(tmp_path):
     for rel in struct.FILLS.values():
         write_csv(root / rel, [
             make_fill("MAKER", "BUY", "cpA", shares="10", usdc="5"),      # 0.50 on grid
+            # MAKER SELL must REMAIN analytical (a regression dropping all
+            # SELLs would otherwise pass; QMS #20 finding 2)
+            make_fill("MAKER", "SELL", "cpB", shares="10", usdc="3"),     # 0.30 on grid
             make_fill("TAKER", "SELL", "cpC", shares="3", usdc="1"),      # off-grid phantom
         ])
     out = struct.fills_section(root)["m15"]
-    assert out["analytical_rows"] == 1
-    assert out["exact_price_grid_analytical"] == {"0.01": 1}
+    assert out["analytical_rows"] == 2
+    assert out["exact_price_grid_analytical"] == {"0.01": 2}
     assert out["analytical_share_on_0.01_grid"] == 1.0
     assert out["exact_price_grid_raw_export_composition_only"]["finer_than_0.001"] == 1
 
@@ -215,6 +226,95 @@ def test_counterparty_maker_volume_only_from_wallet_taker_rows(tmp_path):
     out = parts.market_section(f)
     assert out["usdc_volume_where_counterparty_was_maker"] == 7.0
     assert out["counterparty_addresses_acting_as_maker"] == 1
+
+
+# ---------------------------------------------------------------------------
+# QMS #8 finding 5 — band shares use VALID-STATE CARRIED TIME as denominator,
+# and middle_heavy derives from that share
+# ---------------------------------------------------------------------------
+
+def test_band_share_denominator_is_valid_state_time():
+    # holds: 5 s (to next snap) + final carry min(1300-1005, 60) = 60 -> 65 s
+    g = pd.DataFrame([snap(1000, mid=0.5), snap(1005, mid=0.8)])
+    out = cat.window_features(g, "m5", 1000)
+    assert out["valid_state_time_s"] == 65.0
+    assert out["time_share_0.40-0.60"] == pytest.approx(5 / 65)
+    assert out["middle_heavy"] is False
+    # holds: min(290, 60) = 60 (middle) + final min(1300-1290, 60) = 10 -> 70 s
+    g2 = pd.DataFrame([snap(1000, mid=0.5), snap(1290, mid=0.8)])
+    out2 = cat.window_features(g2, "m5", 1000)
+    assert out2["valid_state_time_s"] == 70.0
+    assert out2["time_share_0.40-0.60"] == pytest.approx(60 / 70)
+    assert out2["middle_heavy"] is True
+
+
+# ---------------------------------------------------------------------------
+# QMS #8 finding 6 — the decision point is the first terminal observation
+# AFTER the last observed middle-band state
+# ---------------------------------------------------------------------------
+
+def test_decision_only_after_last_observed_middle():
+    # terminal, back to middle, terminal again -> decision at the LAST terminal
+    g = pd.DataFrame([snap(1000, mid=0.85), snap(1100, mid=0.5), snap(1200, mid=0.85)])
+    out = cat.window_features(g, "m5", 1000)
+    assert out["decision_frac"] == pytest.approx(200 / 300)
+    # ends in the middle -> no decision point exists
+    g2 = pd.DataFrame([snap(1000, mid=0.85), snap(1100, mid=0.5)])
+    assert np.isnan(cat.window_features(g2, "m5", 1000)["decision_frac"])
+    # never in the middle -> decided at the first terminal observation
+    g3 = pd.DataFrame([snap(1000, mid=0.85), snap(1100, mid=0.9)])
+    assert cat.window_features(g3, "m5", 1000)["decision_frac"] == 0.0
+
+
+# ---------------------------------------------------------------------------
+# QMS #11 finding 2 — segmented-session facts, not a continuity claim
+# ---------------------------------------------------------------------------
+
+def test_session_sample_segmentation(tmp_path):
+    rows = [book(1000, window_ts=1000), book(4900, window_ts=4900)]
+    out = struct.tape_section(make_root(tmp_path, rows))["m5"]
+    s = out["session_sample"]
+    assert s["windows_observed"] == 2
+    assert s["nominal_windows_in_span"] == 14      # (4900-1000)//300 + 1
+    assert s["window_coverage_of_span"] == round(2 / 14, 4)
+    assert s["max_gap_hours"] == 1.0               # 3900 s start-gap - 300 s window
+    assert s["distinct_utc_dates"] == 1
+    assert s["utc_hour_bins_with_activity"] == 2   # ts 1000 -> 00h, 4900 -> 01h
+
+
+# ---------------------------------------------------------------------------
+# QMS #11 finding 4 — executable pair sums are measured, not inferred
+# ---------------------------------------------------------------------------
+
+def test_executable_pair_sums(tmp_path):
+    rows = [
+        book(1000, ub=0.50, ua=0.52, db=0.49, da=0.51),    # asks 1.03, bids 0.99
+        book(1001, ub=0.50, ua=0.52, db=0.49, da=0.511),   # asks 1.031, bids 0.99
+        book(1002, ub=0.49, ua=0.51, db=0.49, da=0.51),    # asks 1.02, bids 0.98
+    ]
+    out = struct.tape_section(make_root(tmp_path, rows))["m5"]
+    assert out["executable_pair_sums"]["median_ask_sum"] == pytest.approx(1.03)
+    assert out["executable_pair_sums"]["median_bid_sum"] == pytest.approx(0.99)
+
+
+# ---------------------------------------------------------------------------
+# QMS #11 finding 5 — no fee-named statistic anywhere in structure outputs
+# ---------------------------------------------------------------------------
+
+def _keys(obj):
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            yield k
+            yield from _keys(v)
+
+
+def test_no_fee_named_keys_in_structure_outputs(tmp_path):
+    rows = [book(1000)]
+    root = make_root(tmp_path, rows)
+    for rel in struct.FILLS.values():
+        write_csv(root / rel, [make_fill("MAKER", "BUY", "cpA", shares="10", usdc="5")])
+    report = {"book": struct.tape_section(root), "fills": struct.fills_section(root)}
+    assert not [k for k in _keys(report) if "fee" in k.lower()]
 
 
 if __name__ == "__main__":
