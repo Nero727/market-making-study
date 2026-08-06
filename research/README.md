@@ -1,29 +1,37 @@
-# Research Projects
+# research/ — the artifact store
 
-The projects are ordered so that descriptive data work precedes increasingly assumption-sensitive simulation.
+This directory **stores artifacts; it does not plan work**.
+[TASKS.md](../TASKS.md) alone defines tasks, their reading pairings, their
+order, their outcomes, and their status.
 
-## 1. Market factsheet
+## What lives here
 
-Measure spreads, depth, tick constraints, imbalance, update intensity, stale intervals, time to resolution, probability regimes, BTC volatility, missingness, target-wallet fills, and settlement-aware wallet economics. Report `m5` and `m15` separately.
+One module directory per task that has actually begun, containing some of:
 
-## 2. Target-wallet markouts
+- one primary readable report (the task's answer, in plain language);
+- the implementation scripts that produced it;
+- tests;
+- compact derived outputs (`outputs/`);
+- specifications and manifests, where the task produces a contract rather
+  than an analysis.
 
-Calculate signed post-fill markouts at multiple horizons. Segment by side, size, probability, spread, depth, time to resolution, BTC conditions, and nearby book moves. Do not label target-wallet results as venue-wide toxicity.
+Category folders (`01_Foundation/` … `05_Prediction_Markets/`) mirror the
+reading folders at the repository root and exist purely to group task
+modules by the reading they pair with.
 
-## 3. Price impact and snapshot OFI
+## What does not live here
 
-Study target-wallet signed fill flow, book imbalance, snapshot OFI, depth, spread, and BTC returns. A clean Kyle-lambda or VPIN estimate requires new venue-wide aggressor-side trades.
+PDFs and reading material (repository-root numbered folders), raw datasets
+(outside the repository entirely), production v10 code (read-only, outside),
+and any duplicate roadmap, milestone list, or status tracker — status lives
+in TASKS.md only.
 
-## 4. Inventory-skew market maker
+## Rules
 
-Implement symmetric quoting, hard risk limits, inventory skew, volatility/time-dependent spread, imbalance/toxicity adjustments, BTC fair value, and terminal settlement risk as separate ablations.
-
-## 5. Queue and fill model
-
-Estimate state-dependent depletion and fill probabilities. Report conservative, calibrated, and optimistic scenarios because exact historical FIFO queue position is unavailable.
-
-## 6. Integrated evaluation
-
-Combine faithful replay, latency, cancellations, partial fills, fees, inventory limits, settlement, deterministic configuration, and P&L attribution. Lock the design before collecting untouched forward data.
-
-Each project should eventually receive its own directory containing a design lock, implementation, tests, compact derived outputs, and a short report.
+- Task directories are created **only when work begins**; no empty
+  placeholder directories for planned modules.
+- Existing audited paths are never moved, renamed, or rewritten outside
+  their own audited revision cycles.
+- Integration and forward-validation work (TASKS rows 15–16) will receive
+  locations when those tasks begin — they are synthesis tasks, not
+  paper-specific modules.

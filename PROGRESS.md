@@ -186,6 +186,14 @@ Last updated: 2026-08-05
   summary; stale plan/README wording). Fixed as rev 2 (1fd3a76).
   QMS #18: **APPROVE** — `main` pushed. TASKS.md is now the single
   authoritative task table.
+- 2026-08-06 — Repository-structure cleanup (documentation-only, operator
+  directive): research/README.md rewritten as a storage contract (research/
+  stores artifacts; TASKS.md alone plans and tracks); the five category
+  READMEs simplified to mirror-statement + TASKS row pointers (8-10 and
+  11-12 and 13-14 kept one-task-per-paper), planned-module lists and
+  duplicate roadmaps removed; no audited artifact touched; regression-suite
+  work under research/01_Foundation/tests/ preserved untracked for its own
+  cycle. Submitted for review before push.
 
 
 ## Current checkpoint

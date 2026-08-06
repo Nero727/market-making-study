@@ -1,5 +1,12 @@
-# 03_Market_Making — paired with `../../03_Market_Making/` (Ho–Stoll 1981; Avellaneda–Stoikov 2008; Guéant et al. 2011)
+# 03_Market_Making
 
-Planned modules:
+Mirrors the reading folder [`../../03_Market_Making/`](../../03_Market_Making/).
+Three separate tasks, one per paper — see [TASKS.md](../../TASKS.md) rows
+8–10 for status:
 
-- `quoting_ladder/` — the seven-level strategy ladder, each level measured separately.
+- Ho–Stoll 1981 → task 8, the inventory-skew simulator;
+- Avellaneda–Stoikov 2008 → task 9, the baseline market maker;
+- Guéant–Lehalle–Fernandez-Tapia 2011 → task 10, the model comparison and
+  sensitivity study.
+
+Module directories appear here when that work begins.

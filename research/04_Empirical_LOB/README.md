@@ -1,6 +1,11 @@
-# 04_Empirical_LOB — paired with `../../04_Empirical_LOB/` (Cont et al. 2014; Huang et al. 2015)
+# 04_Empirical_LOB
 
-Planned modules:
+Mirrors the reading folder [`../../04_Empirical_LOB/`](../../04_Empirical_LOB/).
+Two separate tasks, one per paper — see [TASKS.md](../../TASKS.md) rows
+11–12 for status:
 
-- `snapshot_ofi/` — order-flow-imbalance study (labeled snapshot-based).
-- `queue_fill/` — queue-depletion and fill-probability models.
+- Cont–Kukanov–Stoikov 2014 → task 11, the snapshot-OFI research note;
+- Huang–Lehalle–Rosenbaum 2015 → task 12, the queue-depletion and
+  fill-probability model.
+
+Module directories appear here when that work begins.

@@ -1,5 +1,11 @@
-# 05_Prediction_Markets — paired with `../../05_Prediction_Markets/` (Feil–Nendel 2026; Bartlett–O'Hara 2026)
+# 05_Prediction_Markets
 
-Planned modules:
+Mirrors the reading folder [`../../05_Prediction_Markets/`](../../05_Prediction_Markets/).
+Two separate tasks, one per paper — see [TASKS.md](../../TASKS.md) rows
+13–14 for status:
 
-- `binary_settlement/` — terminal-risk and binary-payoff quoting extension.
+- Feil–Nendel 2026 → task 13, the binary-contract quoting extension;
+- Bartlett–O'Hara 2026 → task 14, the prediction-market adverse-selection
+  comparison.
+
+Module directories appear here when that work begins.

@@ -1,8 +1,11 @@
-# 01_Foundation — paired with `../../01_Foundation/` (Harris, *Trading and Exchanges*)
+# 01_Foundation
 
-Research done while reading Harris. Modules:
+Mirrors the reading folder [`../../01_Foundation/`](../../01_Foundation/)
+(Harris, *Trading and Exchanges*). Covers **tasks 1–5** in
+[TASKS.md](../../TASKS.md), which is the sole source of task status.
 
-- `measurement_contract/` — the frozen Phase-1 measurement spec + manifests (infrastructure).
-- `market_categorisation/` — how the m5/m15 windows behave (Harris chs. 1–10). ✅ audited.
-- `market_structure/` — the institution: CLOB, session, fees, participants (chs. 3–7).
-- `spread_depth/` — planned alongside chs. 13–14 (Dealers; Bid/Ask Spreads).
+Existing artifacts:
+
+- [market_categorisation/MARKET_CATEGORISATION_2026-08-04.md](market_categorisation/MARKET_CATEGORISATION_2026-08-04.md) — task 1's report (script and outputs beside it).
+- [market_structure/MARKET_STRUCTURE_2026-08-05.md](market_structure/MARKET_STRUCTURE_2026-08-05.md) — task 2's report (scripts and outputs beside it).
+- [measurement_contract/](measurement_contract/) — task 3's approved specification and manifests.
