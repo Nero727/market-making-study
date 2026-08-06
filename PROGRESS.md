@@ -215,6 +215,11 @@ Last updated: 2026-08-05
   coverage gap (the no-fee key walk omitted the participants output) —
   closed by adding parts.market_section to the walk; 16/16 both modes;
   resubmitted as QMS #22.
+- 2026-08-06 — 🏁 **QMS #22: APPROVE** — regression suite (16 tests, both
+  invocation modes reproduced by the reviewer) pushed at 762dfe8. The
+  audit-found code/output defects of QMS #5/#8/#11/#12 are now permanently
+  frozen as tests. **Next: task 5 — the spread & depth study
+  (research/01_Foundation/spread_depth/), alongside Harris ch. 13–14.**
 
 
 ## Current checkpoint
