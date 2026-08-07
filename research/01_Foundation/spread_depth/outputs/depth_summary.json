@@ -1,0 +1,97 @@
+{
+  "m15": {
+    "analytical_rows_valid_top": 357870,
+    "ladder_validation": {
+      "rows_both_ladders_valid": 357770,
+      "ask_ladder_invalid": 98,
+      "rows_dropped": 100,
+      "ask_ladder_missing": 1,
+      "bid_ladder_invalid": 1
+    },
+    "note": "UP leg only; m5 depth does not exist in any input (gap). Sizes are captured-ladder totals; producer completeness is not established.",
+    "best_bid_size": {
+      "n": 357770,
+      "mean": 537.17757,
+      "p25": 66.0,
+      "p50": 180.67,
+      "p75": 457.23,
+      "p95": 2490.7855
+    },
+    "best_ask_size": {
+      "n": 357770,
+      "mean": 523.32375,
+      "p25": 64.94,
+      "p50": 176.0,
+      "p75": 444.1775,
+      "p95": 2361.501
+    },
+    "total_within_0.01": {
+      "n": 357770,
+      "mean": 3081.89855,
+      "p25": 1069.705,
+      "p50": 1797.01,
+      "p75": 3398.755,
+      "p95": 10017.8225
+    },
+    "total_within_0.03": {
+      "n": 357770,
+      "mean": 6348.89692,
+      "p25": 3051.8325,
+      "p50": 4895.205,
+      "p75": 7791.3,
+      "p95": 15959.1955
+    },
+    "total_within_0.05": {
+      "n": 357770,
+      "mean": 9136.74536,
+      "p25": 5169.085,
+      "p50": 7868.25,
+      "p75": 11233.3475,
+      "p95": 20003.305
+    },
+    "imbalance_at_best": {
+      "n": 357770,
+      "mean": 0.00584,
+      "p25": -0.63047,
+      "p50": 0.00722,
+      "p75": 0.64343,
+      "p95": 0.95414
+    },
+    "median_depth_within_0.01_by_ttr": {
+      "12_15": 1675.6,
+      "9_12": 1640.0,
+      "6_9": 1825.9,
+      "3_6": 2014.8,
+      "0_3": 2365.0
+    },
+    "median_depth_within_0.01_by_prob": {
+      "le0.20": 2968.4,
+      "0.20-0.40": 1472.2,
+      "0.40-0.60": 1474.9,
+      "0.60-0.80": 1448.6,
+      "ge0.80": 3011.0
+    },
+    "median_best_sizes_by_prob": {
+      "le0.20": {
+        "bid": 304.1,
+        "ask": 223.5
+      },
+      "0.20-0.40": {
+        "bid": 146.0,
+        "ask": 148.0
+      },
+      "0.40-0.60": {
+        "bid": 152.1,
+        "ask": 149.5
+      },
+      "0.60-0.80": {
+        "bid": 152.0,
+        "ask": 144.8
+      },
+      "ge0.80": {
+        "bid": 236.8,
+        "ask": 299.8
+      }
+    }
+  }
+}

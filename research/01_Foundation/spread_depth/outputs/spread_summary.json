@@ -1,0 +1,208 @@
+{
+  "m15": {
+    "analytical_snapshots": 372996,
+    "up_leg": {
+      "valid_rows": 343703,
+      "overall": {
+        "n": 343703,
+        "mean": 0.0111,
+        "p25": 0.01,
+        "p50": 0.01,
+        "p75": 0.01,
+        "p95": 0.02
+      },
+      "share_spread_eq_0.001": 0.0199,
+      "share_spread_eq_0.010": 0.8491,
+      "share_spread_le_0.010": 0.8966,
+      "share_spread_gt_0.020": 0.02,
+      "ttr_out_of_range_refused": 0,
+      "median_by_ttr": {
+        "12_15": 0.01,
+        "9_12": 0.01,
+        "6_9": 0.01,
+        "3_6": 0.01,
+        "0_3": 0.01
+      },
+      "median_by_prob": {
+        "le0.20": 0.01,
+        "0.20-0.40": 0.01,
+        "0.40-0.60": 0.01,
+        "0.60-0.80": 0.01,
+        "ge0.80": 0.01
+      },
+      "median_by_vol_tercile": {
+        "high": 0.01,
+        "mid": 0.01,
+        "low": 0.01
+      },
+      "median_by_category": {
+        "THIN_DATA": 0.01,
+        "EARLY_DECIDED": 0.01,
+        "WHIPSAW": 0.01,
+        "LATE_DECIDED": 0.01,
+        "CONTESTED": 0.01
+      },
+      "per_window_median_spread": {
+        "n": 468,
+        "mean": 0.01,
+        "p25": 0.01,
+        "p50": 0.01,
+        "p75": 0.01,
+        "p95": 0.01
+      }
+    },
+    "dn_leg": {
+      "valid_rows": 343711,
+      "overall": {
+        "n": 343711,
+        "mean": 0.01082,
+        "p25": 0.01,
+        "p50": 0.01,
+        "p75": 0.01,
+        "p95": 0.02
+      },
+      "share_spread_eq_0.001": 0.0201,
+      "share_spread_eq_0.010": 0.8693,
+      "share_spread_le_0.010": 0.9171,
+      "share_spread_gt_0.020": 0.0155,
+      "ttr_out_of_range_refused": 0,
+      "median_by_ttr": {
+        "12_15": 0.01,
+        "9_12": 0.01,
+        "6_9": 0.01,
+        "3_6": 0.01,
+        "0_3": 0.01
+      },
+      "median_by_prob": {
+        "le0.20": 0.01,
+        "0.20-0.40": 0.01,
+        "0.40-0.60": 0.01,
+        "0.60-0.80": 0.01,
+        "ge0.80": 0.01
+      },
+      "median_by_vol_tercile": {
+        "high": 0.01,
+        "mid": 0.01,
+        "low": 0.01
+      },
+      "median_by_category": {
+        "THIN_DATA": 0.01,
+        "EARLY_DECIDED": 0.01,
+        "WHIPSAW": 0.01,
+        "LATE_DECIDED": 0.01,
+        "CONTESTED": 0.01
+      },
+      "per_window_median_spread": {
+        "n": 468,
+        "mean": 0.01,
+        "p25": 0.01,
+        "p50": 0.01,
+        "p75": 0.01,
+        "p95": 0.01
+      }
+    }
+  },
+  "m5": {
+    "analytical_snapshots": 349320,
+    "up_leg": {
+      "valid_rows": 319441,
+      "overall": {
+        "n": 319441,
+        "mean": 0.01544,
+        "p25": 0.01,
+        "p50": 0.01,
+        "p75": 0.02,
+        "p95": 0.04
+      },
+      "share_spread_eq_0.001": 0.0008,
+      "share_spread_eq_0.010": 0.7328,
+      "share_spread_le_0.010": 0.7366,
+      "share_spread_gt_0.020": 0.1043,
+      "ttr_out_of_range_refused": 0,
+      "median_by_ttr": {
+        "4_5": 0.01,
+        "3_4": 0.01,
+        "2_3": 0.01,
+        "1_2": 0.01,
+        "0_1": 0.01
+      },
+      "median_by_prob": {
+        "le0.20": 0.01,
+        "0.20-0.40": 0.01,
+        "0.40-0.60": 0.01,
+        "0.60-0.80": 0.01,
+        "ge0.80": 0.01
+      },
+      "median_by_vol_tercile": {
+        "high": 0.01,
+        "mid": 0.01,
+        "low": 0.01
+      },
+      "median_by_category": {
+        "EARLY_DECIDED": 0.01,
+        "WHIPSAW": 0.01,
+        "LATE_DECIDED": 0.01,
+        "CONTESTED": 0.01,
+        "THIN_DATA": 0.01
+      },
+      "per_window_median_spread": {
+        "n": 1320,
+        "mean": 0.01047,
+        "p25": 0.01,
+        "p50": 0.01,
+        "p75": 0.01,
+        "p95": 0.01
+      }
+    },
+    "dn_leg": {
+      "valid_rows": 319439,
+      "overall": {
+        "n": 319439,
+        "mean": 0.01468,
+        "p25": 0.01,
+        "p50": 0.01,
+        "p75": 0.01,
+        "p95": 0.03
+      },
+      "share_spread_eq_0.001": 0.0008,
+      "share_spread_eq_0.010": 0.7688,
+      "share_spread_le_0.010": 0.7728,
+      "share_spread_gt_0.020": 0.0887,
+      "ttr_out_of_range_refused": 0,
+      "median_by_ttr": {
+        "4_5": 0.01,
+        "3_4": 0.01,
+        "2_3": 0.01,
+        "1_2": 0.01,
+        "0_1": 0.01
+      },
+      "median_by_prob": {
+        "le0.20": 0.01,
+        "0.20-0.40": 0.01,
+        "0.40-0.60": 0.01,
+        "0.60-0.80": 0.01,
+        "ge0.80": 0.01
+      },
+      "median_by_vol_tercile": {
+        "high": 0.01,
+        "mid": 0.01,
+        "low": 0.01
+      },
+      "median_by_category": {
+        "EARLY_DECIDED": 0.01,
+        "WHIPSAW": 0.01,
+        "LATE_DECIDED": 0.01,
+        "CONTESTED": 0.01,
+        "THIN_DATA": 0.01
+      },
+      "per_window_median_spread": {
+        "n": 1320,
+        "mean": 0.01038,
+        "p25": 0.01,
+        "p50": 0.01,
+        "p75": 0.01,
+        "p95": 0.01
+      }
+    }
+  }
+}

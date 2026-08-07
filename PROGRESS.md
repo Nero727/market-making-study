@@ -220,6 +220,20 @@ Last updated: 2026-08-05
   audit-found code/output defects of QMS #5/#8/#11/#12 are now permanently
   frozen as tests. **Next: task 5 — the spread & depth study
   (research/01_Foundation/spread_depth/), alongside Harris ch. 13–14.**
+- 2026-08-06 — Task 5 built (`research/01_Foundation/spread_depth/`):
+  spread & depth study on the analytical population, reusing audited
+  definitions (imported probability partition; ruled ttr buckets; published
+  vol-tercile/category labels; F3 ladder validation). Headline findings:
+  median spread is $0.01 in EVERY cut (both markets/legs, all ttr/prob/vol/
+  category groups) — risk lives in the tails (m5 >2-cent share 10.4% vs
+  m15 2.0%) and widenings are transient (per-window median p95 = 0.01);
+  sub-cent spreads exist (2.0% m15 / 0.08% m5) so the venue permitted finer
+  quoting that the market declined — $0.01 is a market choice; m15 depth
+  (357,770/357,870 rows ladder-valid) GROWS toward expiry (1,676→2,365
+  median within-cent) and is U-shaped in probability (~2,970/~3,010 at the
+  extremes vs ~1,460 contested) with sell-the-favourite queue asymmetry;
+  imbalance at best violently dispersed (±0.63 quartiles). Submitted as
+  QMS #23.
 
 
 ## Current checkpoint

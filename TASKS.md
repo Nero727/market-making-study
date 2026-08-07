@@ -16,7 +16,7 @@ package. Status: ✅ done & audited · 🔨 in progress · 🗓 planned.*
 | 2 | Market-structure characterisation — what kind of market is this? (CLOB, session, fees, participants, MM feasibility) | Harris chs. 3–7 | [Report](research/01_Foundation/market_structure/MARKET_STRUCTURE_2026-08-05.md) · [scripts](research/01_Foundation/market_structure/) | ✅ *(supporting result for task 4)* |
 | 3 | Factsheet measurement contract — frozen metric definitions, manifests, input pins | Harris chs. 1–10 (method) | [Spec v0.7 (controlling)](research/01_Foundation/measurement_contract/FACTSHEET_SPEC_V0_7_2026-08-05.md) · [manifests](research/01_Foundation/measurement_contract/) | ✅ |
 | 4 | **Market factsheet** — the Phase-1 deliverable: tested pipeline + versioned report of spreads, depth, staleness, missingness, wallet economics | Harris first-pass selections (chs. 1–2, 4–6, 8–10, 13–14, 19, 21, 27) | first implementation slice = task 5 | 🔨 in progress |
-| 5 | Spread & depth study — what does the $0.01 spread compensate; how do the m15 ladders behave? | Harris chs. 13–14 *(reading next)* | — | 🗓 next |
+| 5 | Spread & depth study — what does the $0.01 spread compensate; how do the m15 ladders behave? | Harris chs. 13–14 *(reading next)* | [Report](research/01_Foundation/spread_depth/SPREAD_DEPTH_2026-08-06.md) · [script](research/01_Foundation/spread_depth/spread_depth_study.py) | 🔨 under audit |
 | 6 | Post-fill markout study (target-wallet adverse selection) | Glosten–Milgrom (1985) | — | 🗓 |
 | 7 | Price-impact study, with explicit flow limitations | Kyle (1985) | — | 🗓 |
 | 8 | Inventory-skew simulator | Ho–Stoll (1981) | — | 🗓 |
