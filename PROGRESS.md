@@ -204,7 +204,20 @@ Last updated: 2026-08-05
   parity, executable pair sums, session segmentation, no-fee-keys, phantom
   exclusion; QMS #12 analytical grid population and counterparty-maker
   evidence direction). Report/documentation-level audit findings are not
-  unit-testable and are not claimed. First run had 5 failures — all five
+  unit-testable and are not claimed.
+- 2026-08-06 — QMS #23 (task 5 audit): **REVISE, 11 findings** — headline
+  numbers reproduce (Sol's independent Decimal ladder pass matched), but
+  the module used the categorisation 5-band partition instead of the
+  controlling v0.7 seven bands, lacked the contract's equal-window primary
+  basis, validated with float rounding instead of exact Decimal, was not
+  ladder-side-independent, and the report over-claimed ("no window is a
+  wide-spread window" is false — Sol counted 45 m5 / 1 m15 such windows;
+  the sub-cent and monotone-depth claims also overreach). Revision 2 in
+  progress: script reworked, 6 new module tests (suite 22/22).
+- 2026-08-06 — **EXCEPTION PUSH at operator instruction** (daily-activity
+  goal): the interim task-5 state pushed AHEAD of the audit revision, with
+  an under-revision banner on the report and the refuted sentence struck.
+  The corrected revision follows as QMS #24. First run had 5 failures — all five
   were TEST-fixture defects (wrong column form; over-tight rounding
   tolerance), verified against the audited scripts' correct behavior and
   fixed; the audited scripts were not modified. Submitted as QMS #20;

@@ -1,5 +1,12 @@
 # The one-cent spread and where the size hides — spread & depth study
 
+> ⚠️ **Interim version, pushed at operator request ahead of the audit
+> revision.** The QMS #23 review returned REVISE: the headline numbers
+> reproduce, but several conclusions in this version are being corrected
+> (contract probability bands, statistics basis, ladder-side accounting,
+> and over-claims in §§2–4). A corrected revision follows; see
+> [PROGRESS.md](../../../PROGRESS.md) for the finding list.
+
 *2026-08-06 · task 5 in [TASKS.md](../../../TASKS.md), the first
 implementation slice of the market factsheet, written alongside Harris
 chs. 13–14 (Dealers; Bid/Ask Spreads). Everything computed by
@@ -32,10 +39,11 @@ differ sharply:
 | p75 / p95 | 0.01 / 0.02 | 0.02 / 0.04 |
 | mean | 0.0111 | 0.0154 |
 
-The 5-minute market spends five times as much of its life beyond two cents
-as the 15-minute market. And the widenings are *transient*: per-window
-median spreads are 0.01 even at the 95th percentile in both markets — no
-window is a "wide-spread window"; spreads blow out in moments, not regimes.
+The 5-minute market's snapshots sit beyond two cents five times as often as
+the 15-minute market's. Per-window median spreads are 0.01 even at the 95th
+percentile in both markets. *(A prior claim here that "no window is a
+wide-spread window" was refuted in audit — a small number of windows do
+carry wider medians; exact counts follow in the corrected revision.)*
 
 ## 2. Sub-cent quoting existed — and nobody used it
 
