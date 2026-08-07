@@ -431,5 +431,70 @@ def test_dn_spread_segmented_by_up_mid(tmp_path):
     assert list(out["up_leg"]["by_prob_upmid"].keys()) == ["p95_100"]
 
 
+# ---------------------------------------------------------------------------
+# QMS #24 findings — probability-state exclusion, top-refusal counting,
+# denominators on every grouped statistic
+# ---------------------------------------------------------------------------
+
+def test_dn_valid_up_invalid_excluded_from_prob_bands(tmp_path):
+    """QMS #24 f1 — no probability state without a valid UP leg; excluded
+    rows are counted, never defaulted into a band."""
+    root = make_spread_root(tmp_path, [
+        spread_row(1000, mins_left=2.0, ub="", ua="",       # UP missing,
+                   db="0.02", da="0.04"),                   # DN valid
+        spread_row(1001, mins_left=2.0),                    # both valid
+    ])
+    dn = sd.spread_section(root)["m5"]["dn_leg"]
+    assert dn["valid_rows"] == 2
+    assert dn["prob_state_excluded"] == {"rows_up_invalid": 1, "windows": 1}
+    assert list(dn["by_prob_upmid"].keys()) == ["p40_60"]   # only row 2
+    assert dn["by_prob_upmid"]["p40_60"]["n_observations"] == 1
+
+
+def test_depth_missing_top_rows_counted_before_exclusion(tmp_path):
+    """QMS #24 f2 — depth rows without a top-of-book are counted, not
+    silently discarded."""
+    import csv as _csv
+    p = tmp_path / sd.M15_BOOK
+    p.parent.mkdir(parents=True, exist_ok=True)
+    cols = ["timestamp", "m15_window_ts", "m15_mins_left",
+            "m15_up_bid", "m15_up_ask", "m15_up_depth_bids", "m15_up_depth_asks"]
+    rows = [
+        {"timestamp": 1000.5, "m15_window_ts": 1000, "m15_mins_left": 10,
+         "m15_up_bid": "0.49", "m15_up_ask": "0.51",
+         "m15_up_depth_bids": "[[0.49, 7]]", "m15_up_depth_asks": "[[0.51, 9]]"},
+        {"timestamp": 1001.5, "m15_window_ts": 1000, "m15_mins_left": 10,
+         "m15_up_bid": "0.49", "m15_up_ask": "",       # missing top
+         "m15_up_depth_bids": "[[0.49, 8]]", "m15_up_depth_asks": ""},
+    ]
+    with gzip.open(p, "wt", encoding="utf-8", newline="") as fh:
+        w = _csv.DictWriter(fh, fieldnames=cols)
+        w.writeheader()
+        w.writerows(rows)
+    out = sd.depth_section(tmp_path)["m15"]
+    tv = out["top_of_book_validity"]
+    assert tv["source_rows_dedup_in_window"] == 2
+    assert tv["missing"] == 1 and tv["missing_windows"] == 1
+    assert tv["valid_top"] == 1
+    assert out["analytical_rows_valid_top"] == 1
+
+
+def test_grouped_stats_carry_denominators(tmp_path):
+    """QMS #24 f3 — every grouped statistic carries both denominators and
+    its basis; shares carry pooled + primary."""
+    root = make_spread_root(tmp_path, [spread_row(1000, mins_left=2.0)])
+    up = sd.spread_section(root)["m5"]["up_leg"]
+    for key in ("share_spread_eq_0.001", "share_spread_eq_0.010",
+                "share_spread_le_0.010", "share_spread_gt_0.020"):
+        s = up[key]
+        assert {"n_windows", "n_observations", "pooled", "primary"} <= set(s)
+    for group in ("by_ttr", "by_prob_upmid"):
+        for v in up[group].values():
+            assert {"n_windows", "n_observations"} <= set(v)
+    off = sd.spread_section(root)["m5"]["offcent_quote_share"]
+    assert {"n_windows", "n_observations", "pooled", "primary"} \
+        <= set(off["up_leg_valid_rows"])
+
+
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__, "-q"]))

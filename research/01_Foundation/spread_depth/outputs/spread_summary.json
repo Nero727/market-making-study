@@ -2,9 +2,24 @@
   "m15": {
     "analytical_snapshots": 372996,
     "offcent_quote_share": {
-      "up_leg_valid_rows": 0.0489,
-      "dn_leg_valid_rows": 0.0489,
-      "any_valid_leg_rows": 0.0493,
+      "up_leg_valid_rows": {
+        "n_windows": 468,
+        "n_observations": 343703,
+        "pooled": 0.0489,
+        "primary": 0.0498
+      },
+      "dn_leg_valid_rows": {
+        "n_windows": 468,
+        "n_observations": 343711,
+        "pooled": 0.0489,
+        "primary": 0.0498
+      },
+      "any_valid_leg_rows": {
+        "n_windows": 468,
+        "n_observations": 343732,
+        "pooled": 0.0493,
+        "primary": 0.0502
+      },
       "definition": "share of rows whose (valid) leg has bid or ask off the 0.01 grid; 'any' pools both legs over rows with at least one valid leg"
     },
     "up_leg": {
@@ -32,11 +47,31 @@
           "p95": 0.02
         }
       },
-      "share_spread_eq_0.001": 0.0199,
-      "share_spread_eq_0.010": 0.8491,
-      "share_spread_le_0.010": 0.8966,
-      "share_spread_gt_0.020": 0.02,
-      "share_basis": "snapshot shares (no duration weighting)",
+      "share_spread_eq_0.001": {
+        "n_windows": 468,
+        "n_observations": 343703,
+        "pooled": 0.0199,
+        "primary": 0.0205
+      },
+      "share_spread_eq_0.010": {
+        "n_windows": 468,
+        "n_observations": 343703,
+        "pooled": 0.8491,
+        "primary": 0.8491
+      },
+      "share_spread_le_0.010": {
+        "n_windows": 468,
+        "n_observations": 343703,
+        "pooled": 0.8966,
+        "primary": 0.8975
+      },
+      "share_spread_gt_0.020": {
+        "n_windows": 468,
+        "n_observations": 343703,
+        "pooled": 0.02,
+        "primary": 0.02
+      },
+      "share_semantics": "snapshot shares (no duration weighting); pooled + equal-window primary",
       "ttr_out_of_range_refused": 0,
       "by_ttr": {
         "12_15": {
@@ -69,6 +104,10 @@
           "primary_p50": 0.01,
           "pooled_p50": 0.01
         }
+      },
+      "prob_state_excluded": {
+        "rows_up_invalid": 0,
+        "windows": 0
       },
       "by_prob_upmid": {
         "p00_05": {
@@ -204,11 +243,31 @@
           "p95": 0.02
         }
       },
-      "share_spread_eq_0.001": 0.0201,
-      "share_spread_eq_0.010": 0.8693,
-      "share_spread_le_0.010": 0.9171,
-      "share_spread_gt_0.020": 0.0155,
-      "share_basis": "snapshot shares (no duration weighting)",
+      "share_spread_eq_0.001": {
+        "n_windows": 468,
+        "n_observations": 343711,
+        "pooled": 0.0201,
+        "primary": 0.0207
+      },
+      "share_spread_eq_0.010": {
+        "n_windows": 468,
+        "n_observations": 343711,
+        "pooled": 0.8693,
+        "primary": 0.8695
+      },
+      "share_spread_le_0.010": {
+        "n_windows": 468,
+        "n_observations": 343711,
+        "pooled": 0.9171,
+        "primary": 0.9182
+      },
+      "share_spread_gt_0.020": {
+        "n_windows": 468,
+        "n_observations": 343711,
+        "pooled": 0.0155,
+        "primary": 0.0153
+      },
+      "share_semantics": "snapshot shares (no duration weighting); pooled + equal-window primary",
       "ttr_out_of_range_refused": 0,
       "by_ttr": {
         "12_15": {
@@ -241,6 +300,10 @@
           "primary_p50": 0.01,
           "pooled_p50": 0.01
         }
+      },
+      "prob_state_excluded": {
+        "rows_up_invalid": 29,
+        "windows": 26
       },
       "by_prob_upmid": {
         "p00_05": {
@@ -280,8 +343,8 @@
           "pooled_p50": 0.01
         },
         "p95_100": {
-          "n_windows": 234,
-          "n_observations": 23507,
+          "n_windows": 223,
+          "n_observations": 23478,
           "primary_p50": 0.01,
           "pooled_p50": 0.01
         }
@@ -355,9 +418,24 @@
   "m5": {
     "analytical_snapshots": 349320,
     "offcent_quote_share": {
-      "up_leg_valid_rows": 0.0041,
-      "dn_leg_valid_rows": 0.0041,
-      "any_valid_leg_rows": 0.0042,
+      "up_leg_valid_rows": {
+        "n_windows": 1320,
+        "n_observations": 319441,
+        "pooled": 0.0041,
+        "primary": 0.0047
+      },
+      "dn_leg_valid_rows": {
+        "n_windows": 1320,
+        "n_observations": 319439,
+        "pooled": 0.0041,
+        "primary": 0.0047
+      },
+      "any_valid_leg_rows": {
+        "n_windows": 1320,
+        "n_observations": 319485,
+        "pooled": 0.0042,
+        "primary": 0.0047
+      },
       "definition": "share of rows whose (valid) leg has bid or ask off the 0.01 grid; 'any' pools both legs over rows with at least one valid leg"
     },
     "up_leg": {
@@ -385,11 +463,31 @@
           "p95": 0.04
         }
       },
-      "share_spread_eq_0.001": 0.0008,
-      "share_spread_eq_0.010": 0.7328,
-      "share_spread_le_0.010": 0.7366,
-      "share_spread_gt_0.020": 0.1043,
-      "share_basis": "snapshot shares (no duration weighting)",
+      "share_spread_eq_0.001": {
+        "n_windows": 1320,
+        "n_observations": 319441,
+        "pooled": 0.0008,
+        "primary": 0.001
+      },
+      "share_spread_eq_0.010": {
+        "n_windows": 1320,
+        "n_observations": 319441,
+        "pooled": 0.7328,
+        "primary": 0.7328
+      },
+      "share_spread_le_0.010": {
+        "n_windows": 1320,
+        "n_observations": 319441,
+        "pooled": 0.7366,
+        "primary": 0.7372
+      },
+      "share_spread_gt_0.020": {
+        "n_windows": 1320,
+        "n_observations": 319441,
+        "pooled": 0.1043,
+        "primary": 0.1034
+      },
+      "share_semantics": "snapshot shares (no duration weighting); pooled + equal-window primary",
       "ttr_out_of_range_refused": 0,
       "by_ttr": {
         "4_5": {
@@ -422,6 +520,10 @@
           "primary_p50": 0.01,
           "pooled_p50": 0.01
         }
+      },
+      "prob_state_excluded": {
+        "rows_up_invalid": 0,
+        "windows": 0
       },
       "by_prob_upmid": {
         "p00_05": {
@@ -557,11 +659,31 @@
           "p95": 0.03
         }
       },
-      "share_spread_eq_0.001": 0.0008,
-      "share_spread_eq_0.010": 0.7688,
-      "share_spread_le_0.010": 0.7728,
-      "share_spread_gt_0.020": 0.0887,
-      "share_basis": "snapshot shares (no duration weighting)",
+      "share_spread_eq_0.001": {
+        "n_windows": 1320,
+        "n_observations": 319439,
+        "pooled": 0.0008,
+        "primary": 0.001
+      },
+      "share_spread_eq_0.010": {
+        "n_windows": 1320,
+        "n_observations": 319439,
+        "pooled": 0.7688,
+        "primary": 0.7695
+      },
+      "share_spread_le_0.010": {
+        "n_windows": 1320,
+        "n_observations": 319439,
+        "pooled": 0.7728,
+        "primary": 0.774
+      },
+      "share_spread_gt_0.020": {
+        "n_windows": 1320,
+        "n_observations": 319439,
+        "pooled": 0.0887,
+        "primary": 0.0876
+      },
+      "share_semantics": "snapshot shares (no duration weighting); pooled + equal-window primary",
       "ttr_out_of_range_refused": 0,
       "by_ttr": {
         "4_5": {
@@ -594,6 +716,10 @@
           "primary_p50": 0.01,
           "pooled_p50": 0.01
         }
+      },
+      "prob_state_excluded": {
+        "rows_up_invalid": 44,
+        "windows": 41
       },
       "by_prob_upmid": {
         "p00_05": {
@@ -633,8 +759,8 @@
           "pooled_p50": 0.01
         },
         "p95_100": {
-          "n_windows": 619,
-          "n_observations": 14907,
+          "n_windows": 597,
+          "n_observations": 14863,
           "primary_p50": 0.01,
           "pooled_p50": 0.01
         }

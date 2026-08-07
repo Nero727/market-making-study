@@ -1,5 +1,13 @@
 {
   "m15": {
+    "top_of_book_validity": {
+      "source_rows_dedup_in_window": 387874,
+      "missing": 30004,
+      "missing_windows": 462,
+      "integrity_refused": 0,
+      "boundary_or_crossed": 0,
+      "valid_top": 357870
+    },
     "analytical_rows_valid_top": 357870,
     "window_reconciliation_vs_categorised_roster": {
       "depth_distinct_windows": 489,
@@ -217,39 +225,102 @@
       },
       "best_sizes_by_prob_upmid": {
         "p00_05": {
-          "bid_pooled_p50": 1018.21,
-          "ask_pooled_p50": 454.51,
-          "n_observations": 25086
+          "bid": {
+            "n_windows": 223,
+            "n_observations": 25086,
+            "primary_p50": 1003.39435,
+            "pooled_p50": 1018.21
+          },
+          "ask": {
+            "n_windows": 223,
+            "n_observations": 25086,
+            "primary_p50": 386.0,
+            "pooled_p50": 454.515
+          }
         },
         "p05_20": {
-          "bid_pooled_p50": 179.51,
-          "ask_pooled_p50": 164.37,
-          "n_observations": 39524
+          "bid": {
+            "n_windows": 279,
+            "n_observations": 39524,
+            "primary_p50": 166.26593,
+            "pooled_p50": 179.515
+          },
+          "ask": {
+            "n_windows": 279,
+            "n_observations": 39524,
+            "primary_p50": 141.65196,
+            "pooled_p50": 164.365
+          }
         },
         "p20_40": {
-          "bid_pooled_p50": 146.05,
-          "ask_pooled_p50": 148.22,
-          "n_observations": 65489
+          "bid": {
+            "n_windows": 390,
+            "n_observations": 65489,
+            "primary_p50": 143.37249,
+            "pooled_p50": 146.05
+          },
+          "ask": {
+            "n_windows": 390,
+            "n_observations": 65489,
+            "primary_p50": 138.0,
+            "pooled_p50": 148.22
+          }
         },
         "p40_60": {
-          "bid_pooled_p50": 152.04,
-          "ask_pooled_p50": 149.43,
-          "n_observations": 90188
+          "bid": {
+            "n_windows": 474,
+            "n_observations": 90188,
+            "primary_p50": 157.11705,
+            "pooled_p50": 152.04
+          },
+          "ask": {
+            "n_windows": 474,
+            "n_observations": 90188,
+            "primary_p50": 148.45598,
+            "pooled_p50": 149.43
+          }
         },
         "p60_80": {
-          "bid_pooled_p50": 152.01,
-          "ask_pooled_p50": 144.98,
-          "n_observations": 69013
+          "bid": {
+            "n_windows": 394,
+            "n_observations": 69013,
+            "primary_p50": 145.07,
+            "pooled_p50": 152.01
+          },
+          "ask": {
+            "n_windows": 394,
+            "n_observations": 69013,
+            "primary_p50": 151.36,
+            "pooled_p50": 144.98
+          }
         },
         "p80_95": {
-          "bid_pooled_p50": 173.09,
-          "ask_pooled_p50": 176.13,
-          "n_observations": 43066
+          "bid": {
+            "n_windows": 297,
+            "n_observations": 43066,
+            "primary_p50": 147.73376,
+            "pooled_p50": 173.085
+          },
+          "ask": {
+            "n_windows": 297,
+            "n_observations": 43066,
+            "primary_p50": 148.97782,
+            "pooled_p50": 176.135
+          }
         },
         "p95_100": {
-          "bid_pooled_p50": 490.12,
-          "ask_pooled_p50": 1074.99,
-          "n_observations": 25404
+          "bid": {
+            "n_windows": 232,
+            "n_observations": 25404,
+            "primary_p50": 373.32151,
+            "pooled_p50": 490.125
+          },
+          "ask": {
+            "n_windows": 232,
+            "n_observations": 25404,
+            "primary_p50": 953.94,
+            "pooled_p50": 1074.995
+          }
         }
       }
     }

@@ -141,6 +141,20 @@ def summarize(x: np.ndarray, window_ids: np.ndarray, full: bool = True) -> dict:
     return out
 
 
+def share_stat(mask, window_ids) -> dict:
+    """A share on both contract bases with both denominators: pooled mean of
+    the indicator, and the equal-window mixture mean (weight 1/(W*n_w))."""
+    m = np.asarray(mask, dtype=float)
+    if len(m) == 0:
+        return {"n_windows": 0, "n_observations": 0}
+    _, inv, counts = np.unique(window_ids, return_inverse=True,
+                               return_counts=True)
+    w = 1.0 / (len(counts) * counts[inv])
+    return {"n_windows": int(len(counts)), "n_observations": int(len(m)),
+            "pooled": round(float(m.mean()), 4),
+            "primary": round(float(np.sum(m * w)), 4)}
+
+
 def load_window_labels(market: str) -> pd.DataFrame:
     p = (HERE.parent / "market_categorisation" / "outputs"
          / f"windows_categorised_{market}.csv")
@@ -211,13 +225,14 @@ def spread_section(root: Path) -> dict:
             offcent[leg] = (bidv % 10 != 0) | (askv % 10 != 0)
         any_valid = valid["up"] | valid["dn"]
         off_any = ((offcent["up"] & valid["up"]) | (offcent["dn"] & valid["dn"]))
+        all_wids = b.window_ts.to_numpy()
         sec["offcent_quote_share"] = {
-            "up_leg_valid_rows": round(float(
-                offcent["up"][valid["up"]].mean()), 4) if valid["up"].any() else None,
-            "dn_leg_valid_rows": round(float(
-                offcent["dn"][valid["dn"]].mean()), 4) if valid["dn"].any() else None,
-            "any_valid_leg_rows": round(float(
-                off_any[any_valid].mean()), 4) if any_valid.any() else None,
+            "up_leg_valid_rows": share_stat(offcent["up"][valid["up"]],
+                                            all_wids[valid["up"]]),
+            "dn_leg_valid_rows": share_stat(offcent["dn"][valid["dn"]],
+                                            all_wids[valid["dn"]]),
+            "any_valid_leg_rows": share_stat(off_any[any_valid],
+                                             all_wids[any_valid]),
             "definition": "share of rows whose (valid) leg has bid or ask "
                           "off the 0.01 grid; 'any' pools both legs over "
                           "rows with at least one valid leg",
@@ -235,11 +250,12 @@ def spread_section(root: Path) -> dict:
                 "valid_rows": int(ok.sum()),
                 "refusals": refuse[leg],
                 "overall": summarize(sp / 1000, wids),
-                "share_spread_eq_0.001": round(float((sp == 1).mean()), 4),
-                "share_spread_eq_0.010": round(float((sp == 10).mean()), 4),
-                "share_spread_le_0.010": round(float((sp <= 10).mean()), 4),
-                "share_spread_gt_0.020": round(float((sp > 20).mean()), 4),
-                "share_basis": "snapshot shares (no duration weighting)",
+                "share_spread_eq_0.001": share_stat(sp == 1, wids),
+                "share_spread_eq_0.010": share_stat(sp == 10, wids),
+                "share_spread_le_0.010": share_stat(sp <= 10, wids),
+                "share_spread_gt_0.020": share_stat(sp > 20, wids),
+                "share_semantics": "snapshot shares (no duration weighting); "
+                                   "pooled + equal-window primary",
             }
             tb = ttr_bucket(v.mins_left.to_numpy(), mkt)
             leg_out["ttr_out_of_range_refused"] = int((tb == -1).sum())
@@ -247,11 +263,19 @@ def spread_section(root: Path) -> dict:
                 TTR_LABELS[mkt][i]: summarize(sp[tb == i] / 1000,
                                               wids[tb == i], full=False)
                 for i in range(5) if (tb == i).any()}
+            # a probability STATE exists only when the UP leg is valid —
+            # rows of this leg without one are EXCLUDED and counted, never
+            # defaulted into a band (QMS #24 finding 1)
+            up_ok = valid["up"][ok]
+            leg_out["prob_state_excluded"] = {
+                "rows_up_invalid": int((~up_ok).sum()),
+                "windows": int(len(np.unique(wids[~up_ok])))
+                if (~up_ok).any() else 0}
             pb = prob_band7(up_mid[ok])
             leg_out["by_prob_upmid"] = {
-                PROB7_LABELS[i]: summarize(sp[pb == i] / 1000,
-                                           wids[pb == i], full=False)
-                for i in range(7) if (pb == i).any()}
+                PROB7_LABELS[i]: summarize(sp[up_ok & (pb == i)] / 1000,
+                                           wids[up_ok & (pb == i)], full=False)
+                for i in range(7) if (up_ok & (pb == i)).any()}
             lab = labels.reindex(v.window_ts)
             leg_out["label_join"] = {
                 "windows_without_label": int(
@@ -342,13 +366,25 @@ def depth_section(root: Path) -> dict:
     df = df.drop_duplicates(subset=["window_ts", "sec"], keep="last")
     df = df[(df.sec >= df.window_ts) & (df.sec <= df.window_ts + 900)]
 
+    # top-of-book validity classes, counted BEFORE any filtering — refused
+    # rows are never silently discarded (QMS #24 finding 2)
     bid_m = parse_price_column(df.m15_up_bid)
     ask_m = parse_price_column(df.m15_up_ask)
+    raw_present = df.m15_up_bid.notna().to_numpy() \
+        & df.m15_up_ask.notna().to_numpy()
     present = np.array([isinstance(x, (int, np.integer)) for x in bid_m]) \
         & np.array([isinstance(x, (int, np.integer)) for x in ask_m])
     bidv = np.where(present, bid_m, -1).astype(np.int64)
     askv = np.where(present, ask_m, -1).astype(np.int64)
     valid_top = present & (bidv > 0) & (askv < 1000) & (bidv <= askv)
+    top_validity = {
+        "source_rows_dedup_in_window": int(len(df)),
+        "missing": int((~raw_present).sum()),
+        "missing_windows": int(df.window_ts[~raw_present].nunique()),
+        "integrity_refused": int((raw_present & ~present).sum()),
+        "boundary_or_crossed": int((present & ~valid_top).sum()),
+        "valid_top": int(valid_top.sum()),
+    }
     df = df[valid_top].copy()
     df["bid_m"], df["ask_m"] = bidv[valid_top], askv[valid_top]
 
@@ -385,6 +421,7 @@ def depth_section(root: Path) -> dict:
     }
 
     sec: dict = {
+        "top_of_book_validity": top_validity,
         "analytical_rows_valid_top": int(len(df)),
         "window_reconciliation_vs_categorised_roster": recon,
         "ladder_validation": {   # side-independent; top mismatch explicit
@@ -436,11 +473,10 @@ def depth_section(root: Path) -> dict:
         for i in range(7) if (pb == i).any()}
     sec["both_valid"]["best_sizes_by_prob_upmid"] = {
         PROB7_LABELS[i]: {
-            "bid_pooled_p50": round(float(np.median(
-                bd.bid_best.to_numpy()[pb == i])), 2),
-            "ask_pooled_p50": round(float(np.median(
-                bd.ask_best.to_numpy()[pb == i])), 2),
-            "n_observations": int((pb == i).sum())}
+            "bid": summarize(bd.bid_best.to_numpy()[pb == i],
+                             wids[pb == i], full=False),
+            "ask": summarize(bd.ask_best.to_numpy()[pb == i],
+                             wids[pb == i], full=False)}
         for i in range(7) if (pb == i).any()}
     return {"m15": sec}
 

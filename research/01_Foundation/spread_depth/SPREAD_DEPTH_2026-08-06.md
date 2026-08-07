@@ -50,19 +50,25 @@ requiring sub-cent-separated quotes — occur in 1.99%/0.08%. The bounded
 inference: **at those observations, sub-cent price levels were displayable
 and displayed**, so quoting finer than a cent was possible at least then.
 This does not establish one uniform March tick configuration, nor that
-$0.01 was always voluntary — the exact configured tick remains [open]. What
-the numbers do show: whatever finer granularity existed was used at the
-margins only; price competition effectively stops at one cent.
+$0.01 was always voluntary — the exact configured tick remains [open]. The
+measured result, stated plainly: **one cent is the modal and median
+spread, while finer prices and finer spreads appear in a minority of
+observations** (off-cent quotes: pooled 4.89% / equal-window primary 4.98%
+of m15 leg-valid rows; 0.41% / 0.47% m5). Where competition "stops," and
+why, is not established here.
 
 ## 3. Depth: where the size actually is (m15, UP leg)
 
-Populations, fully disclosed: 357,870 deduplicated in-window rows with a
-valid top-of-book; ladder validation is **side-independent** — 357,869
-bid-ladders and 357,771 ask-ladders pass (357,770 rows pass on both sides;
-1 bid and 98 ask first-level/top mismatches; 1 ask ladder missing). The
-depth source spans **489 distinct windows: all 468 categorised-roster
-windows plus 21 outside the roster** (the overlap file is not
-roster-gated; disclosed, not silently pooled).
+Populations, fully disclosed and counted before any exclusion: the depth
+source holds **387,874** deduplicated in-window rows, of which **30,004
+(across 462 windows) lack a top-of-book quote** (missing bid or ask; zero
+integrity-refused, zero boundary/crossed) — leaving 357,870 valid-top rows.
+Ladder validation is **side-independent** — 357,869 bid-ladders and 357,771
+ask-ladders pass (357,770 rows pass on both sides; 1 bid and 98 ask
+first-level/top mismatches; 1 ask ladder missing). The depth source spans
+**489 distinct windows: all 468 categorised-roster windows plus 21 outside
+the roster** (the overlap file is not roster-gated; disclosed, not silently
+pooled).
 
 Typical book: median ~181 shares at best bid / ~176 at best ask; ~1,797
 shares within one cent of the touch (pooled; equal-window primary 1,798);
@@ -83,10 +89,13 @@ can shift; nothing here establishes within-window dynamics):
    depth by the seven contract bands: **7,513** (p<0.05) and **7,473**
    (p≥0.95) at the tails; 1,880 / 1,828 on the shoulders (0.05–0.20 /
    0.80–0.95); **1,449–1,476** across the contested middle — a five-to-one
-   tail-to-middle ratio. And the tail queues are one-sided: at p≥0.95 the
-   best ask holds a median **1,075** shares versus 490 at the bid; at
-   p<0.05 the best bid holds **1,018** versus 455 — more than 2:1 resting
-   on the side that sells the near-certain outcome short of its $1 payoff.
+   tail-to-middle ratio. The tail queues are one-sided, stated directionally
+   (pooled p50s; primary basis shows the same >2:1 pattern): at p≥0.95 the
+   best **ask** — offers to sell UP tokens near $1 — holds 1,075 shares
+   versus 490 at the bid; at p<0.05 the best **bid** — demand to buy UP
+   tokens near $0 — holds 1,018 versus 455. Whether these queues are
+   economically equivalent across the two tails would require mechanism and
+   execution assumptions not measured here.
 
 Top-of-book **imbalance** is violently dispersed (pooled quartiles −0.63 /
 +0.64 around a ~0.01 median over the 489-window depth population): at any
@@ -117,7 +126,14 @@ The following are hypotheses this study does **not** test:
   weighted-Hazen quantiles) and pooled basis both reported; the per-window
   median table is auxiliary and is *not* the contract's equal-window basis.
 - Prices validated by exact Decimal parse (finite, in [0,1], on the 0.001
-  grid); refused values are counted, never passed or crashed on.
+  grid); refused values are counted, never passed or crashed on — including
+  the depth source's 30,004 missing-top rows, counted before exclusion.
+- Probability states exist only where the UP leg is valid; DOWN-leg rows
+  without one are excluded from probability bands and counted (29 rows /
+  26 windows m15; 44 / 41 m5).
+- All shares carry pooled and equal-window primary values with both
+  denominators; every grouped statistic carries `n_windows` and
+  `n_observations`.
 - Depth: m15 **UP-leg** ladders only (DOWN-leg ladders exist, unparsed —
   follow-up); **no authoritative factsheet input provides m5 depth
   ladders**; sizes are captured-ladder totals, producer completeness not
