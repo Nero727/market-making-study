@@ -217,7 +217,23 @@ Last updated: 2026-08-05
 - 2026-08-06 — **EXCEPTION PUSH at operator instruction** (daily-activity
   goal): the interim task-5 state pushed AHEAD of the audit revision, with
   an under-revision banner on the report and the refuted sentence struck.
-  The corrected revision follows as QMS #24. First run had 5 failures — all five
+  The corrected revision follows as QMS #24.
+- 2026-08-08 — Task-5 revision 2 complete: script reworked per all 11
+  QMS #23 findings (seven-band contract partition on the UP mid for both
+  legs; equal-window/weighted-Hazen primary basis with n_windows +
+  n_observations on every grouped result; exact-Decimal refuse-and-count
+  validation; side-independent ladders with explicit top-mismatch counts;
+  label/TTR/window reconciliation emitted). Two infra bugs found and fixed
+  en route (pandas Series.map coerces int+None to float64, silently
+  defeating integer presence checks — now regression-tested with a
+  mixed-dtype fixture). All Sol #23 figures re-derived and matching: ladder
+  populations 357,869/357,771/357,770 with 1/98 top-mismatches; bid-best
+  pooled p50 180.68; off-cent shares 4.89%/0.41%; wide-median windows
+  45+35 m5 (max $0.05) and 1+1 m15 (max $0.02); depth-by-ttr dip-then-rise
+  1,676→1,640→...→2,365. New with the seven bands: the depth U-shape is
+  ~5:1 (tails ~7,500 vs middle ~1,460) with >2:1 sell-side tail queues;
+  depth spans 489 windows = 468 roster + 21 non-roster (disclosed). Report
+  rewritten; suite 22/22 both modes. Submitted as QMS #24. First run had 5 failures — all five
   were TEST-fixture defects (wrong column form; over-tight rounding
   tolerance), verified against the audited scripts' correct behavior and
   fixed; the audited scripts were not modified. Submitted as QMS #20;

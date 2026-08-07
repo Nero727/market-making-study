@@ -1,125 +1,133 @@
 # The one-cent spread and where the size hides — spread & depth study
 
-> ⚠️ **Interim version, pushed at operator request ahead of the audit
-> revision.** The QMS #23 review returned REVISE: the headline numbers
-> reproduce, but several conclusions in this version are being corrected
-> (contract probability bands, statistics basis, ladder-side accounting,
-> and over-claims in §§2–4). A corrected revision follows; see
-> [PROGRESS.md](../../../PROGRESS.md) for the finding list.
-
-*2026-08-06 · task 5 in [TASKS.md](../../../TASKS.md), the first
+*Revision 2 (2026-08-08) — the corrected revision applying all eleven
+QMS #23 audit findings (controlling seven-band probability partition on the
+UP-leg mid; the contract's equal-window primary basis with weighted-Hazen
+quantiles; exact-Decimal validation; side-independent ladder retention;
+population disclosures; and corrected claims — an interim version with a
+known-defect banner was pushed between revisions at operator request, see
+PROGRESS.md). Task 5 in [TASKS.md](../../../TASKS.md), the first
 implementation slice of the market factsheet, written alongside Harris
-chs. 13–14 (Dealers; Bid/Ask Spreads). Everything computed by
-[`spread_depth_study.py`](spread_depth_study.py) on the audited analytical
-population, reusing audited definitions (probability partition imported from
-the categorisation script; ruled time buckets; vol terciles and window
-categories joined from the published per-window tables; ladder validation
-per the approved contract's F3 rules). Machine results in `outputs/`.
-Rerun:*
+chs. 13–14. All numbers computed by
+[`spread_depth_study.py`](spread_depth_study.py); machine results with full
+group denominators (`n_windows`, `n_observations` on every grouped
+statistic) in `outputs/`. Rerun:*
 
 ```
 python spread_depth_study.py --root <POLYBOT_ROOT>
 ```
 
-## 1. The headline: the spread is a one-cent constant — everywhere
+## 1. The headline: the spread is a one-cent constant — almost everywhere
 
-The median quoted spread is **$0.01 in every cut we made**: both markets,
-both legs, all five time-to-resolution buckets, all five probability bands,
-all three volatility terciles, and all five window categories. Conditions
-that should widen a dealer's spread — expiry approaching, a contested price,
-wild BTC — do not move the *median* at all.
+The median quoted spread is **$0.01 in every cut**: both markets, both
+legs, all five time-to-resolution buckets, all seven contract probability
+bands, all three volatility terciles, all five window categories — on both
+the contract's equal-window primary basis and the pooled basis. Conditions
+that should widen a dealer's spread do not move the median.
 
-Where the risk shows up instead is the **tails**, and there the two markets
-differ sharply:
+The risk lives in the **tails**, where the markets differ sharply:
 
-| (UP leg) | m15 | m5 |
+| (UP leg, snapshot shares) | m15 | m5 |
 |---|---:|---:|
 | share exactly $0.01 | 84.9% | 73.3% |
 | share > $0.02 | 2.0% | 10.4% |
-| p75 / p95 | 0.01 / 0.02 | 0.02 / 0.04 |
-| mean | 0.0111 | 0.0154 |
+| pooled p75 / p95 | 0.01 / 0.02 | 0.02 / 0.04 |
+| pooled mean | 0.0111 | 0.0154 |
 
-The 5-minute market's snapshots sit beyond two cents five times as often as
-the 15-minute market's. Per-window median spreads are 0.01 even at the 95th
-percentile in both markets. *(A prior claim here that "no window is a
-wide-spread window" was refuted in audit — a small number of windows do
-carry wider medians; exact counts follow in the corrected revision.)*
+Wide-spread *windows* are rare but they exist (an earlier draft wrongly said
+they don't): per-window median spreads exceed $0.01 in **45 UP / 35 DOWN of
+1,320 m5 windows** (maximum window median $0.05) and **1 / 1 of 468 m15
+windows** (maximum $0.02). So roughly 3% of m5 windows are genuinely
+wider-spread as windows; the rest of the widening is within-window and
+brief in snapshot terms.
 
-## 2. Sub-cent quoting existed — and nobody used it
+## 2. Sub-cent quoting existed at the margins
 
-Spreads of exactly **$0.001** appear in 2.0% of valid m15 snapshots and
-0.08% of m5 snapshots. A one-grid-step spread requires prices off the
-one-cent grid, so the venue's March configuration **permitted sub-cent
-quoting** in both markets — yet quoting finer than a cent was rare to
-vanishing. The exact configured tick remains [open], but this bounds it:
-$0.01 was a *choice of the market*, not a constraint of the venue. In
-Harris's terms: price competition between liquidity suppliers stops at one
-cent; below that, competing must happen some other way (time priority,
-size, presence).
+Top-of-book quotes off the one-cent grid appear in **4.89%** of m15 and
+**0.41%** of m5 leg-valid snapshots (per-leg definition stated in the
+output; the any-leg variant is 4.93%/0.42%). Spreads of exactly $0.001 —
+requiring sub-cent-separated quotes — occur in 1.99%/0.08%. The bounded
+inference: **at those observations, sub-cent price levels were displayable
+and displayed**, so quoting finer than a cent was possible at least then.
+This does not establish one uniform March tick configuration, nor that
+$0.01 was always voluntary — the exact configured tick remains [open]. What
+the numbers do show: whatever finer granularity existed was used at the
+margins only; price competition effectively stops at one cent.
 
-## 3. Depth: the risk lever these markets actually use
+## 3. Depth: where the size actually is (m15, UP leg)
 
-(m15 UP leg only — m5 has no depth data anywhere, and the DOWN-leg ladders
-are a follow-up. Ladder hygiene was excellent: 357,770 of 357,870 rows had
-both ladders pass the full F3 validation; 100 rows dropped, counted.)
+Populations, fully disclosed: 357,870 deduplicated in-window rows with a
+valid top-of-book; ladder validation is **side-independent** — 357,869
+bid-ladders and 357,771 ask-ladders pass (357,770 rows pass on both sides;
+1 bid and 98 ask first-level/top mismatches; 1 ask ladder missing). The
+depth source spans **489 distinct windows: all 468 categorised-roster
+windows plus 21 outside the roster** (the overlap file is not
+roster-gated; disclosed, not silently pooled).
 
-Typical book: median ~180 shares at best bid, ~176 at best ask; ~1,800
-shares within one cent of the touch; ~7,900 within five cents.
+Typical book: median ~181 shares at best bid / ~176 at best ask; ~1,797
+shares within one cent of the touch (pooled; equal-window primary 1,798);
+~7,868 within five cents.
 
-Two structural patterns, both descriptive associations (no causal claim):
+Two patterns, both **pooled descriptive associations** (bucket composition
+can shift; nothing here establishes within-window dynamics):
 
-1. **Depth grows toward expiry.** Median size within one cent, by
-   time-to-resolution bucket: 1,676 → 1,640 → 1,826 → 2,015 → **2,365**
-   (12–15 min out → last 3 min). The naive dealer story — makers pull size
-   as settlement risk approaches — is the opposite of what the book shows.
-   A consistent reading (hypothesis): most windows are effectively decided
-   by late-window (categorisation: median decision at ~⅔), and a decided
-   binary is a *low-risk* inventory, so size arrives when uncertainty
-   leaves. The thin-book danger zone is the *contested middle* of a
-   window's life, not its end.
-2. **Depth is U-shaped in probability, with a telling asymmetry.** Median
-   within-a-cent depth: ~2,970 (p ≤ 0.20) and ~3,010 (p ≥ 0.80) versus
-   ~1,450–1,475 across the whole middle (0.20–0.80). Books are twice as
-   deep when the outcome is near-certain as when it is contested. At the
-   extremes the *sides* differ: at p ≥ 0.80 the ask is deeper (300 vs 237
-   at best) — a queue to sell the near-winner short of $1; mirrored at
-   p ≤ 0.20 where the bid is deeper (304 vs 224).
+1. **Depth is lowest mid-early and highest at the end.** Median
+   within-a-cent depth by time-to-resolution: 1,676 (12–15 min) → **1,640**
+   (9–12, the minimum) → 1,826 → 2,015 → **2,365** (final 3 min). Not
+   monotone — there is an early dip — but the last three minutes carry the
+   deepest books, the opposite of a naive settlement-flight story.
+   *Hypothesis (untested):* most windows are effectively decided late
+   (categorisation: median decision ~⅔), and a decided binary is low-risk
+   inventory, so size arrives as uncertainty leaves.
+2. **Depth is steeply U-shaped in probability.** Median within-a-cent
+   depth by the seven contract bands: **7,513** (p<0.05) and **7,473**
+   (p≥0.95) at the tails; 1,880 / 1,828 on the shoulders (0.05–0.20 /
+   0.80–0.95); **1,449–1,476** across the contested middle — a five-to-one
+   tail-to-middle ratio. And the tail queues are one-sided: at p≥0.95 the
+   best ask holds a median **1,075** shares versus 490 at the bid; at
+   p<0.05 the best bid holds **1,018** versus 455 — more than 2:1 resting
+   on the side that sells the near-certain outcome short of its $1 payoff.
 
-Top-of-book **imbalance** is violently dispersed (quartiles −0.63 / +0.64
-around a ~0 median): at any instant the touch is usually heavily one-sided,
-even though neither side dominates on average.
+Top-of-book **imbalance** is violently dispersed (pooled quartiles −0.63 /
++0.64 around a ~0.01 median over the 489-window depth population): at any
+instant the touch is usually heavily one-sided.
 
-## 4. What this says for Harris 13–14
+## 4. Reading it with Harris 13–14 — hypotheses, not findings
 
 Harris decomposes the spread into adverse-selection, inventory, and
-order-processing components — all *price* adjustments. These markets appear
-to hold the price dimension fixed at one cent and adjust **quantity**
-instead: risk shows up as thinner books and transient widenings, not as a
-shifted median spread. For the eventual market-making model that inverts
-the usual question — from "what spread should I quote?" (nearly always: one
-cent, or don't quote) to "**how much size, and when should I be absent?**"
-The thin-contested-middle result also sharpens the inventory problem: the
-5–8 side-changes per window from the categorisation study happen precisely
-where the book is at its thinnest.
+order-processing components, all expressed in *price*. These markets hold
+the price dimension at one cent nearly always; what varies is *quantity*.
+The following are hypotheses this study does **not** test:
 
-Hypotheses, explicitly untested here: whether the depth patterns reflect
-inventory risk or adverse-selection avoidance (the Phase-2 markout study is
-the discriminator); whether the deep-extreme queues earn or donate money
-(terminal-risk economics, Phase 5).
+- that risk management here operates through size and presence rather than
+  spread width;
+- that the thin contested middle and the churn documented in the
+  categorisation study coincide in time within windows (never tested — the
+  crossing events were not joined to contemporaneous depth);
+- that the deep tail queues reflect profitable last-cent selling rather
+  than exit liquidity or stale orders (terminal-risk economics, Phase 5);
+- that adverse selection versus inventory risk explains the patterns
+  (the Phase-2 markout study is the discriminator).
 
 ## 5. Honesty box
 
-- Snapshot-based (~1 s cadence) throughout; moments between snapshots are
-  invisible — transient widenings are, if anything, undercounted.
-- Depth: m15 UP-leg ladders only; DOWN-leg ladders exist and are unparsed
-  (follow-up); sizes are captured-ladder totals, producer completeness not
-  established; m5 depth does not exist in any input (documented gap).
-- Probability bands for depth use the row's own top-of-book mid; spread
-  cuts use each leg's own mid; per-leg valid populations differ slightly.
-- Pooled statistics are labeled; the equal-window basis is reported for
-  spreads via per-window medians.
+- Snapshot-based (~1 s cadence) throughout; all shares are snapshot shares,
+  not duration-weighted time. March 2–22 segmented sample (~118 h).
+- Spread statistics: contract primary basis (equal-window mixture,
+  weighted-Hazen quantiles) and pooled basis both reported; the per-window
+  median table is auxiliary and is *not* the contract's equal-window basis.
+- Prices validated by exact Decimal parse (finite, in [0,1], on the 0.001
+  grid); refused values are counted, never passed or crashed on.
+- Depth: m15 **UP-leg** ladders only (DOWN-leg ladders exist, unparsed —
+  follow-up); **no authoritative factsheet input provides m5 depth
+  ladders**; sizes are captured-ladder totals, producer completeness not
+  established; the tape and depth sources are **separate populations**
+  (343,703 UP-valid tape snapshots vs 357,870 valid-top depth rows over
+  489 windows incl. 21 non-roster; the both-ladders subset is 357,770).
+- Probability bands use the UP-leg mid for both legs (contract rule).
 - Vol-tercile and category labels come from the audited categorisation
-  outputs (our artifact, reused as data).
-- The sub-cent inference in §2 bounds what the venue *permitted*; the
-  exact March tick configuration remains [open].
-- No causality anywhere; §3's readings are hypotheses for later phases.
+  outputs; label-join and TTR reconciliation counts are emitted (all zero
+  except the disclosed non-roster depth windows).
+- The §2 inference bounds what was displayable at specific observations;
+  the exact March tick configuration remains [open].
+- No causal claim anywhere; §4 is explicitly a hypothesis list.

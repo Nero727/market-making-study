@@ -321,5 +321,115 @@ def test_no_fee_named_keys_in_structure_outputs(tmp_path):
     assert not [k for k in _keys(report) if "fee" in str(k).lower()]
 
 
+# ===========================================================================
+# Spread & depth module (task 5) — QMS #23 findings
+# ===========================================================================
+
+sd = _load("sd", "spread_depth/spread_depth_study.py")
+
+
+def test_seven_band_boundaries():
+    """QMS #23 f1 — the CONTROLLING v0.7 seven-band partition."""
+    m = np.array([0.0, 0.049, 0.05, 0.199, 0.20, 0.399, 0.40,
+                  0.60, 0.80, 0.95, 1.0])
+    assert list(sd.prob_band7(m)) == [0, 0, 1, 1, 2, 2, 3, 4, 5, 6, 6]
+
+
+def test_exact_price_parsing():
+    """QMS #23 f3 — exact Decimal price validation refuses, never passes."""
+    assert sd.price_milli("0.5") == 500
+    assert sd.price_milli("0") == 0 and sd.price_milli("1") == 1000
+    assert sd.price_milli("0.5000000005") is None      # off the 0.001 grid
+    assert sd.price_milli("abc") is None               # unparseable
+    assert sd.price_milli("1.001") is None             # out of domain
+    assert sd.price_milli(float("nan")) is None
+
+
+def test_ladder_exact_validation_refuses_never_raises():
+    """QMS #23 f3 — malformed/nonfinite/off-grid ladders are refused."""
+    ok, lv = sd.parse_ladder('[[0.5, 5], [0.49, 3]]', "bid", 500)
+    assert ok == "ok" and lv == [(500, 5.0), (490, 3.0)]
+    assert sd.parse_ladder('[["0.5", 5]]', "bid", 500)[0] == "invalid"   # str price
+    assert sd.parse_ladder('[[0.5, NaN]]', "bid", 500)[0] == "invalid"
+    assert sd.parse_ladder('[[0.5, Infinity]]', "bid", 500)[0] == "invalid"
+    assert sd.parse_ladder('[[0.5000000005, 5]]', "bid", 500)[0] == "invalid"
+    assert sd.parse_ladder('[[0.5, 5], [0.5, 3]]', "bid", 500)[0] == "invalid"
+    assert sd.parse_ladder('[[0.5, 5], [0.51, 3]]', "bid", 500)[0] == "invalid"
+    assert sd.parse_ladder('[[0.49, 5]]', "bid", 500)[0] == "top_mismatch"
+    assert sd.parse_ladder("", "bid", 500)[0] == "missing"
+
+
+def test_ladder_side_independent_retention(tmp_path):
+    """QMS #23 f4 — a failing ask keeps the valid bid in the bid population."""
+    import csv as _csv
+    p = tmp_path / sd.M15_BOOK
+    p.parent.mkdir(parents=True, exist_ok=True)
+    cols = ["timestamp", "m15_window_ts", "m15_mins_left",
+            "m15_up_bid", "m15_up_ask", "m15_up_depth_bids", "m15_up_depth_asks"]
+    rows = [
+        {"timestamp": 1000.5, "m15_window_ts": 1000, "m15_mins_left": 10,
+         "m15_up_bid": "0.49", "m15_up_ask": "0.51",
+         "m15_up_depth_bids": "[[0.49, 7]]", "m15_up_depth_asks": "[[0.51, 9]]"},
+        {"timestamp": 1001.5, "m15_window_ts": 1000, "m15_mins_left": 10,
+         "m15_up_bid": "0.49", "m15_up_ask": "0.51",
+         "m15_up_depth_bids": "[[0.49, 8]]", "m15_up_depth_asks": "broken"},
+    ]
+    with gzip.open(p, "wt", encoding="utf-8", newline="") as fh:
+        w = _csv.DictWriter(fh, fieldnames=cols)
+        w.writeheader()
+        w.writerows(rows)
+    out = sd.depth_section(tmp_path)["m15"]
+    lv = out["ladder_validation"]
+    assert lv["bid_valid"] == 2 and lv["ask_valid"] == 1
+    assert lv["both_valid"] == 1 and lv["ask_invalid"] == 1
+    assert out["bid_side"]["best_bid_size"]["n_observations"] == 2
+    assert out["ask_side"]["best_ask_size"]["n_observations"] == 1
+
+
+def make_spread_root(tmp_path: Path, rows: list[dict]) -> Path:
+    """Synthetic tape (with mins_left) for spread_section tests."""
+    tape = tmp_path / sd.TAPE
+    tape.parent.mkdir(parents=True, exist_ok=True)
+    cols = ["market", "window_ts", "etype", "ts_unix", "mins_left",
+            "up_bid", "up_ask", "dn_bid", "dn_ask"]
+    with gzip.open(tape, "wt", encoding="utf-8", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=cols)
+        w.writeheader()
+        for r in rows:
+            w.writerow({c: r.get(c, "") for c in cols})
+    return tmp_path
+
+
+def spread_row(ts, mins_left, ub="0.49", ua="0.51", db="0.49", da="0.51"):
+    return dict(market="m5", window_ts=1000, etype="BOOK", ts_unix=ts,
+                mins_left=mins_left, up_bid=ub, up_ask=ua, dn_bid=db, dn_ask=da)
+
+
+def test_ttr_refusal_and_label_reconciliation_emitted(tmp_path):
+    """QMS #23 f5 — out-of-range TTR and missing labels are counted.
+    The second row has MISSING dn prices, forcing the mixed-dtype path that
+    once defeated integer presence checks (pandas None->NaN coercion)."""
+    root = make_spread_root(tmp_path, [
+        spread_row(1000, mins_left=7.0),
+        spread_row(1001, mins_left=2.0, db="", da=""),
+    ])
+    out = sd.spread_section(root)["m5"]
+    assert out["up_leg"]["valid_rows"] == 2
+    assert out["up_leg"]["ttr_out_of_range_refused"] == 1   # the 7-min row
+    assert out["up_leg"]["label_join"]["windows_without_label"] == 1
+    assert out["dn_leg"]["valid_rows"] == 1
+    assert out["dn_leg"]["refusals"]["missing"] == 1
+
+
+def test_dn_spread_segmented_by_up_mid(tmp_path):
+    """QMS #23 f1 — probability is ALWAYS the UP-leg mid, for both legs."""
+    root = make_spread_root(tmp_path, [
+        spread_row(1000, mins_left=2.5, ub="0.96", ua="0.98",
+                   db="0.02", da="0.04")])   # up mid 0.97; dn mid 0.03
+    out = sd.spread_section(root)["m5"]
+    assert list(out["dn_leg"]["by_prob_upmid"].keys()) == ["p95_100"]
+    assert list(out["up_leg"]["by_prob_upmid"].keys()) == ["p95_100"]
+
+
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__, "-q"]))

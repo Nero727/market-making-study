@@ -1,96 +1,256 @@
 {
   "m15": {
     "analytical_rows_valid_top": 357870,
+    "window_reconciliation_vs_categorised_roster": {
+      "depth_distinct_windows": 489,
+      "in_categorised_roster": 468,
+      "not_in_roster": 21,
+      "roster_windows_absent_here": 0
+    },
     "ladder_validation": {
-      "rows_both_ladders_valid": 357770,
-      "ask_ladder_invalid": 98,
-      "rows_dropped": 100,
-      "ask_ladder_missing": 1,
-      "bid_ladder_invalid": 1
+      "bid_valid": 357869,
+      "ask_valid": 357771,
+      "both_valid": 357770,
+      "ask_missing": 1,
+      "ask_top_mismatch": 98,
+      "bid_top_mismatch": 1
     },
-    "note": "UP leg only; m5 depth does not exist in any input (gap). Sizes are captured-ladder totals; producer completeness is not established.",
-    "best_bid_size": {
-      "n": 357770,
-      "mean": 537.17757,
-      "p25": 66.0,
-      "p50": 180.67,
-      "p75": 457.23,
-      "p95": 2490.7855
-    },
-    "best_ask_size": {
-      "n": 357770,
-      "mean": 523.32375,
-      "p25": 64.94,
-      "p50": 176.0,
-      "p75": 444.1775,
-      "p95": 2361.501
-    },
-    "total_within_0.01": {
-      "n": 357770,
-      "mean": 3081.89855,
-      "p25": 1069.705,
-      "p50": 1797.01,
-      "p75": 3398.755,
-      "p95": 10017.8225
-    },
-    "total_within_0.03": {
-      "n": 357770,
-      "mean": 6348.89692,
-      "p25": 3051.8325,
-      "p50": 4895.205,
-      "p75": 7791.3,
-      "p95": 15959.1955
-    },
-    "total_within_0.05": {
-      "n": 357770,
-      "mean": 9136.74536,
-      "p25": 5169.085,
-      "p50": 7868.25,
-      "p75": 11233.3475,
-      "p95": 20003.305
-    },
-    "imbalance_at_best": {
-      "n": 357770,
-      "mean": 0.00584,
-      "p25": -0.63047,
-      "p50": 0.00722,
-      "p75": 0.64343,
-      "p95": 0.95414
-    },
-    "median_depth_within_0.01_by_ttr": {
-      "12_15": 1675.6,
-      "9_12": 1640.0,
-      "6_9": 1825.9,
-      "3_6": 2014.8,
-      "0_3": 2365.0
-    },
-    "median_depth_within_0.01_by_prob": {
-      "le0.20": 2968.4,
-      "0.20-0.40": 1472.2,
-      "0.40-0.60": 1474.9,
-      "0.60-0.80": 1448.6,
-      "ge0.80": 3011.0
-    },
-    "median_best_sizes_by_prob": {
-      "le0.20": {
-        "bid": 304.1,
-        "ask": 223.5
+    "note": "UP leg only (DOWN-leg ladders unparsed, follow-up). No authoritative factsheet input provides m5 depth ladders. Sizes are captured-ladder totals; producer completeness is not established. March 2-22 segmented sample.",
+    "ttr_out_of_range_refused": 0,
+    "bid_side": {
+      "population": "bid-valid rows",
+      "best_bid_size": {
+        "n_windows": 489,
+        "n_observations": 357869,
+        "primary": {
+          "mean": 543.71577,
+          "p25": 66.44,
+          "p50": 182.81,
+          "p75": 462.72,
+          "p95": 2522.98821
+        },
+        "pooled": {
+          "mean": 537.15612,
+          "p25": 66.0,
+          "p50": 180.68,
+          "p75": 457.28,
+          "p95": 2490.61
+        }
       },
-      "0.20-0.40": {
-        "bid": 146.0,
-        "ask": 148.0
+      "bid_within_0.01": {
+        "n_windows": 489,
+        "n_observations": 357869,
+        "primary_p50": 763.07,
+        "pooled_p50": 756.5
       },
-      "0.40-0.60": {
-        "bid": 152.1,
-        "ask": 149.5
+      "bid_within_0.03": {
+        "n_windows": 489,
+        "n_observations": 357869,
+        "primary_p50": 2419.5083,
+        "pooled_p50": 2409.51
       },
-      "0.60-0.80": {
-        "bid": 152.0,
-        "ask": 144.8
+      "bid_within_0.05": {
+        "n_windows": 489,
+        "n_observations": 357869,
+        "primary_p50": 3893.32381,
+        "pooled_p50": 3871.28
+      }
+    },
+    "ask_side": {
+      "population": "ask-valid rows",
+      "best_ask_size": {
+        "n_windows": 489,
+        "n_observations": 357771,
+        "primary": {
+          "mean": 523.83822,
+          "p25": 64.66451,
+          "p50": 175.96,
+          "p75": 446.12,
+          "p95": 2388.06
+        },
+        "pooled": {
+          "mean": 523.32239,
+          "p25": 64.94,
+          "p50": 176.0,
+          "p75": 444.175,
+          "p95": 2361.49
+        }
       },
-      "ge0.80": {
-        "bid": 236.8,
-        "ask": 299.8
+      "ask_within_0.01": {
+        "n_windows": 489,
+        "n_observations": 357771,
+        "primary_p50": 726.75,
+        "pooled_p50": 726.15
+      },
+      "ask_within_0.03": {
+        "n_windows": 489,
+        "n_observations": 357771,
+        "primary_p50": 2241.32366,
+        "pooled_p50": 2238.5
+      },
+      "ask_within_0.05": {
+        "n_windows": 489,
+        "n_observations": 357771,
+        "primary_p50": 3675.79,
+        "pooled_p50": 3664.82
+      }
+    },
+    "both_valid": {
+      "population": "rows with both ladders valid",
+      "total_within_0.01": {
+        "n_windows": 489,
+        "n_observations": 357770,
+        "primary": {
+          "mean": 3109.00562,
+          "p25": 1072.68,
+          "p50": 1798.0982,
+          "p75": 3449.15324,
+          "p95": 10205.80004
+        },
+        "pooled": {
+          "mean": 3081.89855,
+          "p25": 1069.705,
+          "p50": 1797.01,
+          "p75": 3398.755,
+          "p95": 10017.8225
+        }
+      },
+      "total_within_0.05": {
+        "n_windows": 489,
+        "n_observations": 357770,
+        "primary_p50": 7889.16959,
+        "pooled_p50": 7868.25
+      },
+      "imbalance_at_best": {
+        "n_windows": 489,
+        "n_observations": 357770,
+        "primary": {
+          "mean": 0.00837,
+          "p25": -0.62866,
+          "p50": 0.01295,
+          "p75": 0.64717,
+          "p95": 0.95435
+        },
+        "pooled": {
+          "mean": 0.00584,
+          "p25": -0.63047,
+          "p50": 0.00722,
+          "p75": 0.64343,
+          "p95": 0.95414
+        }
+      },
+      "total_within_0.01_by_ttr": {
+        "12_15": {
+          "n_windows": 477,
+          "n_observations": 71610,
+          "primary_p50": 1664.56701,
+          "pooled_p50": 1675.59
+        },
+        "9_12": {
+          "n_windows": 475,
+          "n_observations": 78666,
+          "primary_p50": 1634.51204,
+          "pooled_p50": 1640.01
+        },
+        "6_9": {
+          "n_windows": 475,
+          "n_observations": 78665,
+          "primary_p50": 1815.85984,
+          "pooled_p50": 1825.91
+        },
+        "3_6": {
+          "n_windows": 471,
+          "n_observations": 74960,
+          "primary_p50": 2092.03,
+          "pooled_p50": 2014.79
+        },
+        "0_3": {
+          "n_windows": 465,
+          "n_observations": 53869,
+          "primary_p50": 3676.59271,
+          "pooled_p50": 2364.96
+        }
+      },
+      "total_within_0.01_by_prob_upmid": {
+        "p00_05": {
+          "n_windows": 223,
+          "n_observations": 25086,
+          "primary_p50": 5490.99064,
+          "pooled_p50": 7513.185
+        },
+        "p05_20": {
+          "n_windows": 279,
+          "n_observations": 39524,
+          "primary_p50": 1684.24955,
+          "pooled_p50": 1879.58
+        },
+        "p20_40": {
+          "n_windows": 390,
+          "n_observations": 65489,
+          "primary_p50": 1380.48132,
+          "pooled_p50": 1472.62
+        },
+        "p40_60": {
+          "n_windows": 474,
+          "n_observations": 90188,
+          "primary_p50": 1486.03893,
+          "pooled_p50": 1475.315
+        },
+        "p60_80": {
+          "n_windows": 394,
+          "n_observations": 69013,
+          "primary_p50": 1409.19276,
+          "pooled_p50": 1448.5
+        },
+        "p80_95": {
+          "n_windows": 297,
+          "n_observations": 43066,
+          "primary_p50": 1504.94688,
+          "pooled_p50": 1828.325
+        },
+        "p95_100": {
+          "n_windows": 232,
+          "n_observations": 25404,
+          "primary_p50": 5109.7706,
+          "pooled_p50": 7473.31
+        }
+      },
+      "best_sizes_by_prob_upmid": {
+        "p00_05": {
+          "bid_pooled_p50": 1018.21,
+          "ask_pooled_p50": 454.51,
+          "n_observations": 25086
+        },
+        "p05_20": {
+          "bid_pooled_p50": 179.51,
+          "ask_pooled_p50": 164.37,
+          "n_observations": 39524
+        },
+        "p20_40": {
+          "bid_pooled_p50": 146.05,
+          "ask_pooled_p50": 148.22,
+          "n_observations": 65489
+        },
+        "p40_60": {
+          "bid_pooled_p50": 152.04,
+          "ask_pooled_p50": 149.43,
+          "n_observations": 90188
+        },
+        "p60_80": {
+          "bid_pooled_p50": 152.01,
+          "ask_pooled_p50": 144.98,
+          "n_observations": 69013
+        },
+        "p80_95": {
+          "bid_pooled_p50": 173.09,
+          "ask_pooled_p50": 176.13,
+          "n_observations": 43066
+        },
+        "p95_100": {
+          "bid_pooled_p50": 490.12,
+          "ask_pooled_p50": 1074.99,
+          "n_observations": 25404
+        }
       }
     }
   }
