@@ -210,6 +210,7 @@
       },
       "per_window_median_spread_auxiliary": {
         "n_windows": 468,
+        "n_observations": 468,
         "p25": 0.01,
         "p50": 0.01,
         "p75": 0.01,
@@ -406,6 +407,7 @@
       },
       "per_window_median_spread_auxiliary": {
         "n_windows": 468,
+        "n_observations": 468,
         "p25": 0.01,
         "p50": 0.01,
         "p75": 0.01,
@@ -626,6 +628,7 @@
       },
       "per_window_median_spread_auxiliary": {
         "n_windows": 1320,
+        "n_observations": 1320,
         "p25": 0.01,
         "p50": 0.01,
         "p75": 0.01,
@@ -822,6 +825,7 @@
       },
       "per_window_median_spread_auxiliary": {
         "n_windows": 1320,
+        "n_observations": 1320,
         "p25": 0.01,
         "p50": 0.01,
         "p75": 0.01,

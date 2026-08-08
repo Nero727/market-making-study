@@ -480,10 +480,14 @@ def test_depth_missing_top_rows_counted_before_exclusion(tmp_path):
 
 
 def test_grouped_stats_carry_denominators(tmp_path):
-    """QMS #24 f3 — every grouped statistic carries both denominators and
-    its basis; shares carry pooled + primary."""
+    """QMS #24 f3 + QMS #25 findings 1-2 — every grouped statistic carries
+    both denominators and its basis; shares carry pooled + primary; the
+    per-window auxiliary objects carry n_observations == n_windows on every
+    emitted market/leg; depth best-size bands carry both denominators and
+    both bases on BOTH sides."""
     root = make_spread_root(tmp_path, [spread_row(1000, mins_left=2.0)])
-    up = sd.spread_section(root)["m5"]["up_leg"]
+    section = sd.spread_section(root)
+    up = section["m5"]["up_leg"]
     for key in ("share_spread_eq_0.001", "share_spread_eq_0.010",
                 "share_spread_le_0.010", "share_spread_gt_0.020"):
         s = up[key]
@@ -491,9 +495,36 @@ def test_grouped_stats_carry_denominators(tmp_path):
     for group in ("by_ttr", "by_prob_upmid"):
         for v in up[group].values():
             assert {"n_windows", "n_observations"} <= set(v)
-    off = sd.spread_section(root)["m5"]["offcent_quote_share"]
+    off = section["m5"]["offcent_quote_share"]
     assert {"n_windows", "n_observations", "pooled", "primary"} \
         <= set(off["up_leg_valid_rows"])
+    # QMS #25 finding 1 — the per-window auxiliary distributions, checked on
+    # every market/leg the section emits (production: m15/m5 x up/dn):
+    for mkt_section in section.values():
+        for leg in ("up_leg", "dn_leg"):
+            aux = mkt_section[leg]["per_window_median_spread_auxiliary"]
+            assert {"n_windows", "n_observations"} <= set(aux)
+            assert aux["n_observations"] == aux["n_windows"]
+    # QMS #25 finding 2 — depth best-size bands (fixture row: UP mid 0.50
+    # -> band p40_60) carry both denominators and both bases on both sides:
+    import csv as _csv
+    p = tmp_path / sd.M15_BOOK
+    p.parent.mkdir(parents=True, exist_ok=True)
+    cols = ["timestamp", "m15_window_ts", "m15_mins_left",
+            "m15_up_bid", "m15_up_ask", "m15_up_depth_bids", "m15_up_depth_asks"]
+    rows = [{"timestamp": 1000.5, "m15_window_ts": 1000, "m15_mins_left": 10,
+             "m15_up_bid": "0.49", "m15_up_ask": "0.51",
+             "m15_up_depth_bids": "[[0.49, 7]]",
+             "m15_up_depth_asks": "[[0.51, 9]]"}]
+    with gzip.open(p, "wt", encoding="utf-8", newline="") as fh:
+        w = _csv.DictWriter(fh, fieldnames=cols)
+        w.writeheader()
+        w.writerows(rows)
+    band = sd.depth_section(tmp_path)["m15"]["both_valid"] \
+        ["best_sizes_by_prob_upmid"]["p40_60"]
+    for side in ("bid", "ask"):
+        assert {"n_windows", "n_observations",
+                "primary_p50", "pooled_p50"} <= set(band[side])
 
 
 if __name__ == "__main__":

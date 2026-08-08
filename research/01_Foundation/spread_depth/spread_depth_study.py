@@ -295,6 +295,8 @@ def spread_section(root: Path) -> dict:
             pw = pd.Series(sp).groupby(wids).median() / 1000
             leg_out["per_window_median_spread_auxiliary"] = {
                 "n_windows": int(len(pw)),
+                # one median per window, so both denominators coincide:
+                "n_observations": int(len(pw)),
                 **{f"p{q}": round(float(np.percentile(pw, q)), 5) for q in QS},
                 "windows_with_median_gt_0.010": int((pw > 0.010).sum()),
                 "max_window_median": round(float(pw.max()), 5),
