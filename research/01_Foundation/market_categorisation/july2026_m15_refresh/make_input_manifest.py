@@ -3,9 +3,14 @@
 The tape lives outside the repository (a Google-Drive folder), so the
 freeze-inputs discipline is carried by this manifest instead of by git:
 every recorder_*.jsonl.gz (plus MANIFEST.txt) is hashed byte-wise and the
-result written to outputs/input_tape_manifest.json. Rerun to re-verify:
+result written to outputs/input_tape_manifest.json.
 
-    python make_input_manifest.py [--raw-dir "G:/Meine Ablage/recorder_v2_raw"]
+CREATION ONLY — verification lives in
+categorise_m15_july2026.verify_input_tape, which checks the tape against
+the COMMITTED manifest and refuses mismatches at analysis time.
+Re-pinning over an existing manifest requires --force:
+
+    python make_input_manifest.py [--raw-dir ...] [--force]
 """
 
 from __future__ import annotations

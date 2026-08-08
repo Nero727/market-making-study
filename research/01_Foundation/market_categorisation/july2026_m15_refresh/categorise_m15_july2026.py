@@ -76,22 +76,30 @@ def sha256_file(p: Path) -> str:
     return h.hexdigest()
 
 
+def sha256_lf(p: Path) -> str:
+    """Canonical-LF sha256 — the declared git-blob identity convention.
+    CRLF is normalized before hashing, so an unchanged CRLF checkout of the
+    approved module is accepted while any content change is refused
+    (QMS #29 finding 2)."""
+    return hashlib.sha256(p.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
 def taxonomy(path: Path = MARCH_PATH,
              expected_sha: str = EXPECTED_TAXONOMY_SHA256):
-    """Hash-gate the March module, then import it. Refuses on mismatch —
-    the drift comparison is meaningless against a modified taxonomy."""
+    """Hash-gate the March module ON EVERY CALL (canonical-LF bytes), and
+    only THEN return the cached import — a cache returned before hashing
+    would accept a post-load mutation of the file (QMS #29 finding 2)."""
     global _march
-    if _march is not None:
-        return _march
-    actual = sha256_file(path)
+    actual = sha256_lf(path)
     if actual != expected_sha:
-        sys.exit(f"REFUSED: taxonomy module {path.name} sha256 {actual} != "
-                 f"pinned {expected_sha}")
-    spec = importlib.util.spec_from_file_location("categorise_markets", path)
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    _march = mod
-    return mod
+        sys.exit(f"REFUSED: taxonomy module {path.name} canonical-LF sha256 "
+                 f"{actual} != pinned {expected_sha}")
+    if _march is None:
+        spec = importlib.util.spec_from_file_location("categorise_markets", path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        _march = mod
+    return _march
 
 
 def verify_input_tape(raw_dir: Path, manifest_path: Path = MANIFEST_PATH) -> dict:
@@ -249,6 +257,15 @@ def categorise_windows(books, window_sessions, btc, expected) -> tuple:
     primary = win[win.window_ts.isin(expected)].copy()
     edge = win[~win.window_ts.isin(expected)].copy()
 
+    # Primary membership REQUIRES single-session contribution (QMS #29
+    # finding 1): expected-ness alone would silently admit a stitched
+    # window if session spans ever overlapped.
+    stitched = primary[primary.n_sessions_contributing != 1]
+    if len(stitched):
+        sys.exit(f"REFUSED: {len(stitched)} expected-full-session window(s) "
+                 "received events from more than one session (overlapping "
+                 f"captures): {sorted(int(w) for w in stitched.window_ts)}")
+
     primary["vol_tercile"] = ""
     sel = primary.btc_vol_1s.notna()
     if sel.any():
@@ -266,7 +283,10 @@ def run_analysis(raw_dir: Path, manifest_path: Path = MANIFEST_PATH,
     """The full pipeline: verify pins -> stream -> census -> split ->
     features/labels. Returns everything main() writes, for testability."""
     verify_input_tape(raw_dir, manifest_path)
-    taxonomy(march_path, expected_sha)
+    march = taxonomy(march_path, expected_sha)
+    if DUR != march.DURATION[MARKET]:
+        sys.exit(f"REFUSED: loader DUR {DUR} != imported "
+                 f"DURATION[{MARKET!r}] {march.DURATION[MARKET]}")
 
     print("step 1: streaming the recorder tape (m15 UP books + BIN) ...")
     books, window_sessions, btc, sessions, counters = stream_tape(raw_dir)

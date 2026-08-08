@@ -706,6 +706,53 @@ def test_july_taxonomy_hash_refusal():
         july._march = None
 
 
+def test_july_taxonomy_post_load_mutation_refused(tmp_path):
+    """QMS #29 f2 — the pin is enforced on EVERY call: mutating the module
+    file after a successful load must be refused despite the cache."""
+    copy = tmp_path / "categorise_markets.py"
+    copy.write_bytes((HERE.parent
+                      / "market_categorisation/categorise_markets.py")
+                     .read_bytes())
+    july._march = None
+    try:
+        assert hasattr(july.taxonomy(path=copy), "window_features")
+        with open(copy, "ab") as fh:
+            fh.write(b"\n# tampered after load\n")
+        with pytest.raises(SystemExit, match="taxonomy"):
+            july.taxonomy(path=copy)
+    finally:
+        july._march = None
+
+
+def test_july_taxonomy_crlf_checkout_accepted(tmp_path):
+    """QMS #29 f2 — the pin is over canonical-LF content: an unchanged
+    CRLF checkout of the approved module must be ACCEPTED."""
+    src = (HERE.parent / "market_categorisation/categorise_markets.py")
+    lf = src.read_bytes().replace(b"\r\n", b"\n")
+    crlf = tmp_path / "categorise_markets.py"
+    crlf.write_bytes(lf.replace(b"\n", b"\r\n"))
+    july._march = None
+    try:
+        assert hasattr(july.taxonomy(path=crlf), "window_features")
+    finally:
+        july._march = None
+
+
+def test_july_primary_refuses_overlapping_sessions(tmp_path):
+    """QMS #29 f1 — an expected full-session window that received events
+    from MORE than one session (overlapping captures) must refuse, never
+    silently join the primary population."""
+    make_tape(tmp_path, 111, "20260701",
+              [_bin(899.0), _book(905.0, 900), _bin(1801.0)])
+    make_tape(tmp_path, 222, "20260701",
+              [_bin(898.0), _book(910.0, 900), _bin(1802.0)])
+    books, wsess, btc, sessions, _ = july.stream_tape(tmp_path)
+    expected = july.expected_windows(sessions)
+    assert 900 in expected and wsess[900] == {111, 222}
+    with pytest.raises(SystemExit, match="more than one session"):
+        july.categorise_windows(books, wsess, btc, expected)
+
+
 def test_july_end_to_end_fixture_deterministic(tmp_path):
     """QMS #28 f7i — a tiny synthetic tape produces deterministic census
     and category outputs through the full verified pipeline."""

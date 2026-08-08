@@ -1,8 +1,9 @@
 # Did the market change? The m15 taxonomy re-run on July 2026 data
 
-> **UNDER AUDIT.** Revision 2, submitted 2026-08-08 as QMS #29 (revision 1
-> was QMS #28: REVISE, 7 findings). Do not cite or push before the
-> verdict; this banner is removed in the post-approval commit.
+> **UNDER AUDIT.** Revision 3, submitted 2026-08-08 as QMS #30
+> (QMS #28: REVISE, 7 findings; QMS #29: REVISE, 6 findings). Do not cite
+> or push before the verdict; this banner is removed in the post-approval
+> commit.
 
 *A drift check, not a redo: the March categorisation
 ([report](../MARKET_CATEGORISATION_2026-08-04.md), approved QMS #10) stands
@@ -54,16 +55,22 @@ bridge.
   [`edge_window_diagnostics.csv`](outputs/edge_window_diagnostics.csv):
   three are 3-snapshot stubs (they carry all three July THIN_DATA
   labels), two span a recorder restart (their rows record
-  `n_sessions_contributing = 2` — such windows would stitch observations
-  across sessions and are therefore never in the primary population),
-  and three have partial coverage (0.16–0.86). No edge window enters any
-  number below.
-- **Method bridge (the one real difference from March):** the March tape
-  sampled the book once per second; the recorder is event-driven, so here
-  a "snapshot" is a second containing at least one m15 UP-leg book event
-  (last event in the second wins; a fractional second belongs to the
-  second it started in: `wts <= int(t) <= wts+900`, both ends inclusive,
-  mirroring the March in-window rule). The audited carry semantics apply
+  `n_sessions_contributing = 3`: the main session on each side of the
+  restart PLUS the momentary restart stub — such windows would stitch
+  observations across sessions and are therefore never in the primary
+  population), and three have partial coverage (0.16–0.86). Primary
+  membership additionally ENFORCES single-session contribution: the run
+  refuses outright if any expected full-session window received events
+  from more than one session. No edge window enters any number below.
+- **Method bridge (what is genuinely new vs March — three things):**
+  (i) the March tape sampled the book once per second; the recorder is
+  event-driven, so here a "snapshot" is a second containing at least one
+  m15 UP-leg book event (last event in the second wins; a fractional
+  second belongs to the second it started in: `wts <= int(t) <= wts+900`,
+  both ends inclusive, mirroring the March in-window rule); (ii) the BTC
+  price source is recorder BIN events rather than the March tape's own
+  BTC column; (iii) the session-based primary/edge population rule above
+  has no March counterpart. The audited carry semantics apply
   identically, and the tapes are similarly dense (median 60.0 updates/min
   vs 58.6 in March).
 
@@ -117,10 +124,12 @@ definition, computed on the primary population):
 
 ## 4. What this changes for the study
 
-- The structural picture the spread & depth study inherited (churn, late
-  decisions, thin contested middle) appears in the fresh data as well —
-  as similar label proportions under a different instrument, not as a
-  re-audit of any March number.
+- The categorisation picture the spread & depth study inherited (churn,
+  late decisions, a middle that is churned through rather than parked at)
+  appears in the fresh data as similar label proportions — 172
+  middle-heavy windows decomposing into 165 WHIPSAW + 7 CONTESTED. This
+  refresh measures **no depth**, so the depth-based "thin middle" result
+  is untouched by it, in either direction.
 - **Crossing intensity and decision timing drifted** (§2); anything
   downstream that uses those levels quantitatively should recalibrate on
   the July values before use.
@@ -140,8 +149,11 @@ definition, computed on the primary population):
   verified against nothing). A Dune resolutions pull for July would
   enable it (not done).
 - Provenance is split exactly as the header states: the taxonomy is the
-  imported QMS #10 code (hash-gated at runtime); the loader semantics are
-  new code, audited in this module's QMS rounds, with regression tests in
+  imported QMS #10 code — canonical-LF hash-gated **on every access**, so
+  neither a post-load file change nor a CRLF checkout defeats the pin,
+  and the loader's window duration is asserted equal to the imported
+  `DURATION` before processing; the loader semantics are new code,
+  audited in this module's QMS rounds, with regression tests in
   `tests/test_regressions.py` (July section).
 - The primary/edge population rule is the QMS #28 ruling; edge windows —
   including the two restart-spanning ones — live only in the diagnostics

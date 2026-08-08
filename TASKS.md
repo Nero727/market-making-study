@@ -34,7 +34,9 @@ package. Status: ✅ done & audited · 🔨 in progress · 🗓 planned.*
 - *Task 1*: churning markets — 53% (m5) / 63% (m15) of windows flip across
   50/50 at least 4 times (mean 5.1/8.1 true side-changes); median
   terminal-decision point at ~⅔ of the window; higher BTC volatility is
-  associated with earlier decisions.
+  associated with earlier decisions **in the March sample** — the July
+  m15 refresh (row 1 companion) replicated only the falling LATE_DECIDED
+  count; the rising EARLY_DECIDED pattern did not replicate.
 - *Task 2*: a hybrid CLOB with no designated dealer; maker-free fees with a
   maker-rebate program (takers pay); tight quote-centre complementarity of
   the $1 pair (within one cent in 98.9% of the 343,682 both-legs-valid m15
