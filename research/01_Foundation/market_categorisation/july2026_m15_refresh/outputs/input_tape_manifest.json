@@ -1,0 +1,171 @@
+{
+  "source_dir": "G:\\Meine Ablage\\recorder_v2_raw",
+  "n_files": 33,
+  "files": [
+    {
+      "name": "recorder_1783288657_20260705.jsonl.gz",
+      "bytes": 7578291,
+      "sha256": "b58767c05372f1a6e01fbe2641295cdf8b313559d1c5863288f3486d16fa3d7e"
+    },
+    {
+      "name": "recorder_1783288657_20260706.jsonl.gz",
+      "bytes": 87802203,
+      "sha256": "f9699df23b69b94464f399c1bd0653244354c47a5afdc5c2adee247bfdbff159"
+    },
+    {
+      "name": "recorder_1783288657_20260707.jsonl.gz",
+      "bytes": 22323240,
+      "sha256": "41a84f1a6f387254f80a05945c7e1b288aa7e74265c4c600bc4afd76b7949b64"
+    },
+    {
+      "name": "recorder_1783406481_20260707.jsonl.gz",
+      "bytes": 11731,
+      "sha256": "680461d73418a95212253c2bb9284c58e1b3c3268c0dfcb39546fe6d0d991b71"
+    },
+    {
+      "name": "recorder_1783406497_20260707.jsonl.gz",
+      "bytes": 61445958,
+      "sha256": "a5e3e5a0d99ea80ef439726aa97b9c0c762a0d9fe98a9f9f5ab2234bc7411687"
+    },
+    {
+      "name": "recorder_1783406497_20260708.jsonl.gz",
+      "bytes": 85087085,
+      "sha256": "769afec8afa50a1bc0ca47a3e56b7d46c6490366245fc70a7bf99e9bdc7d98df"
+    },
+    {
+      "name": "recorder_1783406497_20260709.jsonl.gz",
+      "bytes": 82073838,
+      "sha256": "9a70f0392ac486df3e26e08b3953695f255078a1d2b6b9ce14f454c5bf4535d5"
+    },
+    {
+      "name": "recorder_1783406497_20260710.jsonl.gz",
+      "bytes": 80802672,
+      "sha256": "9a0ea56954fb1a3b24a2d03166f8b112baf25d4b1c71ff8bb774f7289a49e9c0"
+    },
+    {
+      "name": "recorder_1783406497_20260711.jsonl.gz",
+      "bytes": 65798788,
+      "sha256": "14c2d843e87d5ad5134bfa125613798baf250336efa825c9eb6f759face27280"
+    },
+    {
+      "name": "recorder_1783406497_20260712.jsonl.gz",
+      "bytes": 65806547,
+      "sha256": "0fa6a49b3f31bb9cff73df1d373d9453e39a73e448ed5cd6bd24b9f956600145"
+    },
+    {
+      "name": "recorder_1783900204_20260712.jsonl.gz",
+      "bytes": 12607,
+      "sha256": "c266bea9c9bcb2d5d7ceeaaab4ee86a9fca73d5ca6a85d601c37ee7ee8f0f8be"
+    },
+    {
+      "name": "recorder_1783900231_20260712.jsonl.gz",
+      "bytes": 568191,
+      "sha256": "ce23ecb5d3d71b0ba19f743ecbd78a0b8685ce8d40077fea6c8db33a38e41660"
+    },
+    {
+      "name": "recorder_1783900231_20260713.jsonl.gz",
+      "bytes": 83955391,
+      "sha256": "6c34c761141255571648ada7c16ff63d0ef6a7d1dd1762b2b3937e94876ee01d"
+    },
+    {
+      "name": "recorder_1783900231_20260714.jsonl.gz",
+      "bytes": 84301854,
+      "sha256": "1cf9bdfe5febaf8331e2934c2c682936577d008858dd8b04b614b5685224e2ef"
+    },
+    {
+      "name": "recorder_1783900231_20260715.jsonl.gz",
+      "bytes": 83342235,
+      "sha256": "e1e4ff836522b9c8477404c8dee1d7d083b0abda0d6f1c791f0472f444d673c9"
+    },
+    {
+      "name": "recorder_1783900231_20260716.jsonl.gz",
+      "bytes": 86922086,
+      "sha256": "a45cc95d8f7acae17238f8e93ef56832a41a58926db1608943a07f276f86be44"
+    },
+    {
+      "name": "recorder_1783900231_20260717.jsonl.gz",
+      "bytes": 87230489,
+      "sha256": "3977c20b4525812ac94dd06fb615393dc6cc4c5141f3a675f09309d50021b39c"
+    },
+    {
+      "name": "recorder_1783900231_20260718.jsonl.gz",
+      "bytes": 61032053,
+      "sha256": "c68b710b602178ab8c34b1a9eae4bae6bb4b181caa73bfa8c950834905c66cb4"
+    },
+    {
+      "name": "recorder_1783900231_20260719.jsonl.gz",
+      "bytes": 61085470,
+      "sha256": "a2f5eb60d4e2eeb353782bb03ae100311d5dfaed70b388aaf2b0876684ffbed0"
+    },
+    {
+      "name": "recorder_1783900231_20260720.jsonl.gz",
+      "bytes": 81256871,
+      "sha256": "c5ec008778355eb864c8e985517c2e785b081fc47d5511b0aa33409fe68e601d"
+    },
+    {
+      "name": "recorder_1783900231_20260721.jsonl.gz",
+      "bytes": 78964258,
+      "sha256": "8658483d4d589d10b9b07f064345f8828343b11540c387612e911c537676e8df"
+    },
+    {
+      "name": "recorder_1783900231_20260722.jsonl.gz",
+      "bytes": 81069011,
+      "sha256": "72df59e7376757e58ae1971a5cea4bb99860ab2305b357d958aab115997e8c1c"
+    },
+    {
+      "name": "recorder_1783900231_20260723.jsonl.gz",
+      "bytes": 77019814,
+      "sha256": "f009c4f9e70ceb7836fdb5f3b00dd7aa93f4728868269e574b748f749435dc19"
+    },
+    {
+      "name": "recorder_1783900231_20260724.jsonl.gz",
+      "bytes": 74494400,
+      "sha256": "748e05fa406dc9185e89c10e28741c2ed7538e8660d6a198668b9187937a28fd"
+    },
+    {
+      "name": "recorder_1783900231_20260725.jsonl.gz",
+      "bytes": 54521099,
+      "sha256": "427c046bc428e547d7991f485d823ed652a01e20b29e42d2bb52cd6b594485e7"
+    },
+    {
+      "name": "recorder_1783900231_20260726.jsonl.gz",
+      "bytes": 36950410,
+      "sha256": "c8eb29038cb574f62f5f0f0eab7d189c6de8782f03dae695f488ab7c76ff0e0e"
+    },
+    {
+      "name": "recorder_1785083655_20260726.jsonl.gz",
+      "bytes": 19589796,
+      "sha256": "c5a5538985239f7cc93ffdbc7090caabb235050fc7e073992038957f8367f395"
+    },
+    {
+      "name": "recorder_1785083655_20260727.jsonl.gz",
+      "bytes": 80362031,
+      "sha256": "656978d6f8e0cbb9a3660803e183d6ce6b6ef03b0447b56da0df80911e1a3d98"
+    },
+    {
+      "name": "recorder_1785083655_20260728.jsonl.gz",
+      "bytes": 15590747,
+      "sha256": "d1246b97cdd8cfa5282032c91f51eeb1bd6231a934ce59b686f208b6cb7455b9"
+    },
+    {
+      "name": "recorder_1785220323_20260728.jsonl.gz",
+      "bytes": 53239861,
+      "sha256": "9e8aa03cb4620e451e31b906d3667144aa405147ed5e1bc0fac41807d609da4d"
+    },
+    {
+      "name": "recorder_1785220323_20260729.jsonl.gz",
+      "bytes": 82315239,
+      "sha256": "bf3b421ea31f6987b8b3dcbe273615bdfc5b4a95151a79662fb5514d99721fcd"
+    },
+    {
+      "name": "recorder_1785220323_20260730.jsonl.gz",
+      "bytes": 54720762,
+      "sha256": "f9dc7f6c27671f8c0f45dda3d198694cc6466300936b0e84609581804fe3c7f4"
+    },
+    {
+      "name": "MANIFEST.txt",
+      "bytes": 2396,
+      "sha256": "7a93b91baa3386d50137c7c5b8c7c57a2f761add5918460ec29c7c1e082b176a"
+    }
+  ]
+}
