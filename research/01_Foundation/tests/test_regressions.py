@@ -485,7 +485,14 @@ def test_grouped_stats_carry_denominators(tmp_path):
     per-window auxiliary objects carry n_observations == n_windows on every
     emitted market/leg; depth best-size bands carry both denominators and
     both bases on BOTH sides."""
-    root = make_spread_root(tmp_path, [spread_row(1000, mins_left=2.0)])
+    root = make_spread_root(tmp_path, [
+        spread_row(1000, mins_left=2.0),
+        # a valid m15 window too, so the auxiliary loop below covers the
+        # full production population (QMS #26 finding):
+        dict(market="m15", window_ts=2000, etype="BOOK", ts_unix=2000,
+             mins_left=10.0, up_bid="0.49", up_ask="0.51",
+             dn_bid="0.49", dn_ask="0.51"),
+    ])
     section = sd.spread_section(root)
     up = section["m5"]["up_leg"]
     for key in ("share_spread_eq_0.001", "share_spread_eq_0.010",
@@ -498,13 +505,17 @@ def test_grouped_stats_carry_denominators(tmp_path):
     off = section["m5"]["offcent_quote_share"]
     assert {"n_windows", "n_observations", "pooled", "primary"} \
         <= set(off["up_leg_valid_rows"])
-    # QMS #25 finding 1 — the per-window auxiliary distributions, checked on
-    # every market/leg the section emits (production: m15/m5 x up/dn):
-    for mkt_section in section.values():
+    # QMS #25 finding 1 — the per-window auxiliary distributions on all
+    # FOUR production objects, with the visited set asserted (QMS #26):
+    visited = set()
+    for mkt, mkt_section in section.items():
         for leg in ("up_leg", "dn_leg"):
             aux = mkt_section[leg]["per_window_median_spread_auxiliary"]
             assert {"n_windows", "n_observations"} <= set(aux)
             assert aux["n_observations"] == aux["n_windows"]
+            visited.add((mkt, leg[:2]))
+    assert visited == {("m5", "up"), ("m5", "dn"),
+                       ("m15", "up"), ("m15", "dn")}
     # QMS #25 finding 2 — depth best-size bands (fixture row: UP mid 0.50
     # -> band p40_60) carry both denominators and both bases on both sides:
     import csv as _csv
