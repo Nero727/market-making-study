@@ -6,7 +6,7 @@ outcomes are self-contained, human-readable MD reports with a rerunnable
 script beside them; task 3's outcome is an approved specification/manifest
 package. Status: ✅ done & audited · 🔨 in progress · 🗓 planned.*
 
-*Updated 2026-08-05. Curriculum details:
+*Updated 2026-08-08. Curriculum details:
 [READING_AND_PROJECT_PLAN.md](READING_AND_PROJECT_PLAN.md). Working log:
 [PROGRESS.md](PROGRESS.md).*
 
@@ -16,7 +16,7 @@ package. Status: ✅ done & audited · 🔨 in progress · 🗓 planned.*
 | 2 | Market-structure characterisation — what kind of market is this? (CLOB, session, fees, participants, MM feasibility) | Harris chs. 3–7 | [Report](research/01_Foundation/market_structure/MARKET_STRUCTURE_2026-08-05.md) · [scripts](research/01_Foundation/market_structure/) | ✅ *(supporting result for task 4)* |
 | 3 | Factsheet measurement contract — frozen metric definitions, manifests, input pins | Harris chs. 1–10 (method) | [Spec v0.7 (controlling)](research/01_Foundation/measurement_contract/FACTSHEET_SPEC_V0_7_2026-08-05.md) · [manifests](research/01_Foundation/measurement_contract/) | ✅ |
 | 4 | **Market factsheet** — the Phase-1 deliverable: tested pipeline + versioned report of spreads, depth, staleness, missingness, wallet economics | Harris first-pass selections (chs. 1–2, 4–6, 8–10, 13–14, 19, 21, 27) | first implementation slice = task 5 | 🔨 in progress |
-| 5 | Spread & depth study — what does the $0.01 spread compensate; how do the m15 ladders behave? | Harris chs. 13–14 *(reading next)* | [Report](research/01_Foundation/spread_depth/SPREAD_DEPTH_2026-08-06.md) · [script](research/01_Foundation/spread_depth/spread_depth_study.py) | 🔨 under audit |
+| 5 | Spread & depth study — what does the $0.01 spread compensate; how do the m15 ladders behave? | Harris chs. 13–14 *(reading next)* | [Report](research/01_Foundation/spread_depth/SPREAD_DEPTH_2026-08-06.md) · [script](research/01_Foundation/spread_depth/spread_depth_study.py) | ✅ |
 | 6 | Post-fill markout study (target-wallet adverse selection) | Glosten–Milgrom (1985) | — | 🗓 |
 | 7 | Price-impact study, with explicit flow limitations | Kyle (1985) | — | 🗓 |
 | 8 | Inventory-skew simulator | Ho–Stoll (1981) | — | 🗓 |
@@ -43,6 +43,16 @@ package. Status: ✅ done & audited · 🔨 in progress · 🗓 planned.*
   top-heavy (addresses, not identities). Market making is structurally
   possible and practiced; its economics for us are the study's central open
   question.
+- *Task 5*: the median quoted spread is $0.01 in every cut (both markets,
+  both legs, all TTR/probability/volatility/category groups, on both the
+  equal-window primary and pooled bases); risk lives in the tails (m5
+  >2-cent snapshot share 10.4% vs m15 2.0%) and in quantity: m15
+  within-a-cent depth is U-shaped ~5:1 across the seven probability bands
+  (tail medians ~7,513 / ~7,473 vs ~1,449–1,476 in the contested middle),
+  dips at 9–12 min then peaks in the final three minutes (1,640 → 2,365),
+  and tail queues are >2:1 one-sided; off-cent quotes appear in 4.89%
+  (m15) / 0.41% (m5) of leg-valid snapshots — sub-cent levels were
+  displayable and displayed at those observations.
 
 ## Working rules
 

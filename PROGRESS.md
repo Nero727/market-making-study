@@ -204,7 +204,17 @@ Last updated: 2026-08-05
   parity, executable pair sums, session segmentation, no-fee-keys, phantom
   exclusion; QMS #12 analytical grid population and counterparty-maker
   evidence direction). Report/documentation-level audit findings are not
-  unit-testable and are not claimed.
+  unit-testable and are not claimed. First run had 5 failures — all five
+  were TEST-fixture defects (wrong column form; over-tight rounding
+  tolerance), verified against the audited scripts' correct behavior and
+  fixed; the audited scripts were not modified. Submitted as QMS #20;
+  QMS #20 REVISE strengthened three assertions (exact retained-timestamp
+  set; MAKER-SELL retention; value-based phantom exclusion with a $1M
+  sentinel) and added five tests for uncovered remedies. Final: 16/16 pass
+  in both invocation modes. Resubmitted as QMS #21; QMS #21 REVISE on one
+  coverage gap (the no-fee key walk omitted the participants output) —
+  closed by adding parts.market_section to the walk; 16/16 both modes;
+  resubmitted as QMS #22.
 - 2026-08-06 — QMS #23 (task 5 audit): **REVISE, 11 findings** — headline
   numbers reproduce (Sol's independent Decimal ladder pass matched), but
   the module used the categorisation 5-band partition instead of the
@@ -233,17 +243,41 @@ Last updated: 2026-08-05
   1,676→1,640→...→2,365. New with the seven bands: the depth U-shape is
   ~5:1 (tails ~7,500 vs middle ~1,460) with >2:1 sell-side tail queues;
   depth spans 489 windows = 468 roster + 21 non-roster (disclosed). Report
-  rewritten; suite 22/22 both modes. Submitted as QMS #24. First run had 5 failures — all five
-  were TEST-fixture defects (wrong column form; over-tight rounding
-  tolerance), verified against the audited scripts' correct behavior and
-  fixed; the audited scripts were not modified. Submitted as QMS #20;
-  QMS #20 REVISE strengthened three assertions (exact retained-timestamp
-  set; MAKER-SELL retention; value-based phantom exclusion with a $1M
-  sentinel) and added five tests for uncovered remedies. Final: 16/16 pass
-  in both invocation modes. Resubmitted as QMS #21; QMS #21 REVISE on one
-  coverage gap (the no-fee key walk omitted the participants output) —
-  closed by adding parts.market_section to the walk; 16/16 both modes;
-  resubmitted as QMS #22.
+  rewritten; suite 22/22 both modes. Submitted as QMS #24.
+- 2026-08-08 — QMS #24: **REVISE, 6 findings** — all rev-2 artifacts
+  reproduce (22/22 both modes; both JSONs byte-matched), but DOWN-leg rows
+  with an invalid UP leg still defaulted into p95_100 (29 m15 / 44 m5
+  rows), 30,004 depth rows without a top-of-book were filtered before any
+  counter was emitted, best-size bands lacked denominators/bases, and two
+  report sentences overreached (where competition "stops"; the tail-queue
+  economic symmetry). Revision 3 (86bbe14) applied all six; revision 3a
+  (8643d1f) fixed stale "revision 2" self-descriptions in the report
+  header and script docstring, caught in pre-dispatch review. Submitted
+  as QMS #25.
+- 2026-08-08 — QMS #25: **REVISE** — findings 1/2/4/5 closed and the
+  corrections confirmed (Sol reproduced both JSONs byte-exactly); the
+  residue: the four per_window_median_spread_auxiliary objects lacked
+  n_observations, and the new denominator guard never inspected them or
+  any depth output. Revision 4 (0083fbd): n_observations = n_windows on
+  all four auxiliary objects; guard extended to the auxiliary objects and
+  both sides of a depth best-size band; spread_summary.json regenerated
+  (+4 lines exactly); depth JSON and report byte-unchanged per the
+  ruling. Submitted as QMS #26.
+- 2026-08-08 — QMS #26: **REVISE, test-only** — production correction
+  confirmed complete (all four auxiliary blocks verified 468/468 and
+  1,320/1,320), but the guard's fixture emitted only m5, so its
+  "every emitted market/leg" loop covered two of the four production
+  objects. Revision 5 (7c54dc4): a valid m15 window added to the fixture
+  and the visited set asserted equal to
+  {(m5,up),(m5,dn),(m15,up),(m15,dn)}. Submitted as QMS #27.
+- 2026-08-08 — 🏁 **QMS #27: APPROVE, no findings** — task 5 (spread &
+  depth) certified at 7c54dc4 after five audit rounds (#23–#27); pushed;
+  TASKS row 5 ✅. Also in this log commit: repaired a pre-existing splice
+  in this file — the QMS #23 and exception-push bullets had been inserted
+  mid-bullet into the regression-suite entry, leaving its "First run had
+  5 failures…QMS #22" tail attached to the exception-push bullet; the
+  tail is restored to its original position, byte-identical to its
+  762dfe8 text.
 - 2026-08-06 — 🏁 **QMS #22: APPROVE** — regression suite (16 tests, both
   invocation modes reproduced by the reviewer) pushed at 762dfe8. The
   audit-found code/output defects of QMS #5/#8/#11/#12 are now permanently
