@@ -272,12 +272,54 @@ Last updated: 2026-08-05
   {(m5,up),(m5,dn),(m15,up),(m15,dn)}. Submitted as QMS #27.
 - 2026-08-08 — 🏁 **QMS #27: APPROVE, no findings** — task 5 (spread &
   depth) certified at 7c54dc4 after five audit rounds (#23–#27); pushed;
-  TASKS row 5 ✅. Also in this log commit: repaired a pre-existing splice
+  TASKS row 5 ✅. Also in that log commit: repaired a pre-existing splice
   in this file — the QMS #23 and exception-push bullets had been inserted
   mid-bullet into the regression-suite entry, leaving its "First run had
   5 failures…QMS #22" tail attached to the exception-push bullet; the
   tail is restored to its original position, byte-identical to its
   762dfe8 text.
+- 2026-08-08 — July 2026 m15 categorisation refresh built (the operator
+  released the July 5–30 recorder_v2 tape for descriptive use, m15-only
+  scope; Phase-7 consequence accepted at QMS #28: the July window is
+  spent for untouched-forward evaluation). Taxonomy imported unchanged
+  from the QMS #10 module (blob verified byte-equal to its 59adaa1 copy);
+  only the loader is new; 33-entry input-tape sha256 manifest committed.
+  Submitted as QMS #28.
+- 2026-08-08 — QMS #28: **REVISE, 7 findings** — all outputs and all 33
+  input hashes reproduced, but the loader stitched session-edge windows
+  into the primary population (ruled primary = the 2,363 full-session
+  windows), provenance/census wording overreached, pins were not enforced
+  at runtime, and loader tests were ruled MANDATORY before push; TASKS
+  navigation ruled: companion link on row 1, no new row. Revision 2
+  (5b22919): primary/edge split with an edge-diagnostics CSV, runtime
+  manifest + taxonomy enforcement, renamed census with an in-JSON
+  semantics note, nine loader tests (34/34), TASKS/PROGRESS corrections
+  (incl. marking the initial task-5 bullet's refuted claims above).
+  Submitted as QMS #29.
+- 2026-08-08 — QMS #29: **REVISE, 6 findings** — all four outputs
+  reproduced git-blob-identically; residue: edge session counts were 3
+  not 2 (the momentary restart stub also contributes), the taxonomy cache
+  was returned before hashing (post-load mutation bypass, reproduced by
+  Sol), checkout-bytes hashing contradicted the LF pin, loader DUR was
+  never reconciled with the imported DURATION, a creator-docstring
+  contradiction, and two overreaching wordings. Revision 3 (468ce02):
+  every-call canonical-LF gate, enforced single-session primary invariant
+  (refusal on overlapping captures), DUR assertion, corrected wordings,
+  three new tests (37/37); outputs byte-identical under the new gates.
+  Submitted as QMS #30.
+- 2026-08-08 — QMS #30: **REVISE, 2 findings** (all #29 substance closed;
+  Sol independently exercised the DUR gate with 901): a stale script
+  self-description (the same family again) and the DUR gate untested.
+  Revision 4 (c3ea7ec, ruled two-file scope): docstring corrected;
+  non-vacuous duration-mismatch test (38/38). Submitted as QMS #31.
+- 2026-08-08 — 🏁 **QMS #31: APPROVE, no findings** — the July m15
+  refresh is certified at c3ea7ec (arc #28–#31). Headline: on the 2,363
+  full-session July windows the March m15 taxonomy replicates (WHIPSAW
+  62.1% vs 63.5%; LATE 10.3% both; middle-heavy 7.3% vs 8.3%, decomposing
+  165 WHIPSAW + 7 CONTESTED; median spread $0.01 in both samples) with
+  two drifts (mean crossings 8.09 → 6.71; median decision 0.626 → 0.596)
+  and a half-replicated volatility association (LATE-falls replicates;
+  EARLY-rises does not). Banner removed; pushed.
 - 2026-08-06 — 🏁 **QMS #22: APPROVE** — regression suite (16 tests, both
   invocation modes reproduced by the reviewer) pushed at 762dfe8. The
   audit-found code/output defects of QMS #5/#8/#11/#12 are now permanently

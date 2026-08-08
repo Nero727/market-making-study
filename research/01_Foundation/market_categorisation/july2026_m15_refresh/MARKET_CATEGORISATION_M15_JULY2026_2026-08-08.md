@@ -1,10 +1,5 @@
 # Did the market change? The m15 taxonomy re-run on July 2026 data
 
-> **UNDER AUDIT.** Revision 3, submitted 2026-08-08 as QMS #30
-> (QMS #28: REVISE, 7 findings; QMS #29: REVISE, 6 findings). Do not cite
-> or push before the verdict; this banner is removed in the post-approval
-> commit.
-
 *A drift check, not a redo: the March categorisation
 ([report](../MARKET_CATEGORISATION_2026-08-04.md), approved QMS #10) stands
 untouched. This companion re-runs the **same frozen taxonomy** on the July
