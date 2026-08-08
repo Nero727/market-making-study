@@ -1,6 +1,9 @@
 """Spread & depth study — task 5, the first factsheet implementation slice.
 
-Revision 2 — applies the eleven QMS #23 findings: the CONTROLLING v0.7
+Revision 3 — applies the six QMS #24 findings (probability states gated on
+a valid UP leg with exclusions counted; depth top-of-book refusals counted
+before exclusion; both bases and denominators on every grouped statistic)
+on top of the eleven QMS #23 findings: the CONTROLLING v0.7
 seven-band probability partition (UP-leg mid for BOTH legs' segmentation);
 the contract's equal-window mixture with weighted-Hazen quantiles as the
 primary basis (pooled secondary; window and observation counts on every

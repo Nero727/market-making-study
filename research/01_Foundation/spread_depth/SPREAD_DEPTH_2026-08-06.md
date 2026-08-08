@@ -1,12 +1,16 @@
 # The one-cent spread and where the size hides — spread & depth study
 
-*Revision 2 (2026-08-08) — the corrected revision applying all eleven
-QMS #23 audit findings (controlling seven-band probability partition on the
-UP-leg mid; the contract's equal-window primary basis with weighted-Hazen
-quantiles; exact-Decimal validation; side-independent ladder retention;
-population disclosures; and corrected claims — an interim version with a
-known-defect banner was pushed between revisions at operator request, see
-PROGRESS.md). Task 5 in [TASKS.md](../../../TASKS.md), the first
+*Revision 3 (2026-08-08) — applies the six QMS #24 audit findings
+(probability states gated on a valid UP leg with exclusions counted; depth
+top-of-book refusals counted before exclusion; both bases and denominators
+on every grouped statistic; measured sub-cent phrasing; directional
+tail-queue facts only) on top of revision 2's eleven QMS #23 findings
+(controlling seven-band probability partition on the UP-leg mid; the
+contract's equal-window primary basis with weighted-Hazen quantiles;
+exact-Decimal validation; side-independent ladder retention; population
+disclosures — an interim version with a known-defect banner was pushed
+between revisions at operator request, see PROGRESS.md). Task 5 in
+[TASKS.md](../../../TASKS.md), the first
 implementation slice of the market factsheet, written alongside Harris
 chs. 13–14. All numbers computed by
 [`spread_depth_study.py`](spread_depth_study.py); machine results with full
