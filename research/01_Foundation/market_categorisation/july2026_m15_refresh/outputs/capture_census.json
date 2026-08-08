@@ -36,8 +36,18 @@
       "span_hours": 57.72
     }
   },
-  "expected_windows": 2363,
-  "windows_with_data": 2363,
-  "windows_with_data_outside_expected": 8,
-  "missing_window_ts": []
+  "expected_full_session_windows": 2363,
+  "primary_windows_with_data": 2363,
+  "edge_windows_with_data": 8,
+  "missing_window_ts": [],
+  "edge_window_ts": [
+    1783287900,
+    1783405800,
+    1783899900,
+    1785082500,
+    1785083400,
+    1785212100,
+    1785220200,
+    1785428100
+  ]
 }

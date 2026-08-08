@@ -1,65 +1,76 @@
 {
-  "windows": 2371,
-  "expected_windows_in_capture": 2363,
+  "population_rule": "PRIMARY = windows whose full [wts, wts+900] lies inside one capture session (QMS #28 ruling); session-edge windows are diagnostics only",
+  "windows_primary": 2363,
+  "windows_edge_diagnostics": 8,
   "windows_with_no_data": 0,
   "categories": {
-    "WHIPSAW": 1471,
-    "EARLY_DECIDED": 645,
-    "LATE_DECIDED": 245,
-    "CONTESTED": 7,
-    "THIN_DATA": 3
+    "WHIPSAW": 1468,
+    "EARLY_DECIDED": 644,
+    "LATE_DECIDED": 244,
+    "CONTESTED": 7
   },
   "category_pct": {
-    "WHIPSAW": 62.0,
-    "EARLY_DECIDED": 27.2,
+    "WHIPSAW": 62.1,
+    "EARLY_DECIDED": 27.3,
     "LATE_DECIDED": 10.3,
-    "CONTESTED": 0.3,
-    "THIN_DATA": 0.1
+    "CONTESTED": 0.3
   },
-  "middle_heavy_windows": 175,
+  "middle_heavy_windows": 172,
+  "middle_heavy_decomposition": {
+    "WHIPSAW": 165,
+    "CONTESTED": 7
+  },
   "median_coverage": 1.0,
   "median_valid_state_share": 0.966,
   "median_updates_per_min": 60.0,
   "median_spread": 0.010000000000000009,
-  "decision_defined_windows": 2350,
-  "median_decision_frac": 0.595,
-  "mean_crossings_05": 6.69,
+  "decision_defined_windows": 2345,
+  "median_decision_frac": 0.596,
+  "mean_crossings_05": 6.71,
   "time_share_means_pct": {
     "le0.20": 20.8,
-    "0.20-0.40": 18.3,
+    "0.20-0.40": 18.4,
     "0.40-0.60": 24.4,
     "0.60-0.80": 16.6,
-    "ge0.80": 19.9
+    "ge0.80": 19.8
   },
   "category_by_vol": {
     "low": {
       "WHIPSAW": 443,
-      "EARLY_DECIDED": 227,
+      "EARLY_DECIDED": 226,
       "LATE_DECIDED": 115,
       "CONTESTED": 4
     },
     "mid": {
-      "WHIPSAW": 505,
-      "EARLY_DECIDED": 205,
-      "LATE_DECIDED": 76,
+      "WHIPSAW": 503,
+      "EARLY_DECIDED": 206,
+      "LATE_DECIDED": 75,
       "CONTESTED": 3
     },
     "high": {
-      "WHIPSAW": 523,
-      "EARLY_DECIDED": 213,
+      "WHIPSAW": 522,
+      "EARLY_DECIDED": 212,
       "LATE_DECIDED": 54
     }
   },
   "implied_winner_counts": {
-    "DOWN": 1189,
-    "UP": 1181,
+    "DOWN": 1187,
+    "UP": 1175,
     "TIED": 1
   },
   "line_census": {
-    "lines_total": 58080354,
-    "m15_up_book_events": 16734064,
-    "bin_events": 18073025,
-    "bad_json_lines": 0,
-    "outside_window_events_dropped": 650828
+    "lines_scanned": 58080354,
+    "m15_up_book_events_decoded": 16734064,
+    "bin_events_decoded": 18073025,
+    "malformed_relevant_candidate_lines": 0,
+    "outside_window_book_events_dropped": 650828,
+    "snapshot_seconds_retained": 2131792,
+    "bin_price_seconds_captured": 2122842,
+    "semantics_note": "*_decoded = JSON-decoded events among byte-token-matched candidate lines, NOT events used in features; snapshot_seconds_retained and snapshot_seconds_bin_joined count PER-WINDOW seconds - under the inclusive in-window rule a boundary second belongs to two adjacent windows, so bin_joined can exceed bin_price_seconds_captured (distinct wall-clock seconds)",
+    "snapshot_seconds_bin_joined": 2124602
+  },
+  "pins_verified": {
+    "input_tape_manifest": true,
+    "taxonomy_sha256": "d4e295b063346ced2df542d8981ed0a4d9d1d8924f5a3714b3c7949c63a55ac3"
   }
 }

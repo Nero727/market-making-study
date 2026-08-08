@@ -24,18 +24,30 @@ def sha256_file(p: Path) -> str:
     return h.hexdigest()
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--raw-dir", default=r"G:\Meine Ablage\recorder_v2_raw")
-    args = ap.parse_args()
+    ap.add_argument("--out", default=str(Path(__file__).resolve().parent
+                                         / "outputs" / "input_tape_manifest.json"))
+    ap.add_argument("--force", action="store_true",
+                    help="allow overwriting an existing manifest")
+    args = ap.parse_args(argv)
     raw = Path(args.raw_dir)
+    dest = Path(args.out)
+
+    # CREATION is a distinct operation from VERIFICATION (which lives in
+    # categorise_m15_july2026.verify_input_tape and refuses mismatches);
+    # a creator that silently overwrites the committed expectation would
+    # let a changed tape re-pin itself, so overwrite needs --force.
+    if dest.exists() and not args.force:
+        raise SystemExit(f"REFUSED: {dest} exists; pass --force to re-pin")
 
     files = sorted(raw.glob("recorder_*.jsonl.gz")) + [raw / "MANIFEST.txt"]
     entries = [{"name": f.name, "bytes": f.stat().st_size,
                 "sha256": sha256_file(f)} for f in files]
     out = {"source_dir": str(raw), "n_files": len(entries), "files": entries}
 
-    dest = Path(__file__).resolve().parent / "outputs" / "input_tape_manifest.json"
+    dest.parent.mkdir(parents=True, exist_ok=True)
     with open(dest, "w", encoding="utf-8", newline="\n") as fh:
         json.dump(out, fh, indent=2)
         fh.write("\n")

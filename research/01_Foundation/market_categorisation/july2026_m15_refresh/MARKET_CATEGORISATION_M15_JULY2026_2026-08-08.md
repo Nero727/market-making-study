@@ -1,119 +1,161 @@
 # Did the market change? The m15 taxonomy re-run on July 2026 data
 
-> **UNDER AUDIT.** Submitted 2026-08-08 as QMS #28 (task 5 closed at
-> QMS #27 the same day). Do not cite or push before the verdict; this
-> banner is removed in the post-approval commit.
+> **UNDER AUDIT.** Revision 2, submitted 2026-08-08 as QMS #29 (revision 1
+> was QMS #28: REVISE, 7 findings). Do not cite or push before the
+> verdict; this banner is removed in the post-approval commit.
 
 *A drift check, not a redo: the March categorisation
 ([report](../MARKET_CATEGORISATION_2026-08-04.md), approved QMS #10) stands
 untouched. This companion re-runs the **same frozen taxonomy** on the July
 5–30 2026 recorder_v2 tape, **m15 markets only** — the operator scoped the
-refresh to the 15-minute market (March covered both m5 and m15). The
-taxonomy is not reimplemented — `prob_band`, `tie_safe_crossings`,
-`window_features` and `categorise` are imported UNCHANGED from the audited
-March module by [`categorise_m15_july2026.py`](categorise_m15_july2026.py);
-only the tape loader is new. Machine outputs in `outputs/`. Rerun:*
+refresh to the 15-minute market (March covered both m5 and m15). Computed
+by [`categorise_m15_july2026.py`](categorise_m15_july2026.py); machine
+outputs in `outputs/`. Rerun:*
 
 ```
 python categorise_m15_july2026.py [--raw-dir "G:/Meine Ablage/recorder_v2_raw"]
 ```
 
+**Provenance, stated precisely.** Imported UNCHANGED from the
+QMS #10-approved March module (its blob is verified against a pinned
+sha256 at runtime, refusing on mismatch): `prob_band`,
+`tie_safe_crossings`, `window_features`, `categorise`, `DURATION`,
+`PROB_LABELS` — that is, the probability partition, the tie-safe crossing
+rule, the 60 s carry semantics, the decision rule, every threshold, and
+the label precedence. NEWLY IMPLEMENTED in this module (audited here, not
+inherited): the recorder_v2 event parsing, event-second snapshot
+construction (last event within a second wins), the in-window filter,
+the two-sided-validity/midpoint bridge, the session census and
+primary/edge population split, the BIN join, and the volatility-tercile
+bridge.
+
 ## 1. The July tape, re-derived
 
-- **Source:** 32 recorder_v2 event-log files (Jul 5 21:57 – Jul 30 16:15
-  UTC, 24.8 days), 58,080,354 lines; 16,734,064 m15 UP-leg book events and
-  18,073,025 Binance ticks used; **0 bad lines**. Seven capture sessions
-  (two momentary restart stubs); observed session time covers ~99.6% of the
-  wall-clock span.
-- **2,371 m15 windows carry data — every one of the 2,363 windows whose
-  full lifetime lies inside a capture session (0 missing), plus 8
-  session-edge windows** with partial coverage. 650,828 events recorded
-  outside their window's own lifetime (mostly post-resolution quoting) were
-  dropped, mirroring the March in-window rule.
-- **Method bridge (the one real difference):** the March tape sampled the
-  book once per second; the recorder is event-driven, so here a "snapshot"
-  is a second containing at least one book event (last event in the second
-  wins). The audited carry semantics (state persists to the next
-  observation, capped at 60 s) apply identically — and the tapes are
-  similarly dense anyway (median 60.0 updates/min vs 58.6 in March).
-  Two-sided validity, mid construction, and every threshold are the
-  imported, audited ones.
+- **Inputs pinned and enforced:** the analysis refuses to start unless
+  every file matches the committed 33-entry manifest (exact name set,
+  sizes, sha256) and the March taxonomy blob hashes to its pin. The
+  producer's own `MANIFEST.txt` is stale — it describes 13 files through
+  July 13 only — so **the operator-released folder defines the input
+  scope**; the producer manifest does not certify the later files.
+- **Line census** (named for what it measures): 58,080,354 lines scanned;
+  16,734,064 m15 UP-leg book events and 18,073,025 BIN events **decoded**
+  (decoded = JSON-parsed among byte-token-matched candidate lines, not
+  "used"); 650,828 book events outside their window's lifetime dropped;
+  **2,131,792 per-window snapshot-seconds retained**, of which 2,124,602
+  joined a same-second Binance price (2,122,842 distinct BIN price
+  seconds captured — the joined count can exceed it because a boundary
+  second belongs to both adjacent windows under the inclusive rule);
+  0 malformed candidate lines (non-candidate lines are never decoded).
+- **Sessions and the population rule (QMS #28 ruling):** seven capture
+  sessions (two momentary restart stubs), observed session time ~99.6% of
+  the 24.8-day wall span. The **primary population is the 2,363 windows
+  whose full lifetime lies inside one session — every one of them has
+  data (0 missing).** Eight session-edge windows are quarantined in
+  [`edge_window_diagnostics.csv`](outputs/edge_window_diagnostics.csv):
+  three are 3-snapshot stubs (they carry all three July THIN_DATA
+  labels), two span a recorder restart (their rows record
+  `n_sessions_contributing = 2` — such windows would stitch observations
+  across sessions and are therefore never in the primary population),
+  and three have partial coverage (0.16–0.86). No edge window enters any
+  number below.
+- **Method bridge (the one real difference from March):** the March tape
+  sampled the book once per second; the recorder is event-driven, so here
+  a "snapshot" is a second containing at least one m15 UP-leg book event
+  (last event in the second wins; a fractional second belongs to the
+  second it started in: `wts <= int(t) <= wts+900`, both ends inclusive,
+  mirroring the March in-window rule). The audited carry semantics apply
+  identically, and the tapes are similarly dense (median 60.0 updates/min
+  vs 58.6 in March).
 
-## 2. March vs July, side by side
+## 2. March vs July, side by side (primary population)
 
-| m15 | March 2–22 (468 w) | July 5–30 (2,371 w) |
+| m15 | March 2–22 (468 w) | July 5–30 (2,363 w) |
 |---|---:|---:|
-| WHIPSAW | **63.5%** (297) | **62.0%** (1,471) |
-| EARLY_DECIDED | 25.4% (119) | 27.2% (645) |
-| LATE_DECIDED | 10.3% (48) | 10.3% (245) |
+| WHIPSAW | **63.5%** (297) | **62.1%** (1,468) |
+| EARLY_DECIDED | 25.4% (119) | 27.3% (644) |
+| LATE_DECIDED | 10.3% (48) | 10.3% (244) |
 | CONTESTED | 0.4% (2) | 0.3% (7) |
-| THIN_DATA | 0.4% (2) | 0.1% (3) |
-| middle-heavy windows (precedence-free) | 39 (8.3%) | 175 (7.4%) |
-| mean true 0.5-crossings | 8.09 | **6.69** |
-| median decision point (defined windows) | 0.626 (452) | **0.595** (2,350) |
+| THIN_DATA | 0.4% (2) | 0 *(the 3 July THIN windows are edge stubs)* |
+| middle-heavy windows (precedence-free) | 39 (8.3%) | 172 (7.3%) |
+| middle-heavy decomposition | 36 WHIPSAW + 2 CONTESTED + 1 THIN | 165 WHIPSAW + 7 CONTESTED |
+| mean true 0.5-crossings | 8.09 | **6.71** |
+| median decision point (defined windows) | 0.626 (452 = 96.6%) | **0.596** (2,345 = 99.2%) |
 | mean time share in 0.40–0.60 | 25.6% | 24.4% |
 | median quoted spread | $0.01 | $0.01 |
 | median coverage / valid-state share | 0.981 / 0.923 | 1.000 / 0.966 |
 
-**Reading:** four months later, on a five-times-larger sample captured by a
-different instrument, the window taxonomy is **essentially unchanged**.
-These are still churning markets — three in five windows change sides at
-least four times, almost none park at 50/50 (7 CONTESTED in 2,371), the
-probability spends about a quarter of its time in the middle band, and the
-spread still sits at one cent. The March picture was not a March artifact.
+**Reading, scoped to what a descriptive comparison can say:** under two
+different capture instruments four months apart, the **broad taxonomy
+proportions are similar** — the label mix moves by at most ~2 points, the
+middle-heavy share is 7–8% in both, windows that spend half their time
+near 50/50 are overwhelmingly *churning* rather than parked (July: 165 of
+the 172 middle-heavy windows are WHIPSAW; 7 are CONTESTED), the
+probability spends about a quarter of its time in the middle band, and
+the median quoted spread is one cent in both samples.
 
-Two genuine shifts, stated without interpretation beyond what is measured:
+Two quantities did move, and downstream work calibrated on them may
+require recalibration even though the broad labels are stable:
 
-1. **Fewer side-changes per window: 8.09 → 6.69 on average.** The July
-   windows are somewhat calmer in crossing terms. Whether this reflects a
-   different BTC volatility regime or something else is not tested here
-   (the two periods' BTC volatilities were not compared).
-2. **Slightly earlier decisions: median 0.626 → 0.595** of the window, with
-   a decision point defined in 99.1% of windows (96.6% in March).
+1. **Fewer side-changes per window: 8.09 → 6.71 on average.** Whether
+   this reflects a different BTC volatility regime or something else is
+   not tested here (the two periods' volatility levels were not compared,
+   and the BTC sources differ — see honesty box).
+2. **Slightly earlier decisions: median 0.626 → 0.596**, with a decision
+   point defined in 99.2% of windows (96.6% in March).
 
 ## 3. The volatility association: half replicates
 
-Within-July volatility terciles (Binance 1-second returns, same audited
-definition; 2,368 windows with a vol number):
+Within-July volatility terciles (Binance 1-second returns, audited
+definition, computed on the primary population):
 
-- **LATE_DECIDED falls with volatility — replicates:** 115 → 76 → 54
+- **LATE_DECIDED falls with volatility — replicates:** 115 → 75 → 54
   across low/mid/high (March: 22 → 13 → 13).
 - **EARLY_DECIDED rises with volatility — does NOT replicate cleanly:**
-  227 → 205 → 213 (March m15: 32 → 42 → 45). The March report already
-  flagged this association as descriptive; on the larger July sample the
-  m15 EARLY count is flat-to-U-shaped, while WHIPSAW rises with volatility
-  (443 → 505 → 523).
+  226 → 206 → 212 (March m15: 32 → 42 → 45). On this larger sample the
+  m15 EARLY count is flat-to-U-shaped, while WHIPSAW rises with
+  volatility (443 → 503 → 522).
 
 ## 4. What this changes for the study
 
-Nothing downstream needs revisiting — the working assumptions the spread &
-depth study inherited from the categorisation (churn, late decisions, thin
-contested middle) hold in fresh data. The refresh also removes a March
-limitation: coverage is near-total (1.000/0.966), so the July window
-roster is a better base population for any July-data follow-up (the
-spread & depth drift check is the natural next slice; the recorder tape
-carries 10-level ladders for BOTH legs, closing the March DOWN-leg gap).
+- The structural picture the spread & depth study inherited (churn, late
+  decisions, thin contested middle) appears in the fresh data as well —
+  as similar label proportions under a different instrument, not as a
+  re-audit of any March number.
+- **Crossing intensity and decision timing drifted** (§2); anything
+  downstream that uses those levels quantitatively should recalibrate on
+  the July values before use.
+- The recorder tape was *sampled to contain* UP- and DOWN-leg ladders
+  with up to ten captured levels, so DOWN-leg and m5 depth work is an
+  **availability hypothesis** — ladder completeness and population
+  validity are unaudited, and a separate depth audit must precede any
+  claim there.
 
 ## 5. Honesty box
 
 - **m15 only**, by operator scope; the m5 July windows exist on the same
   tape and were not analysed.
 - **No winner label exists on this tape**, so the March label-consistency
-  check has no July counterpart (our implied final side splits 1,189
-  DOWN / 1,181 UP / 1 tied — a balance check only, verified against
-  nothing). A Dune resolutions pull for July would enable it (not done).
-- The snapshot definition differs as described in §1; the 60 s carry cap,
-  in-window rule, two-sided validity, thresholds, and label precedence are
-  byte-identical (imported from the audited module, not copied).
-- BTC volatility here comes from recorder BIN events (Binance top-of-book)
-  vs the March tape's own BTC column; terciles are within-sample, so §3
-  compares associations, not volatility levels across periods.
-- 8 session-edge windows carry data outside the strict session spans;
-  session restarts appear as coverage gaps handled by the carry cap, never
-  stitched across.
-- Median spread is exactly the $0.01 float the March run produced; spreads
-  here are top-of-book UP-leg quoted spreads only — no depth claims.
-- July 5–30 was released by the operator for descriptive use on 2026-08-08;
-  under the plan's Phase-7 rule this window is thereby **spent for
-  untouched-forward evaluation** — forward evidence needs a later,
-  preregistered window (recorder status after Jul 30 unverified).
+  check has no July counterpart (our implied final side over the primary
+  population: 1,187 DOWN / 1,175 UP / 1 tied — a balance check only,
+  verified against nothing). A Dune resolutions pull for July would
+  enable it (not done).
+- Provenance is split exactly as the header states: the taxonomy is the
+  imported QMS #10 code (hash-gated at runtime); the loader semantics are
+  new code, audited in this module's QMS rounds, with regression tests in
+  `tests/test_regressions.py` (July section).
+- The primary/edge population rule is the QMS #28 ruling; edge windows —
+  including the two restart-spanning ones — live only in the diagnostics
+  CSV. Within a single session, capture gaps are handled by the 60 s
+  carry cap.
+- BTC volatility comes from recorder BIN events (Binance top-of-book)
+  vs the March tape's own BTC column; §3 compares within-sample
+  associations, never volatility levels across periods.
+- Census semantics are stated in the JSON itself (`semantics_note`):
+  decoded ≠ used; per-window seconds vs distinct wall-clock seconds.
+- Median spread is exactly the $0.01 float the March run produced; spread
+  here means top-of-book UP-leg quoted spread — no depth claims.
+- July 5–30 was released by the operator for descriptive use on
+  2026-08-08; under the plan's Phase-7 rule this window is **spent for
+  untouched-forward evaluation** (ruling accepted at QMS #28) — forward
+  evidence needs a later, preregistered window (recorder status after
+  Jul 30 unverified).

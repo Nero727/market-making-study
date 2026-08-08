@@ -1,6 +1,7 @@
 """Regression tests for the unit-testable code/output findings of the audit
-rounds (QMS #5-family, #8, #11, #12). Report- and documentation-level
-findings from those rounds are not representable here and are NOT claimed.
+rounds (QMS #5-family, #8, #11, #12; spread & depth #23-#26; July refresh
+#28). Report- and documentation-level findings from those rounds are not
+representable here and are NOT claimed.
 
 Each test names the audit finding it guards. The audited scripts are
 imported AS THEY ARE (no refactoring); inline logic is exercised through
@@ -36,6 +37,10 @@ def _load(name: str, rel: str):
 cat = _load("cat", "market_categorisation/categorise_markets.py")
 struct = _load("struct", "market_structure/characterise_market_structure.py")
 parts = _load("parts", "market_structure/participants_check.py")
+july = _load("july",
+             "market_categorisation/july2026_m15_refresh/categorise_m15_july2026.py")
+mim = _load("mim",
+            "market_categorisation/july2026_m15_refresh/make_input_manifest.py")
 
 FILL_FIELDS = ["fill_time", "block_number", "evt_index", "tx_hash", "order_hash",
                "role", "counterparty", "side", "token_id", "maker_asset_id",
@@ -536,6 +541,198 @@ def test_grouped_stats_carry_denominators(tmp_path):
     for side in ("bid", "ask"):
         assert {"n_windows", "n_observations",
                 "primary_p50", "pooled_p50"} <= set(band[side])
+
+
+# ---------------------------------------------------------------------------
+# QMS #28 findings — the July-refresh loader: filtering, bounds, validity,
+# session-population split, census semantics, and runtime pin enforcement
+# ---------------------------------------------------------------------------
+
+def _jline(obj: dict) -> bytes:
+    import json as _json
+    return (_json.dumps(obj, separators=(",", ":")) + "\n").encode()
+
+
+def _book(t, wts, leg="UP", bid=0.49, ask=0.51, span="15m"):
+    return _jline({"t": t, "src": "PM_BOOK", "slug": f"btc-updown-{span}-{wts}",
+                   "wts": wts, "span": 15, "leg": leg, "bid": bid, "ask": ask})
+
+
+def _bin(t, px=64000.0):
+    return _jline({"t": t, "src": "BIN", "px": px})
+
+
+def make_tape(dirpath: Path, session: int, day: str, lines: list[bytes]) -> Path:
+    dirpath.mkdir(parents=True, exist_ok=True)
+    p = dirpath / f"recorder_{session}_{day}.jsonl.gz"
+    with gzip.open(p, "wb") as fh:
+        fh.write(b"".join(lines))
+    return p
+
+
+def test_july_filtering_and_last_event_wins(tmp_path):
+    """QMS #28 f7a — only m15-UP book lines and BIN lines are decoded; the
+    LAST event within a second wins."""
+    make_tape(tmp_path, 111, "20260701", [
+        _book(1800.2, 1800),                       # same second...
+        _book(1800.7, 1800, bid=0.48, ask=0.52),   # ...later event wins
+        _book(1800.3, 1800, leg="DN"),             # DN leg: never decoded
+        _book(1800.4, 1800, span="5m"),            # m5 slug: never decoded
+        _bin(1800.3, px=100.0),
+    ])
+    books, wsess, btc, sessions, c = july.stream_tape(tmp_path)
+    assert books[1800][1800] == (1800.7, 0.48, 0.52)
+    assert c["m15_up_book_events_decoded"] == 2
+    assert c["bin_events_decoded"] == 1
+    assert btc[1800] == (1800.3, 100.0)
+    assert wsess[1800] == {111}
+
+
+def test_july_inclusive_window_bounds_fractional_seconds(tmp_path):
+    """QMS #28 f7b — in-window rule wts <= int(t) <= wts+900; a fractional
+    second belongs to the second it started in (floor of a positive t)."""
+    make_tape(tmp_path, 111, "20260701", [
+        _book(1799.9, 1800),   # sec 1799 -> outside
+        _book(1800.0, 1800),   # sec 1800 -> in
+        _book(2700.9, 1800),   # sec 2700 == wts+900 -> in (inclusive end)
+        _book(2701.0, 1800),   # sec 2701 -> outside
+    ])
+    books, _, _, _, c = july.stream_tape(tmp_path)
+    assert set(books[1800]) == {1800, 2700}
+    assert c["outside_window_book_events_dropped"] == 2
+
+
+def test_july_validity_and_mid_construction():
+    """QMS #28 f7c — missing/zero-bid/one-ask/crossed tops give NaN state;
+    a valid top gives the exact mid and spread."""
+    nan = float("nan")
+    for bad in [(None, 0.51), (0.49, None), (0.0, 0.51), (0.49, 1.0),
+                (0.52, 0.48)]:
+        m, s = july.two_sided_mid(*bad)
+        assert m != m and s != s          # NaN
+    m, s = july.two_sided_mid(0.49, 0.51)
+    assert m == (0.49 + 0.51) / 2 and s == 0.51 - 0.49
+
+
+def test_july_frame_sorted_and_bin_second_alignment():
+    """QMS #28 f7d — the window frame is ts-sorted and BTC joins only on
+    the exact second; joined seconds are counted."""
+    secs = {1802: (1802.5, 0.49, 0.51), 1800: (1800.5, 0.49, 0.51)}
+    btc = {1800: (1800.1, 100.0)}
+    g, joined = july.window_frame(secs, btc)
+    assert list(g.ts) == [1800, 1802]
+    assert g.btc.tolist()[0] == 100.0 and g.btc.tolist()[1] != g.btc.tolist()[1]
+    assert joined == 1
+
+
+def test_july_primary_excludes_session_edge_windows(tmp_path):
+    """QMS #28 f1/f7e — windows not fully inside ONE session are excluded
+    from the primary population; a restart-spanning window is diagnostics
+    with its contributing-session count recorded."""
+    make_tape(tmp_path, 111, "20260701", [
+        _bin(899.0),                                  # session span start
+        *[_book(905.0 + i, 900) for i in range(3)],   # window 900: primary
+        _book(1810.0, 1800),                          # window 1800 in s1
+        _bin(2699.0),                                 # s1 span end
+    ])
+    make_tape(tmp_path, 222, "20260701", [
+        _bin(2400.0),                                 # s2 overlaps w1800
+        _book(2450.0, 1800),                          # window 1800 in s2 too
+        _book(3700.0, 3600),                          # window 3600: primary
+        _bin(4600.0),                                 # s2 span end
+    ])
+    books, wsess, btc, sessions, _ = july.stream_tape(tmp_path)
+    expected = july.expected_windows(sessions)
+    assert expected == {900, 2700, 3600}
+    primary, edge, _ = july.categorise_windows(books, wsess, btc, expected)
+    assert set(primary.window_ts) == {900, 3600}
+    assert set(edge.window_ts) == {1800}
+    assert int(edge.n_sessions_contributing.iloc[0]) == 2
+
+
+def test_july_malformed_candidate_counter(tmp_path):
+    """QMS #28 f4/f7f — the malformed counter covers byte-token-matched
+    candidate lines ONLY; non-candidate garbage is never decoded."""
+    make_tape(tmp_path, 111, "20260701", [
+        b'{"slug":"btc-updown-15m-900","leg":"UP" BROKEN\n',  # candidate, bad
+        b"garbage{{{ not a candidate\n",                       # never decoded
+        _book(905.0, 900),
+    ])
+    _, _, _, _, c = july.stream_tape(tmp_path)
+    assert c["lines_scanned"] == 3
+    assert c["malformed_relevant_candidate_lines"] == 1
+    assert c["m15_up_book_events_decoded"] == 1
+
+
+def test_july_manifest_mismatch_refusal(tmp_path):
+    """QMS #28 f3/f7g — the analysis refuses missing, extra, and changed
+    input files against the COMMITTED manifest; creation refuses silent
+    overwrite."""
+    raw = tmp_path / "raw"
+    make_tape(raw, 111, "20260701", [_book(905.0, 900)])
+    (raw / "MANIFEST.txt").write_text("producer stub\n", encoding="utf-8")
+    man = tmp_path / "manifest.json"
+    mim.main(["--raw-dir", str(raw), "--out", str(man)])
+    july.verify_input_tape(raw, man)                       # passes as pinned
+    with pytest.raises(SystemExit, match="exists"):        # creator guard
+        mim.main(["--raw-dir", str(raw), "--out", str(man)])
+
+    extra = make_tape(raw, 999, "20260101", [_bin(1.0)])   # extra file
+    with pytest.raises(SystemExit, match="extra"):
+        july.verify_input_tape(raw, man)
+    extra.unlink()
+
+    changed = raw / "recorder_111_20260701.jsonl.gz"
+    with gzip.open(changed, "wb") as fh:                   # same name, new bytes
+        fh.write(_book(906.0, 900))
+    with pytest.raises(SystemExit, match="mismatch"):
+        july.verify_input_tape(raw, man)
+
+    changed.unlink()                                       # now missing
+    with pytest.raises(SystemExit, match="missing"):
+        july.verify_input_tape(raw, man)
+
+
+def test_july_taxonomy_hash_refusal():
+    """QMS #28 f3/f7h — a March-module blob that does not match the pinned
+    sha256 is refused before import."""
+    july._march = None
+    try:
+        with pytest.raises(SystemExit, match="taxonomy"):
+            july.taxonomy(expected_sha="0" * 64)
+        mod = july.taxonomy()          # the real pin loads the real module
+        assert hasattr(mod, "window_features")
+    finally:
+        july._march = None
+
+
+def test_july_end_to_end_fixture_deterministic(tmp_path):
+    """QMS #28 f7i — a tiny synthetic tape produces deterministic census
+    and category outputs through the full verified pipeline."""
+    raw = tmp_path / "raw"
+    make_tape(raw, 111, "20260701",
+              [_bin(899.0)]
+              + [_book(905.0 + i, 900) for i in range(36)]
+              + [_bin(1801.0)])
+    (raw / "MANIFEST.txt").write_text("producer stub\n", encoding="utf-8")
+    man = tmp_path / "manifest.json"
+    mim.main(["--raw-dir", str(raw), "--out", str(man)])
+
+    res1 = july.run_analysis(raw, manifest_path=man)
+    res2 = july.run_analysis(raw, manifest_path=man)
+    s = res1["summary"]
+    assert s["windows_primary"] == 1
+    assert s["windows_edge_diagnostics"] == 0
+    assert s["windows_with_no_data"] == 0
+    assert s["categories"] == {"CONTESTED": 1}     # constant 0.50 mid, 36 usable
+    assert s["line_census"]["lines_scanned"] == 38
+    assert s["line_census"]["m15_up_book_events_decoded"] == 36
+    assert s["line_census"]["bin_events_decoded"] == 2
+    assert s["line_census"]["malformed_relevant_candidate_lines"] == 0
+    assert s["line_census"]["snapshot_seconds_retained"] == 36
+    assert s["line_census"]["snapshot_seconds_bin_joined"] == 0
+    assert res1["summary"] == res2["summary"]
+    assert res1["census"] == res2["census"]
 
 
 if __name__ == "__main__":

@@ -12,7 +12,7 @@ package. Status: ✅ done & audited · 🔨 in progress · 🗓 planned.*
 
 | # | Task | Reading | Outcome | Status |
 |---|---|---|---|---|
-| 1 | Market categorisation — how do the m5/m15 windows behave? | Harris chs. 1–10 | [Report](research/01_Foundation/market_categorisation/MARKET_CATEGORISATION_2026-08-04.md) · [script](research/01_Foundation/market_categorisation/categorise_markets.py) | ✅ *(supporting result for task 4)* |
+| 1 | Market categorisation — how do the m5/m15 windows behave? | Harris chs. 1–10 | [Report](research/01_Foundation/market_categorisation/MARKET_CATEGORISATION_2026-08-04.md) · [script](research/01_Foundation/market_categorisation/categorise_markets.py) · companion: [July 2026 m15 refresh](research/01_Foundation/market_categorisation/july2026_m15_refresh/MARKET_CATEGORISATION_M15_JULY2026_2026-08-08.md) *(under audit)* | ✅ *(supporting result for task 4)* |
 | 2 | Market-structure characterisation — what kind of market is this? (CLOB, session, fees, participants, MM feasibility) | Harris chs. 3–7 | [Report](research/01_Foundation/market_structure/MARKET_STRUCTURE_2026-08-05.md) · [scripts](research/01_Foundation/market_structure/) | ✅ *(supporting result for task 4)* |
 | 3 | Factsheet measurement contract — frozen metric definitions, manifests, input pins | Harris chs. 1–10 (method) | [Spec v0.7 (controlling)](research/01_Foundation/measurement_contract/FACTSHEET_SPEC_V0_7_2026-08-05.md) · [manifests](research/01_Foundation/measurement_contract/) | ✅ |
 | 4 | **Market factsheet** — the Phase-1 deliverable: tested pipeline + versioned report of spreads, depth, staleness, missingness, wallet economics | Harris first-pass selections (chs. 1–2, 4–6, 8–10, 13–14, 19, 21, 27) | first implementation slice = task 5 | 🔨 in progress |
@@ -48,11 +48,13 @@ package. Status: ✅ done & audited · 🔨 in progress · 🗓 planned.*
   equal-window primary and pooled bases); risk lives in the tails (m5
   >2-cent snapshot share 10.4% vs m15 2.0%) and in quantity: m15
   within-a-cent depth is U-shaped ~5:1 across the seven probability bands
-  (tail medians ~7,513 / ~7,473 vs ~1,449–1,476 in the contested middle),
-  dips at 9–12 min then peaks in the final three minutes (1,640 → 2,365),
-  and tail queues are >2:1 one-sided; off-cent quotes appear in 4.89%
-  (m15) / 0.41% (m5) of leg-valid snapshots — sub-cent levels were
-  displayable and displayed at those observations.
+  (pooled medians: tails ~7,513 / ~7,473 vs ~1,449–1,476 in the contested
+  middle), dips at 9–12 min then peaks in the final three minutes (pooled
+  1,640 → 2,365), and tail queues are >2:1 one-sided (pooled p50s; the
+  primary basis shows the same >2:1 pattern); off-cent quotes appear in
+  4.89% (m15) / 0.41% (m5) of leg-valid snapshots pooled (equal-window
+  primary 4.98% / 0.47%) — sub-cent levels were displayable and displayed
+  at those observations.
 
 ## Working rules
 

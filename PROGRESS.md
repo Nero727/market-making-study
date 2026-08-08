@@ -296,7 +296,17 @@ Last updated: 2026-08-05
   median within-cent) and is U-shaped in probability (~2,970/~3,010 at the
   extremes vs ~1,460 contested) with sell-the-favourite queue asymmetry;
   imbalance at best violently dispersed (±0.63 quartiles). Submitted as
-  QMS #23.
+  QMS #23. *(Initial UNAUDITED submission — several claims in this bullet
+  were subsequently REFUTED in the audit rounds and must not be cited:
+  "widenings are transient" was refuted at QMS #23 (45 UP / 35 DOWN m5
+  wide-median windows exist, max $0.05); the "market declined"/voluntary
+  one-cent inference was struck at #23/#24 (the measured statement is the
+  bounded sub-cent result in the report); depth does NOT grow
+  monotonically — it dips at 9–12 min then rises (1,676→1,640→2,365,
+  #23); and the ~2,970/~3,010 tail-depth figures were five-band-partition
+  artifacts superseded by the controlling seven-band values
+  (~7,513/~7,473, #24). The audited results are in the report at
+  research/01_Foundation/spread_depth/ and the arc bullets below.)*
 
 
 ## Current checkpoint

@@ -1,38 +1,44 @@
 """July-2026 m15 refresh of the market categorisation (drift check).
 
-Re-runs the task-1 window taxonomy on the July 5-30 2026 recorder_v2 raw
-tape, m15 markets ONLY (operator-scoped). The taxonomy itself is NOT
-reimplemented: `prob_band`, `tie_safe_crossings`, `window_features` and
-`categorise` are IMPORTED UNCHANGED from the QMS #10-approved
-`../categorise_markets.py`. Only the loader is new, because the input
-format changed:
+Revision 2 — applies the seven QMS #28 findings: the PRIMARY population is
+now the windows whose full lifetime lies inside ONE capture session (2,363);
+the eight session-edge windows are quarantined into a separately labelled
+diagnostics population and never enter the drift comparison (finding 1);
+the committed input-tape manifest and the March taxonomy blob are verified
+at runtime BEFORE any analysis, refusing on any mismatch (finding 3); the
+line census names what was scanned vs retained vs joined (finding 4).
 
-  March tape : sampler CSV, one BOOK row per second while capture ran.
-  July tape  : recorder_v2 event log (jsonl.gz), a PM_BOOK event only when
-               the book changes, plus BIN events (Binance top of book).
+PROVENANCE, stated precisely (finding 2): imported UNCHANGED from the
+QMS #10-approved ../categorise_markets.py (blob verified against a pinned
+sha256 before import): prob_band, tie_safe_crossings, window_features,
+categorise, DURATION, PROB_LABELS — i.e. the probability partition, the
+crossing rule, the 60 s carry semantics, the decision rule, every
+threshold, and the label precedence. NEWLY IMPLEMENTED HERE (audited in
+this module, not inherited): the recorder_v2 event parsing, the
+event-second snapshot construction (last event in a second wins), the
+in-window filter (window_ts <= int(t) <= window_ts + 900; int() of a
+positive epoch = floor, so a fractional second belongs to the second it
+started in), the two-sided-validity/midpoint bridge, the session census
+and the primary/edge population split, the BIN join, and the
+volatility-tercile bridge.
 
-Bridging rule (disclosed in the report): a "snapshot" here is a SECOND that
-contains at least one PM_BOOK event for the window's UP leg (last event in
-the second wins), so seconds without book activity have no row - exactly the
-gap situation the audited carry logic (hold capped at CARRY_CAP_S = 60 s)
-already handles. In-window filter, two-sided validity, mid construction and
-every threshold are the audited ones, byte-unchanged.
-
-No winner label exists on this tape, so the March label-consistency check
-has no July counterpart (reported as a limitation, not silently skipped).
+No winner label exists on this tape; the March label-consistency check has
+no July counterpart.
 
 Usage:
     python categorise_m15_july2026.py [--raw-dir "G:/Meine Ablage/recorder_v2_raw"]
 Outputs (next to this script):
-    outputs/windows_categorised_m15_july.csv   - one row per window
-    outputs/summary_july_m15.json              - headline numbers
-    outputs/capture_census.json                - sessions, gaps, missing windows
+    outputs/windows_categorised_m15_july.csv   - PRIMARY population only
+    outputs/edge_window_diagnostics.csv        - the session-edge windows
+    outputs/summary_july_m15.json              - headline numbers (primary)
+    outputs/capture_census.json                - sessions, gaps, populations
 """
 
 from __future__ import annotations
 
 import argparse
 import gzip
+import hashlib
 import importlib.util
 import json
 import math
@@ -43,26 +49,87 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-# ---------------------------------------------------------------------------
-# Import the audited taxonomy, unchanged, from the March module.
-# ---------------------------------------------------------------------------
 HERE = Path(__file__).resolve().parent
-MARCH = HERE.parent / "categorise_markets.py"
-spec = importlib.util.spec_from_file_location("categorise_markets", MARCH)
-march = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(march)
+MARCH_PATH = HERE.parent / "categorise_markets.py"
+MANIFEST_PATH = HERE / "outputs" / "input_tape_manifest.json"
+
+# The QMS #10-approved taxonomy blob (byte-equal to 59adaa1's copy; verified
+# by Sol in QMS #28). Import refuses if the file on disk differs.
+EXPECTED_TAXONOMY_SHA256 = \
+    "d4e295b063346ced2df542d8981ed0a4d9d1d8924f5a3714b3c7949c63a55ac3"
 
 MARKET = "m15"
-DUR = march.DURATION[MARKET]          # 900 s
+DUR = 900
 SLUG_TOKEN = b'"slug":"btc-updown-15m-'
 UP_TOKEN = b'"leg":"UP"'
 BIN_TOKEN = b'"src":"BIN"'
 FNAME_RE = re.compile(r"recorder_(\d+)_(\d{8})\.jsonl\.gz$")
 
+_march = None
+
+
+def sha256_file(p: Path) -> str:
+    h = hashlib.sha256()
+    with open(p, "rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def taxonomy(path: Path = MARCH_PATH,
+             expected_sha: str = EXPECTED_TAXONOMY_SHA256):
+    """Hash-gate the March module, then import it. Refuses on mismatch —
+    the drift comparison is meaningless against a modified taxonomy."""
+    global _march
+    if _march is not None:
+        return _march
+    actual = sha256_file(path)
+    if actual != expected_sha:
+        sys.exit(f"REFUSED: taxonomy module {path.name} sha256 {actual} != "
+                 f"pinned {expected_sha}")
+    spec = importlib.util.spec_from_file_location("categorise_markets", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    _march = mod
+    return mod
+
+
+def verify_input_tape(raw_dir: Path, manifest_path: Path = MANIFEST_PATH) -> dict:
+    """Verify the on-disk tape against the COMMITTED manifest: exact
+    recorder-file set, byte sizes, and sha256 values. Refuses on missing,
+    extra, or changed files. Distinct from manifest CREATION
+    (make_input_manifest.py). Scope = recorder_*.jsonl.gz + the producer's
+    MANIFEST.txt, exactly as pinned."""
+    man = json.loads(manifest_path.read_text(encoding="utf-8"))
+    pinned = {e["name"]: e for e in man["files"]}
+    on_disk = {p.name for p in raw_dir.glob("recorder_*.jsonl.gz")}
+    on_disk |= {"MANIFEST.txt"} if (raw_dir / "MANIFEST.txt").exists() else set()
+
+    problems = []
+    missing = sorted(set(pinned) - on_disk)
+    extra = sorted(on_disk - set(pinned))
+    problems += [f"missing pinned file: {n}" for n in missing]
+    problems += [f"extra unpinned file: {n}" for n in extra]
+    for name, e in sorted(pinned.items()):
+        if name in missing:
+            continue
+        p = raw_dir / name
+        size = p.stat().st_size
+        if size != e["bytes"]:
+            problems.append(f"size mismatch {name}: {size} != {e['bytes']}")
+            continue
+        h = sha256_file(p)
+        if h != e["sha256"]:
+            problems.append(f"sha256 mismatch {name}: {h} != {e['sha256']}")
+    if problems:
+        sys.exit("REFUSED: input tape does not match the committed manifest "
+                 f"({len(problems)} problem(s)):\n  " + "\n  ".join(problems))
+    return man
+
 
 def two_sided_mid(bid, ask):
-    """The audited validity rule (load_snapshots step): both sides present,
-    bid > 0, ask < 1, bid <= ask -> (mid, spread); else (nan, nan)."""
+    """The audited validity rule (March load_snapshots step): both sides
+    present, bid > 0, ask < 1, bid <= ask -> (mid, spread); else NaN."""
     if bid is None or ask is None:
         return math.nan, math.nan
     if bid > 0 and ask < 1 and bid <= ask:
@@ -72,18 +139,21 @@ def two_sided_mid(bid, ask):
 
 def stream_tape(raw_dir: Path):
     """One pass over every recorder file, chronological (name sort =
-    session id then day, and session ids increase with time).
+    session id then day; session ids increase with time).
 
-    Returns:
-      books    : {window_ts: {abs_sec: (t, bid, ask)}}   last event per second
-      btc      : {abs_sec: (t, px)}                      last BIN event per second
-      sessions : {session_id: [first_t, last_t]}         observed span per session
-      counters : dict of line-census numbers for the report
+    Census semantics (QMS #28 finding 4): `*_decoded` counts JSON-decoded
+    events among byte-token-matched candidate lines — NOT events used in
+    features; lines without the m15-UP or BIN tokens are never decoded, so
+    `malformed_relevant_candidate_lines` covers candidates only.
+
+    Returns books {wts: {sec: (t, bid, ask)}}, window_sessions {wts: set},
+    btc {sec: (t, px)}, sessions {sid: [first_t, last_t]}, counters.
     """
     books: dict[int, dict[int, tuple]] = {}
+    window_sessions: dict[int, set] = {}
     btc: dict[int, tuple] = {}
     sessions: dict[int, list] = {}
-    n_lines = n_m15_up = n_bin = n_bad = n_outside = 0
+    n_lines = n_book = n_bin = n_bad = n_outside = 0
 
     files = sorted(raw_dir.glob("recorder_*.jsonl.gz"))
     if not files:
@@ -113,9 +183,9 @@ def stream_tape(raw_dir: Path):
                     if prev is None or t >= prev[0]:
                         btc[sec] = (t, ev["px"])
                     continue
-                n_m15_up += 1
+                n_book += 1
                 wts = ev["wts"]
-                # The audited in-window rule: window_ts <= ts <= window_ts+dur.
+                # in-window rule: window_ts <= int(t) <= window_ts + DUR
                 if not (wts <= sec <= wts + DUR):
                     n_outside += 1
                     continue
@@ -123,20 +193,149 @@ def stream_tape(raw_dir: Path):
                 prev = w.get(sec)
                 if prev is None or t >= prev[0]:
                     w[sec] = (t, ev.get("bid"), ev.get("ask"))
-    counters = {"lines_total": n_lines, "m15_up_book_events": n_m15_up,
-                "bin_events": n_bin, "bad_json_lines": n_bad,
-                "outside_window_events_dropped": n_outside}
-    return books, btc, sessions, counters
+                window_sessions.setdefault(wts, set()).add(session)
+    counters = {
+        "lines_scanned": n_lines,
+        "m15_up_book_events_decoded": n_book,
+        "bin_events_decoded": n_bin,
+        "malformed_relevant_candidate_lines": n_bad,
+        "outside_window_book_events_dropped": n_outside,
+    }
+    return books, window_sessions, btc, sessions, counters
 
 
-def window_frame(secs: dict[int, tuple], btc: dict[int, tuple]) -> pd.DataFrame:
-    """Shape one window's per-second events into the exact frame the audited
-    window_features() expects: columns ts, mid, spread, btc, sorted by ts."""
+def expected_windows(sessions: dict) -> set:
+    """Windows whose FULL [wts, wts+DUR] lifetime lies inside one observed
+    session span — the ruled primary population (QMS #28 finding 1)."""
+    exp = set()
+    for lo, hi in sessions.values():
+        w0 = math.ceil(lo / DUR) * DUR
+        while w0 + DUR <= hi:
+            exp.add(w0)
+            w0 += DUR
+    return exp
+
+
+def window_frame(secs: dict, btc: dict) -> tuple[pd.DataFrame, int]:
+    """Shape one window's per-second events into the exact frame the
+    audited window_features() expects (ts/mid/spread/btc, sorted by ts).
+    Also returns how many retained seconds joined a same-second BIN price."""
     ts = np.array(sorted(secs), dtype=np.int64)
     mids, spreads = zip(*(two_sided_mid(secs[s][1], secs[s][2]) for s in ts))
     px = [btc[s][1] if s in btc else math.nan for s in ts]
+    joined = sum(1 for s in ts if s in btc)
     return pd.DataFrame({"ts": ts, "mid": mids, "spread": spreads,
-                         "btc": px})
+                         "btc": px}), joined
+
+
+def categorise_windows(books, window_sessions, btc, expected) -> tuple:
+    """Audited features + labels for every window with data, split into the
+    PRIMARY population (fully inside one session) and the session-EDGE
+    diagnostics population. Vol terciles are computed on the primary only."""
+    march = taxonomy()
+    rows, bin_joined = [], 0
+    for wts in sorted(books):
+        g, joined = window_frame(books[wts], btc)
+        bin_joined += joined
+        row = march.window_features(g, MARKET, wts)
+        row["n_sessions_contributing"] = len(window_sessions[wts])
+        rows.append(row)
+    win = pd.DataFrame(rows)
+    win["category"] = win.apply(march.categorise, axis=1)
+    win["implied_winner"] = np.select(
+        [win.final_mid > 0.5, win.final_mid < 0.5], ["UP", "DOWN"],
+        default="TIED")
+
+    primary = win[win.window_ts.isin(expected)].copy()
+    edge = win[~win.window_ts.isin(expected)].copy()
+
+    primary["vol_tercile"] = ""
+    sel = primary.btc_vol_1s.notna()
+    if sel.any():
+        q1, q2 = primary.loc[sel, "btc_vol_1s"].quantile([1 / 3, 2 / 3])
+        primary.loc[sel, "vol_tercile"] = np.select(
+            [primary.loc[sel, "btc_vol_1s"] <= q1,
+             primary.loc[sel, "btc_vol_1s"] <= q2],
+            ["low", "mid"], default="high")
+    return primary, edge, bin_joined
+
+
+def run_analysis(raw_dir: Path, manifest_path: Path = MANIFEST_PATH,
+                 march_path: Path = MARCH_PATH,
+                 expected_sha: str = EXPECTED_TAXONOMY_SHA256) -> dict:
+    """The full pipeline: verify pins -> stream -> census -> split ->
+    features/labels. Returns everything main() writes, for testability."""
+    verify_input_tape(raw_dir, manifest_path)
+    taxonomy(march_path, expected_sha)
+
+    print("step 1: streaming the recorder tape (m15 UP books + BIN) ...")
+    books, window_sessions, btc, sessions, counters = stream_tape(raw_dir)
+    counters["snapshot_seconds_retained"] = sum(len(v) for v in books.values())
+    counters["bin_price_seconds_captured"] = len(btc)
+    counters["semantics_note"] = (
+        "*_decoded = JSON-decoded events among byte-token-matched candidate "
+        "lines, NOT events used in features; snapshot_seconds_retained and "
+        "snapshot_seconds_bin_joined count PER-WINDOW seconds - under the "
+        "inclusive in-window rule a boundary second belongs to two adjacent "
+        "windows, so bin_joined can exceed bin_price_seconds_captured "
+        "(distinct wall-clock seconds)")
+
+    expected = expected_windows(sessions)
+    present = set(books)
+    missing = sorted(expected - present)
+
+    print("step 2: audited per-window features + labels ...")
+    primary, edge, joined = categorise_windows(
+        books, window_sessions, btc, expected)
+    counters["snapshot_seconds_bin_joined"] = joined
+
+    dec = primary.decision_frac.dropna()
+    march = taxonomy()
+    summary = {
+        "population_rule": "PRIMARY = windows whose full [wts, wts+900] lies "
+                           "inside one capture session (QMS #28 ruling); "
+                           "session-edge windows are diagnostics only",
+        "windows_primary": int(len(primary)),
+        "windows_edge_diagnostics": int(len(edge)),
+        "windows_with_no_data": len(missing),
+        "categories": primary.category.value_counts().to_dict(),
+        "category_pct": (primary.category.value_counts(normalize=True) * 100)
+        .round(1).to_dict(),
+        "middle_heavy_windows": int(primary.middle_heavy.sum()),
+        "middle_heavy_decomposition":
+            primary[primary.middle_heavy].category.value_counts().to_dict(),
+        "median_coverage": round(float(primary.coverage.median()), 3),
+        "median_valid_state_share":
+            round(float(primary.valid_state_share_of_window.median()), 3),
+        "median_updates_per_min":
+            round(float(primary.updates_per_min.median()), 1),
+        "median_spread": float(primary.median_spread.median()),
+        "decision_defined_windows": int(len(dec)),
+        "median_decision_frac": round(float(dec.median()), 3) if len(dec) else None,
+        "mean_crossings_05": round(float(primary.crossings_05.mean()), 2),
+        "time_share_means_pct": {
+            lbl: round(float(primary[f"time_share_{lbl}"].mean()) * 100, 1)
+            for lbl in march.PROB_LABELS},
+        "category_by_vol": {
+            t: primary[primary.vol_tercile == t].category.value_counts().to_dict()
+            for t in ("low", "mid", "high")},
+        "implied_winner_counts": primary.implied_winner.value_counts().to_dict(),
+        "line_census": counters,
+        "pins_verified": {"input_tape_manifest": True,
+                          "taxonomy_sha256": expected_sha},
+    }
+    census = {
+        "sessions": {str(s): {"first_t": lo, "last_t": hi,
+                              "span_hours": round((hi - lo) / 3600, 2)}
+                     for s, (lo, hi) in sorted(sessions.items())},
+        "expected_full_session_windows": len(expected),
+        "primary_windows_with_data": int(len(primary)),
+        "edge_windows_with_data": int(len(edge)),
+        "missing_window_ts": missing,
+        "edge_window_ts": sorted(int(w) for w in edge.window_ts),
+    }
+    return {"summary": summary, "census": census,
+            "primary": primary, "edge": edge}
 
 
 def main() -> None:
@@ -144,108 +343,37 @@ def main() -> None:
     ap.add_argument("--raw-dir", default=r"G:\Meine Ablage\recorder_v2_raw")
     args = ap.parse_args()
 
-    print("step 1: streaming the recorder tape (m15 UP books + BIN) ...")
-    books, btc, sessions, counters = stream_tape(Path(args.raw_dir))
-    kept = sum(len(v) for v in books.values())
-    print(f"step 1: {kept:,} per-second snapshots kept across "
-          f"{len(books):,} m15 windows "
-          f"({counters['outside_window_events_dropped']:,} outside-window "
-          f"events dropped, {counters['bad_json_lines']} bad lines)")
-
-    # --- expected-window census (which m15 windows COULD the tape contain?) --
-    # A window counts as expected if its full [wts, wts+900] lies inside one
-    # observed session span; windows in capture gaps are listed as missing.
-    expected = set()
-    for lo, hi in sessions.values():
-        w0 = math.ceil(lo / DUR) * DUR
-        while w0 + DUR <= hi:
-            expected.add(w0)
-            w0 += DUR
-    present = set(books)
-    missing = sorted(expected - present)
-
-    print("step 2: audited per-window features + labels ...")
-    rows = []
-    for wts in sorted(books):
-        g = window_frame(books[wts], btc)
-        rows.append(march.window_features(g, MARKET, wts))
-    win = pd.DataFrame(rows)
-    win["category"] = win.apply(march.categorise, axis=1)
-
-    # Volatility terciles exactly as the audited main() builds them,
-    # restricted to this market's windows with a vol number.
-    win["vol_tercile"] = ""
-    sel = win.btc_vol_1s.notna()
-    if sel.any():
-        q1, q2 = win.loc[sel, "btc_vol_1s"].quantile([1 / 3, 2 / 3])
-        win.loc[sel, "vol_tercile"] = np.select(
-            [win.loc[sel, "btc_vol_1s"] <= q1, win.loc[sel, "btc_vol_1s"] <= q2],
-            ["low", "mid"], default="high")
-
-    # No winner label on this tape; keep only our own implied side.
-    win["implied_winner"] = np.select(
-        [win.final_mid > 0.5, win.final_mid < 0.5], ["UP", "DOWN"], default="TIED")
+    print("step 0: verifying input-tape manifest + taxonomy pin ...")
+    res = run_analysis(Path(args.raw_dir))
 
     out_dir = HERE / "outputs"
     out_dir.mkdir(exist_ok=True)
-    win.to_csv(out_dir / "windows_categorised_m15_july.csv", index=False)
-
-    dec = win.decision_frac.dropna()
-    summary = {
-        "windows": int(len(win)),
-        "expected_windows_in_capture": len(expected),
-        "windows_with_no_data": len(missing),
-        "categories": win.category.value_counts().to_dict(),
-        "category_pct": (win.category.value_counts(normalize=True) * 100)
-        .round(1).to_dict(),
-        "middle_heavy_windows": int(win.middle_heavy.sum()),
-        "median_coverage": round(float(win.coverage.median()), 3),
-        "median_valid_state_share":
-            round(float(win.valid_state_share_of_window.median()), 3),
-        "median_updates_per_min": round(float(win.updates_per_min.median()), 1),
-        "median_spread": float(win.median_spread.median()),
-        "decision_defined_windows": int(len(dec)),
-        "median_decision_frac": round(float(dec.median()), 3) if len(dec) else None,
-        "mean_crossings_05": round(float(win.crossings_05.mean()), 2),
-        "time_share_means_pct": {
-            lbl: round(float(win[f"time_share_{lbl}"].mean()) * 100, 1)
-            for lbl in march.PROB_LABELS},
-        "category_by_vol": {
-            t: win[win.vol_tercile == t].category.value_counts().to_dict()
-            for t in ("low", "mid", "high")},
-        "implied_winner_counts": win.implied_winner.value_counts().to_dict(),
-        "line_census": counters,
-    }
+    res["primary"].to_csv(out_dir / "windows_categorised_m15_july.csv",
+                          index=False)
+    res["edge"].to_csv(out_dir / "edge_window_diagnostics.csv", index=False)
     with open(out_dir / "summary_july_m15.json", "w", encoding="utf-8") as fh:
-        json.dump(summary, fh, indent=2)
-
-    census = {
-        "sessions": {str(s): {"first_t": lo, "last_t": hi,
-                              "span_hours": round((hi - lo) / 3600, 2)}
-                     for s, (lo, hi) in sorted(sessions.items())},
-        "expected_windows": len(expected),
-        "windows_with_data": len(present & expected),
-        "windows_with_data_outside_expected": len(present - expected),
-        "missing_window_ts": missing,
-    }
+        json.dump(res["summary"], fh, indent=2)
     with open(out_dir / "capture_census.json", "w", encoding="utf-8") as fh:
-        json.dump(census, fh, indent=2)
+        json.dump(res["census"], fh, indent=2)
 
-    print(f"\n=== m15 July 2026: {summary['windows']} windows "
-          f"({summary['expected_windows_in_capture']} expected in capture, "
-          f"{summary['windows_with_no_data']} missing) ===")
-    print("categories :", summary["categories"])
-    print("category % :", summary["category_pct"])
-    print("middle-heavy (precedence-free):", summary["middle_heavy_windows"])
-    print("median coverage:", summary["median_coverage"],
-          "| valid-state share:", summary["median_valid_state_share"],
-          "| updates/min:", summary["median_updates_per_min"],
-          "| median spread:", summary["median_spread"])
-    print(f"decision defined in {summary['decision_defined_windows']},"
-          f" median point {summary['median_decision_frac']}"
-          f" | mean tie-safe crossings {summary['mean_crossings_05']}")
-    print("avg time share per band %:", summary["time_share_means_pct"])
-    print("category by vol tercile:", summary["category_by_vol"])
+    s = res["summary"]
+    print(f"\n=== m15 July 2026 PRIMARY: {s['windows_primary']} windows "
+          f"({s['windows_edge_diagnostics']} edge diagnostics, "
+          f"{s['windows_with_no_data']} missing) ===")
+    print("categories :", s["categories"])
+    print("category % :", s["category_pct"])
+    print("middle-heavy:", s["middle_heavy_windows"],
+          s["middle_heavy_decomposition"])
+    print("median coverage:", s["median_coverage"],
+          "| valid-state share:", s["median_valid_state_share"],
+          "| updates/min:", s["median_updates_per_min"],
+          "| median spread:", s["median_spread"])
+    print(f"decision defined in {s['decision_defined_windows']},"
+          f" median point {s['median_decision_frac']}"
+          f" | mean tie-safe crossings {s['mean_crossings_05']}")
+    print("avg time share per band %:", s["time_share_means_pct"])
+    print("category by vol tercile:", s["category_by_vol"])
+    print("line census:", s["line_census"])
     print("\nwrote", out_dir / "summary_july_m15.json")
 
 
