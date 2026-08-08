@@ -1,0 +1,65 @@
+{
+  "windows": 2371,
+  "expected_windows_in_capture": 2363,
+  "windows_with_no_data": 0,
+  "categories": {
+    "WHIPSAW": 1471,
+    "EARLY_DECIDED": 645,
+    "LATE_DECIDED": 245,
+    "CONTESTED": 7,
+    "THIN_DATA": 3
+  },
+  "category_pct": {
+    "WHIPSAW": 62.0,
+    "EARLY_DECIDED": 27.2,
+    "LATE_DECIDED": 10.3,
+    "CONTESTED": 0.3,
+    "THIN_DATA": 0.1
+  },
+  "middle_heavy_windows": 175,
+  "median_coverage": 1.0,
+  "median_valid_state_share": 0.966,
+  "median_updates_per_min": 60.0,
+  "median_spread": 0.010000000000000009,
+  "decision_defined_windows": 2350,
+  "median_decision_frac": 0.595,
+  "mean_crossings_05": 6.69,
+  "time_share_means_pct": {
+    "le0.20": 20.8,
+    "0.20-0.40": 18.3,
+    "0.40-0.60": 24.4,
+    "0.60-0.80": 16.6,
+    "ge0.80": 19.9
+  },
+  "category_by_vol": {
+    "low": {
+      "WHIPSAW": 443,
+      "EARLY_DECIDED": 227,
+      "LATE_DECIDED": 115,
+      "CONTESTED": 4
+    },
+    "mid": {
+      "WHIPSAW": 505,
+      "EARLY_DECIDED": 205,
+      "LATE_DECIDED": 76,
+      "CONTESTED": 3
+    },
+    "high": {
+      "WHIPSAW": 523,
+      "EARLY_DECIDED": 213,
+      "LATE_DECIDED": 54
+    }
+  },
+  "implied_winner_counts": {
+    "DOWN": 1189,
+    "UP": 1181,
+    "TIED": 1
+  },
+  "line_census": {
+    "lines_total": 58080354,
+    "m15_up_book_events": 16734064,
+    "bin_events": 18073025,
+    "bad_json_lines": 0,
+    "outside_window_events_dropped": 650828
+  }
+}
