@@ -738,6 +738,33 @@ def test_july_taxonomy_crlf_checkout_accepted(tmp_path):
         july._march = None
 
 
+def test_july_duration_mismatch_refused(tmp_path):
+    """QMS #30 f2 — a taxonomy whose DURATION['m15'] differs from the
+    loader's DUR must be refused by run_analysis BEFORE any processing,
+    even when its hash pin matches (temp copy pinned by its own LF hash)."""
+    raw = tmp_path / "raw"
+    make_tape(raw, 111, "20260701",
+              [_bin(899.0), _book(905.0, 900), _bin(1801.0)])
+    (raw / "MANIFEST.txt").write_text("producer stub\n", encoding="utf-8")
+    man = tmp_path / "manifest.json"
+    mim.main(["--raw-dir", str(raw), "--out", str(man)])
+
+    src = (HERE.parent / "market_categorisation/categorise_markets.py")
+    original = src.read_bytes().replace(b"\r\n", b"\n")
+    mutated = original.replace(b'"m15": 900', b'"m15": 901')
+    assert mutated != original and b'"m15": 901' in mutated   # mutation real
+    bad = tmp_path / "categorise_markets.py"
+    bad.write_bytes(mutated)
+
+    july._march = None
+    try:
+        with pytest.raises(SystemExit, match="DURATION"):
+            july.run_analysis(raw, manifest_path=man, march_path=bad,
+                              expected_sha=july.sha256_lf(bad))
+    finally:
+        july._march = None
+
+
 def test_july_primary_refuses_overlapping_sessions(tmp_path):
     """QMS #29 f1 — an expected full-session window that received events
     from MORE than one session (overlapping captures) must refuse, never

@@ -1,12 +1,19 @@
 """July-2026 m15 refresh of the market categorisation (drift check).
 
-Revision 2 — applies the seven QMS #28 findings: the PRIMARY population is
-now the windows whose full lifetime lies inside ONE capture session (2,363);
-the eight session-edge windows are quarantined into a separately labelled
-diagnostics population and never enter the drift comparison (finding 1);
-the committed input-tape manifest and the March taxonomy blob are verified
-at runtime BEFORE any analysis, refusing on any mismatch (finding 3); the
-line census names what was scanned vs retained vs joined (finding 4).
+Revision 3 — applies the six QMS #29 findings: corrected edge-window
+session counts (n_sessions_contributing = 3 on the restart-spanning
+windows, the momentary stub being the third contributor) plus an ENFORCED
+single-session primary invariant; the taxonomy pin verified on EVERY call
+over canonical-LF bytes (post-load mutation refused, unchanged CRLF
+checkout accepted); the loader duration asserted equal to the imported
+DURATION before processing; creator-docstring, report-interpretation, and
+TASKS-qualification corrections. On top of revision 2's seven QMS #28
+findings: the PRIMARY population is the windows whose full lifetime lies
+inside ONE capture session (2,363); the eight session-edge windows are
+quarantined into a separately labelled diagnostics population and never
+enter the drift comparison; the committed input-tape manifest is verified
+at runtime BEFORE any analysis, refusing on any mismatch; the line census
+names what was scanned vs retained vs joined.
 
 PROVENANCE, stated precisely (finding 2): imported UNCHANGED from the
 QMS #10-approved ../categorise_markets.py (blob verified against a pinned
