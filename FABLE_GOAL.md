@@ -33,7 +33,9 @@ Sequence:
    counts from the artifacts themselves, and inventory the columns each metric
    family can honestly use. Output: a committed audit note.
 2. **Measurement specification** — versioned spec defining every factsheet metric
-   (formula, inputs, exclusions, output format) for `m5` and `m15` separately.
+   (formula, inputs, exclusions, output format) for `m15` (contract v0.7
+   predates the m15-only scope and spans both markets; an audited m15
+   amendment is pending).
    Reviewed by Sol before implementation is locked.
 3. **Implementation** — deterministic scripts + tests producing the factsheet
    report and compact derived CSVs.

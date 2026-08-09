@@ -1,8 +1,8 @@
 # How the 15-minute BTC up/down market behaves — the categorisation, on both certified samples
 
-> **UNDER AUDIT.** Synthesis written 2026-08-09, submitted as QMS #33 per
-> the QMS #32-approved design. Do not cite or push before the verdict;
-> this banner is removed in the post-approval commit.
+> **UNDER AUDIT.** Synthesis written 2026-08-09; revision 2 submitted as
+> QMS #34 (QMS #33: REVISE, 6 findings). Do not cite or push before the
+> verdict; this banner is removed in the post-approval commit.
 
 *This is the **controlling categorisation report** for the study's
 m15-only scope (operator directive, 2026-08-08). It synthesises the two
@@ -10,11 +10,11 @@ certified samples — March 2–22 2026 and July 5–30 2026 — with the **July
 package as the most recent certified calibration** and March as the
 baseline. It contains **no new computation**: every number comes from the
 two certified output sets (presentation percentages re-derived from them
-directly, rounded to one decimal). The March report
-([MARKET_CATEGORISATION_2026-08-04.md](MARKET_CATEGORISATION_2026-08-04.md),
-which also covers m5) and the July refresh report
-([july2026_m15_refresh/…](july2026_m15_refresh/MARKET_CATEGORISATION_M15_JULY2026_2026-08-08.md))
-remain in place as the frozen historical artifacts.*
+directly, rounded to one decimal). Per operator directive (one report per
+task, 2026-08-09) this file is the study's single categorisation report:
+the original March report (which also covers m5) and the July refresh
+report are preserved in git history at their certification commits
+`59adaa1` and `c3ea7ec`, not as files in the tree.*
 
 **Provenance.** March package certified through QMS #8–#10 at `59adaa1`
 (outputs: [`outputs/`](outputs/), script
@@ -41,12 +41,12 @@ genuinely contested, or churning?
 
 | | **July 5–30 2026 (most recent)** | March 2–22 2026 (baseline) |
 |---|---|---|
-| Period | Jul 5 21:57 – Jul 30 16:15 UTC (24.8 days) | Mar 2–22 (~118 h segmented) |
+| Period | Jul 5 21:57 – Jul 30 16:15 UTC (24.8 days) | Mar 2–22 2026 (segmented sample) |
 | Instrument | recorder_v2 event log (event-driven) | sampler tape (one row/second) |
 | Population rule | **2,363 primary windows**: full lifetime inside one capture session, single-session contribution enforced; 8 session-edge windows quarantined as diagnostics | 478 windows recorded; 10 without book data excluded → **468 analysed** |
 | Snapshot construction | a second containing ≥1 m15 UP book event (last event in the second wins) | one sampled row per second |
 | BTC source | recorder BIN events (Binance top-of-book) | the tape's own BTC column |
-| Excluded windows | 0 missing in-capture; 8 edge (diagnostics only) | 10 no-data; 2 THIN_DATA labelled |
+| Window accounting | 0 missing in-capture; 8 edge windows quarantined (diagnostics only) | 10 no-book windows excluded; 2 windows included and labelled THIN_DATA |
 | Outputs | `july2026_m15_refresh/outputs/` | `outputs/` (m15 files) |
 | Certification | QMS #31 at `c3ea7ec` | QMS #10 at `59adaa1` |
 | Phase-7 forward status | **SPENT** (released for descriptive use 2026-08-08) | spent (historical/calibration) |
@@ -91,7 +91,7 @@ sides at least four times; almost nothing parks at 50/50** — of the 172
 windows that spend half their valid time near the middle, 165 are churning
 (WHIPSAW) and only 7 are CONTESTED. The probability spends about a quarter
 of its time in the 0.40–0.60 band, and the median quoted spread sits at
-one cent — ten times the 0.001 price grid — in both samples.
+one cent in both samples (the venue's configured tick remains [open]).
 
 Between the samples, two quantities moved (a **descriptive comparison
 between two certified samples under two instruments** — not causal drift,
@@ -113,8 +113,11 @@ after which the probability is never again observed in the middle band.
 | windows with a defined decision point | 2,345 (99.2%) | 452 (96.6%) |
 | median decision point (0 = open, 1 = close) | **0.596** | 0.626 |
 
-The market is typically undecided until roughly **60% of the window** has
-passed — slightly earlier in July than in March.
+The median decision point sits just before **60% of the window** —
+slightly earlier in July than in March — under the stated observed-path
+rule: the metric marks the first terminal observation after the last
+observed middle-band state, and it does **not** establish that the market
+was continuously undecided (or competitive) before that point.
 
 ## 6. The volatility association — half replicates
 
@@ -141,8 +144,9 @@ against nothing).
 ## 8. What this hands to the rest of the study
 
 - The factsheet and spread/depth work inherit a churning, late-deciding
-  m15 market whose price of liquidity is pinned at one cent — the "what
-  does the cent compensate" question (task 5) and the depth follow-ups.
+  m15 market whose median and modal quoted spread is one cent while
+  displayed quantity varies — the "what does the cent compensate"
+  question (task 5) and the depth follow-ups.
 - Crossing intensity and decision timing must be calibrated on the July
   values (§4–§5).
 - The July recorder tape was *sampled to contain* both-leg ladders up to
@@ -153,8 +157,8 @@ against nothing).
 ## 9. Honesty box
 
 - **Scope:** this controlling report is strictly m15 (operator directive
-  2026-08-08). The March artifact retains the m5 results historically;
-  no m5 quantity is quoted here.
+  2026-08-08). The m5 results live in the archived March report,
+  preserved in git history at `59adaa1`; no m5 quantity is quoted here.
 - Everything is snapshot-based (~1 s cadence in both instruments);
   probability = the UP-leg mid; time shares are shares of valid state
   time with per-window denominators in the certified CSVs.

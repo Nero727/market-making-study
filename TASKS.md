@@ -13,7 +13,7 @@ package. Status: ✅ done & audited · 🔨 in progress · 🗓 planned.*
 
 | # | Task | Reading | Outcome | Status |
 |---|---|---|---|---|
-| 1 | Market categorisation — how do the m15 windows behave? | Harris chs. 1–10 | [Controlling report — both certified samples](research/01_Foundation/market_categorisation/MARKET_CATEGORISATION_M15_2026-08-09.md) · scripts: [March](research/01_Foundation/market_categorisation/categorise_markets.py) / [July](research/01_Foundation/market_categorisation/july2026_m15_refresh/categorise_m15_july2026.py) · historical: [March report](research/01_Foundation/market_categorisation/MARKET_CATEGORISATION_2026-08-04.md) · [July report](research/01_Foundation/market_categorisation/july2026_m15_refresh/MARKET_CATEGORISATION_M15_JULY2026_2026-08-08.md) | ✅ *(supporting result for task 4)* |
+| 1 | Market categorisation — how do the m15 windows behave? | Harris chs. 1–10 | [Report](research/01_Foundation/market_categorisation/MARKET_CATEGORISATION_M15_2026-08-09.md) · [scripts](research/01_Foundation/market_categorisation/) | ✅ *(supporting result for task 4)* |
 | 2 | Market-structure characterisation — what kind of market is this? (CLOB, session, fees, participants, MM feasibility) | Harris chs. 3–7 | [Report](research/01_Foundation/market_structure/MARKET_STRUCTURE_2026-08-05.md) · [scripts](research/01_Foundation/market_structure/) | ✅ *(supporting result for task 4)* |
 | 3 | Factsheet measurement contract — frozen metric definitions, manifests, input pins | Harris chs. 1–10 (method) | [Spec v0.7 (controlling)](research/01_Foundation/measurement_contract/FACTSHEET_SPEC_V0_7_2026-08-05.md) · [manifests](research/01_Foundation/measurement_contract/) | ✅ |
 | 4 | **m15 market factsheet** — the Phase-1 deliverable: tested pipeline + versioned report of spreads, depth, staleness, missingness, wallet economics *(contract v0.7 spans m5+m15; an audited m15 scope amendment is required before implementation continues)* | Harris first-pass selections (chs. 1–2, 4–6, 8–10, 13–14, 19, 21, 27) | first implementation slice = task 5 | 🔨 in progress |
@@ -36,8 +36,8 @@ package. Status: ✅ done & audited · 🔨 in progress · 🗓 planned.*
   baseline): a churning market — WHIPSAW 62.1% of the 2,363 July windows
   (63.5% of 468 in March) with mean true side-changes 6.71 (8.09);
   middle-heavy windows are 7.3% (8.3%) and overwhelmingly churning, not
-  parked; median decision point 0.596 (0.626) — undecided until ~60% of
-  the window; median quoted spread $0.01 in both samples; the March
+  parked; median decision point 0.596 (0.626) under the observed-path
+  decision rule; median quoted spread $0.01 in both samples; the March
   volatility→earlier-decisions association only half-replicated in July
   (falling LATE_DECIDED yes, rising EARLY_DECIDED no).
 - *Task 2*: a hybrid CLOB with no designated dealer; maker-free fees with a
@@ -52,7 +52,7 @@ package. Status: ✅ done & audited · 🔨 in progress · 🗓 planned.*
   median quoted spread is $0.01 in every cut (both legs, all
   TTR/probability/volatility/category groups, on both the equal-window
   primary and pooled bases); spread tails are thin (>2-cent snapshot
-  share 2.0%) — the risk lives in quantity: within-a-cent depth is
+  share 2.0%) while displayed quantity varies sharply: within-a-cent depth is
   U-shaped ~5:1 across the seven probability bands (pooled medians: tails
   ~7,513 / ~7,473 vs ~1,449–1,476 in the contested middle), dips at 9–12
   min then peaks in the final three minutes (pooled 1,640 → 2,365), and

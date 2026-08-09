@@ -96,7 +96,7 @@ Skim exchange-history, clearing, and institutional-plumbing chapters initially. 
 
 ### Deliverable: market factsheet
 
-Produce a versioned report for `m5` and `m15` separately:
+Produce a versioned report for `m15`:
 
 - spread and depth distributions;
 - tick-size binding frequency;
@@ -126,7 +126,6 @@ For every target-wallet fill, calculate signed markouts at several event-time an
 - probability;
 - spread and displayed depth;
 - time to resolution;
-- `m5` versus `m15`;
 - BTC return and volatility;
 - whether the fill occurred near a sharp book move.
 
@@ -189,7 +188,6 @@ Attribute P&L separately to:
 
 Reproduce an OFI-style relationship separately by:
 
-- `m5` and `m15`;
 - time-to-resolution bucket;
 - probability bucket;
 - spread/depth regime;
