@@ -320,6 +320,33 @@ Last updated: 2026-08-05
   two drifts (mean crossings 8.09 → 6.71; median decision 0.626 → 0.596)
   and a half-replicated volatility association (LATE-falls replicates;
   EARLY-rises does not). Banner removed; pushed.
+- 2026-08-08/09 — Operator directives: the study is **m15-only** (stated
+  twice; AGENTS/FABLE_GOAL/plan/TASKS now carry the scope rule), and task
+  1's answer must be based on the most recent data in **one combined
+  report** ("one simple report per task — simple, not complicated").
+- 2026-08-09 — QMS #32 (design review, per collaborative mode): **APPROVE
+  WITH BINDING AMENDMENTS** — controlling m15 synthesis named
+  MARKET_CATEGORISATION_M15_2026-08-09.md, July primary / March baseline,
+  sample-boundary table, "most recent certified sample" language, banner
+  supersession, wider m15 doc sync, and a flag: contract v0.7's
+  ["m5","m15"] market axis is incompatible with the m15-only scope — a
+  separately audited amendment is required before factsheet
+  implementation (NOT bundled).
+- 2026-08-09 — QMS #33 (synthesis package at 45de12a): **REVISE, 6
+  findings** — frozen-artifact wording; the observed-path decision caveat
+  had been dropped (a previously rejected interpretation returning); two
+  boundary-table errors (the "~118 h" figure was imported from the wrong
+  context; the two March THIN windows are included, not excluded); three
+  overclaims (price-of-liquidity, risk-lives-in-quantity, the tick-grid
+  multiple); four live m5 prescriptions still active; and my dispatch
+  pinned a stale PROGRESS hash (typed from an earlier derivation — Sol's
+  re-derived hash confirmed correct).
+- 2026-08-09 — 🏁 **QMS #34: APPROVE, no findings** — synthesis revision
+  2 (6998806) certified: all six findings closed AND the operator's
+  one-report-per-task consolidation ratified as provenance-safe — the
+  March and July categorisation reports are deleted from the tree, their
+  certified blobs permanently retrievable at 59adaa1 / c3ea7ec; TASKS
+  row 1 = Report · scripts. Banner removed; pushed.
 - 2026-08-06 — 🏁 **QMS #22: APPROVE** — regression suite (16 tests, both
   invocation modes reproduced by the reviewer) pushed at 762dfe8. The
   audit-found code/output defects of QMS #5/#8/#11/#12 are now permanently

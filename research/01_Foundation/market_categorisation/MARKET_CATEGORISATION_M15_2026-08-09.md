@@ -1,9 +1,5 @@
 # How the 15-minute BTC up/down market behaves — the categorisation, on both certified samples
 
-> **UNDER AUDIT.** Synthesis written 2026-08-09; revision 2 submitted as
-> QMS #34 (QMS #33: REVISE, 6 findings). Do not cite or push before the
-> verdict; this banner is removed in the post-approval commit.
-
 *This is the **controlling categorisation report** for the study's
 m15-only scope (operator directive, 2026-08-08). It synthesises the two
 certified samples — March 2–22 2026 and July 5–30 2026 — with the **July
