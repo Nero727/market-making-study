@@ -1,5 +1,10 @@
 # Did the market change? The m15 taxonomy re-run on July 2026 data
 
+> Superseded as the controlling synthesis by
+> [../MARKET_CATEGORISATION_M15_2026-08-09.md](../MARKET_CATEGORISATION_M15_2026-08-09.md).
+> Retained as a historical report; its original certified blob is preserved
+> at commit `c3ea7ec` (QMS #31).
+
 *A drift check, not a redo: the March categorisation
 ([report](../MARKET_CATEGORISATION_2026-08-04.md), approved QMS #10) stands
 untouched. This companion re-runs the **same frozen taxonomy** on the July

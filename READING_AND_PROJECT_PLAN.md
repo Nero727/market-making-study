@@ -1,6 +1,13 @@
 # Quant Trading and Market Making: Reading and Project Plan
 
-Updated: 2026-08-05
+Updated: 2026-08-09
+
+> **Scope amendment (operator directive, 2026-08-08): the study is
+> m15-only.** Every deliverable prescription below that says "for `m5`
+> and `m15` separately" (or lists both markets as an analysis axis) reads
+> as **m15-only** for all new work, unless the operator explicitly
+> reopens scope. Historical data descriptions and certified artifacts
+> retain their m5 content.
 
 ## Objective
 

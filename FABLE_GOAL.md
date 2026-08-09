@@ -11,6 +11,16 @@ conclusions. Update `PROGRESS.md`. Work only in this repository (originally
 "the Fable branch"; single-checkout `main` since 2026-08-04); do not push,
 merge, or begin live trading without operator approval.
 
+## Scope (operator directive, 2026-08-08)
+
+Effective 2026-08-08 the study is **m15-only**: all new analysis,
+implementation, synthesis, and controlling navigation target the 15-minute
+market exclusively unless the operator explicitly reopens scope. Where this
+document or the plan says "for `m5` and `m15` separately", read m15-only
+going forward; contract v0.7 (which spans both markets) remains controlling
+for metric definitions until a separately audited m15 scope amendment
+lands. Historical certified artifacts retain their m5 content.
+
 ## Current milestone: Phase 1 — market factsheet
 
 Working copy: this repository (`Quant_Market_Making_Study`, single checkout,

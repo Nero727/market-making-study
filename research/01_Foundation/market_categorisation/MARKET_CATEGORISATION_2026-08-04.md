@@ -1,5 +1,10 @@
 # How the BTC up/down markets actually behave — a first categorisation
 
+> Superseded as the controlling synthesis by
+> [MARKET_CATEGORISATION_M15_2026-08-09.md](MARKET_CATEGORISATION_M15_2026-08-09.md).
+> Retained as a historical report (including the m5 results); its original
+> certified blob is preserved at commit `59adaa1` (QMS #10).
+
 *2026-08-04, revision 2 — corrected after the QMS #8 audit (tie-safe crossing
 counting, explicit probability partition, final-snapshot carry, usable-snapshot
 gating, and tightened claims). Everything here was computed by

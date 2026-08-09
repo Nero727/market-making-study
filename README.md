@@ -12,10 +12,13 @@ analysis rows link self-contained MD reports with rerunnable scripts beside
 them; the measurement-contract row links its approved specification and
 manifests.
 
-Current state: Harris chapters 1–10 read (next: 13–14); two audited
-analyses published (market categorisation; market structure); the factsheet
-measurement contract approved at v0.7; the factsheet implementation is in
-progress, starting with the spread & depth study.
+Current state: **the study is m15-only** (operator directive 2026-08-08;
+historical artifacts retain their m5 content). Harris chapters 1–10 read
+(next: 13–14). Audited analyses published: m15 market categorisation
+(synthesised over the March and July 2026 certified samples), market
+structure, and the spread & depth study. The factsheet measurement
+contract is approved at v0.7; an audited m15 scope amendment is required
+before factsheet implementation continues.
 
 Supporting files: [READING_AND_PROJECT_PLAN.md](READING_AND_PROJECT_PLAN.md)
 (the curriculum) and [PROGRESS.md](PROGRESS.md) (the working log).

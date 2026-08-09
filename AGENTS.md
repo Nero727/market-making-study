@@ -14,6 +14,13 @@ inside a task without explicit operator approval recorded in Git.
 
 Only one write-capable agent session works in this checkout at a time.
 
+## Scope (operator directive, 2026-08-08)
+
+Effective 2026-08-08, all new analysis, implementation, synthesis, and
+controlling navigation are **m15-only** unless the operator explicitly
+reopens scope. Historical certified artifacts, outputs, and regression
+tests may retain m5 content and are not rewritten merely to erase it.
+
 ## Working mode (operator reframe, 2026-08-04)
 
 This study is a **ground-up analysis the operator can understand and follow**.
