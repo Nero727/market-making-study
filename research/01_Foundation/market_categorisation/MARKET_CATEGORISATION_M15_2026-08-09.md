@@ -169,6 +169,6 @@ against nothing).
 - Both windows are **spent for Phase-7 untouched-forward evaluation**;
   forward evidence requires a later, preregistered window (recorder
   status after Jul 30 unverified).
-- The measurement contract's m15 scope amendment (spec v0.8) is under
-  audit at QMS #36; factsheet implementation unblocks on its approval
-  (prerequisite ruled at QMS #32).
+- The measurement contract is v0.8 (m15-only, controlling; QMS #37) —
+  the QMS #32 scope prerequisite is satisfied and factsheet
+  implementation is unblocked.

@@ -17,9 +17,9 @@ Effective 2026-08-08 the study is **m15-only**: all new analysis,
 implementation, synthesis, and controlling navigation target the 15-minute
 market exclusively unless the operator explicitly reopens scope. Where this
 document or the plan says "for `m5` and `m15` separately", read m15-only
-going forward; the m15 scope amendment (spec v0.8) is under audit at
-QMS #36 and becomes controlling on approval. Historical certified
-artifacts retain their m5 content.
+going forward; spec v0.8 (m15-only) is the controlling measurement
+contract (QMS #37, 2026-08-10). Historical certified artifacts retain
+their m5 content.
 
 ## Current milestone: Phase 1 — market factsheet
 
@@ -33,8 +33,8 @@ Sequence:
    counts from the artifacts themselves, and inventory the columns each metric
    family can honestly use. Output: a committed audit note.
 2. **Measurement specification** — versioned spec defining every factsheet metric
-   (formula, inputs, exclusions, output format) for `m15` (the v0.8 m15
-   scope amendment is under audit at QMS #36).
+   (formula, inputs, exclusions, output format) for `m15` (contract
+   v0.8, m15-only, controlling per QMS #37).
    Reviewed by Sol before implementation is locked.
 3. **Implementation** — deterministic scripts + tests producing the factsheet
    report and compact derived CSVs.

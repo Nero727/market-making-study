@@ -361,6 +361,20 @@ Last updated: 2026-08-10
   subset of v0.7's 10,073; no m5 identity survives); the v0.7 spec file
   removed from the tree (blob preserved at d0b157a). July data expressly
   NOT added to the contract. Submitted as QMS #36.
+- 2026-08-10 — QMS #36: **REVISE, 2 documentation-only findings** — the
+  contract amendment itself passed in full (Sol independently reproduced
+  the identity projection 10,073 → 8,116 with exact set equality and
+  zero residual m5, re-hashed all 11 inputs, and verified the gate table
+  against v0.6); the findings: TASKS row 3 wore ✅ while its controlling
+  spec was under audit (legend violation), and PROGRESS's live
+  next-actions still named v0.7 controlling. Both fixed in a
+  documentation-only revision (5ed1ac1). Submitted as QMS #37.
+- 2026-08-10 — 🏁 **QMS #37: APPROVE** — **v0.8 is the controlling m15
+  measurement contract** (arc #35 design → #36 → #37). Task-3 ✅
+  restored; task-4 (m15 factsheet) implementation UNBLOCKED. The
+  approval authorizes implementation against the amended contract only —
+  no factsheet value certified, no live action of any kind. Banner
+  removed; pushed.
 - 2026-08-06 — 🏁 **QMS #22: APPROVE** — regression suite (16 tests, both
   invocation modes reproduced by the reviewer) pushed at 762dfe8. The
   audit-found code/output defects of QMS #5/#8/#11/#12 are now permanently
@@ -420,13 +434,12 @@ non-plan Chapters 3 and 7. Next first-pass reading: Chapters 13 and 14.
 
 1. Read Chapters 13 and 14 (Dealers; Bid/Ask Spreads) — they map directly onto
    factsheet families F1/F2 (spread, tick binding) and F9 (maker behavior).
-2. ~~Start the `market-factsheet` specification~~ — the **v0.8 m15 scope
-   amendment is under audit (QMS #36)** and becomes the controlling
-   measurement contract only upon approval; until then implementation is
-   BLOCKED (QMS #32/#35 rulings). v0.7 (QMS #16) is preserved at d0b157a.
-   Implementation (`build_factsheet.py` + tests + outputs + report,
-   m15-only) is the outstanding Phase-1 work; the spread & depth study
-   was its first slice (task 5, certified QMS #27).
+2. ~~Start the `market-factsheet` specification~~ — **v0.8 (m15-only) is
+   the controlling measurement contract** (QMS #37 APPROVE, 2026-08-10;
+   v0.7 preserved at d0b157a). Implementation (`build_factsheet.py` +
+   tests + outputs + report, m15-only) is UNBLOCKED and is the
+   outstanding Phase-1 work; the spread & depth study was its first
+   slice (task 5, certified QMS #27).
 3. For each completed chapter, write one measurable prediction and map it to available data.
 4. Record any question the current dataset cannot answer without new collection.
    *(Historical, out of scope since the 2026-08-08 m15-only directive:

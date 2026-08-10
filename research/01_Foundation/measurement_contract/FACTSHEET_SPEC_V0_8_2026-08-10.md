@@ -1,10 +1,7 @@
 # Market factsheet — measurement specification v0.8 (m15 SCOPE AMENDMENT)
 
-> **UNDER AUDIT.** Built 2026-08-10 against the QMS #35-approved design;
-> submitted as QMS #36. Not controlling until approved; do not push
-> before the verdict.
-
-Status: amendment under review. Author: Fable. Supersedes **v0.7** (the
+Status: **CONTROLLING — approved at QMS #37 (2026-08-10;
+arc #35 design → #36 → #37).** Author: Fable. Supersedes **v0.7** (the
 fee-metric amendment, approved at QMS #16, preserved at commit `d0b157a`)
 and, through it, **v0.6** (approved without amendments at QMS #7,
 preserved at commit `a26ea4b`) and v0.5. Per the repository's
