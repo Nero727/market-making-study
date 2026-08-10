@@ -1,12 +1,12 @@
 {
   "artifact": "output_identifier_manifest",
-  "spec_version": "v0_7",
+  "spec_version": "v0_8",
   "normative": true,
   "csv_columns": ["family", "market", "metric", "segment_axis", "segment", "statistic", "basis", "variant", "leg", "side", "unit", "status", "value", "n_windows", "n_observations", "undefined_replicates", "ci_lo", "ci_hi"],
   "primary_key": ["family", "market", "metric", "segment_axis", "segment", "statistic", "basis", "variant", "leg", "side"],
   "vocabularies": {
     "family": ["f01", "f02", "f03", "f04", "f05", "f06", "f07", "f08", "f09", "f10"],
-    "market": ["m5", "m15"],
+    "market": ["m15"],
     "basis": ["primary", "pooled", "none"],
     "status": ["ok", "ci_unavailable", "undefined"],
     "leg": ["up", "dn", "none"],
@@ -23,7 +23,7 @@
   },
   "segment_axes": {
     "all": {"kind": "closed", "segments": ["all"]},
-    "ttr": {"kind": "closed_per_market", "segments": {"m5": ["4_5", "3_4", "2_3", "1_2", "0_1"], "m15": ["12_15", "9_12", "6_9", "3_6", "0_3"]}},
+    "ttr": {"kind": "closed_per_market", "segments": {"m15": ["12_15", "9_12", "6_9", "3_6", "0_3"]}},
     "prob": {"kind": "closed", "segments": ["p00_05", "p05_20", "p20_40", "p40_60", "p60_80", "p80_95", "p95_100"]},
     "vol_tercile": {"kind": "closed", "segments": ["ter1", "ter2", "ter3"]},
     "spread_bin": {"kind": "rule", "rule": "the exact spread value in fixed 3-decimal notation, from 0.000 to 0.998 (bid=ask is D5-valid; 0.999 is impossible under D5)"},
@@ -34,10 +34,10 @@
     "regime_bracket": {"kind": "closed", "segments": ["range__range", "range__trend", "range__whip", "trend__range", "trend__trend", "trend__whip", "whip__range", "whip__trend", "whip__whip"]}
   },
   "families": {
-    "f01": {"markets": ["m5", "m15"], "metrics": {
+    "f01": {"markets": ["m15"], "metrics": {
       "spread": {"unit": "price", "axes": ["all", "ttr", "prob", "vol_tercile"], "legs": ["up", "dn"], "sides": ["none"], "stats": "dist", "bases": ["primary", "pooled"], "variants": ["none"]}
     }},
-    "f02": {"markets": ["m5", "m15"], "metrics": {
+    "f02": {"markets": ["m15"], "metrics": {
       "spread_eq_0p001_share": {"unit": "fraction", "axes": ["all", "ttr"], "legs": ["up", "dn"], "sides": ["none"], "stats": "share", "bases": ["primary", "pooled"], "variants": ["none"]},
       "spread_eq_0p010_share": {"unit": "fraction", "axes": ["all", "ttr"], "legs": ["up", "dn"], "sides": ["none"], "stats": "share", "bases": ["primary", "pooled"], "variants": ["none"]},
       "spread_le_0p010_share": {"unit": "fraction", "axes": ["all", "ttr"], "legs": ["up", "dn"], "sides": ["none"], "stats": "share", "bases": ["primary", "pooled"], "variants": ["none"]},
@@ -54,7 +54,7 @@
       "imbalance_best": {"unit": "fraction", "axes": ["all", "ttr", "prob", "vol_tercile"], "legs": ["up", "dn"], "sides": ["none"], "stats": "dist", "bases": ["primary", "pooled"], "variants": ["none"]},
       "imbalance_within_0p03": {"unit": "fraction", "axes": ["all", "ttr", "prob", "vol_tercile"], "legs": ["up", "dn"], "sides": ["none"], "stats": "dist", "bases": ["primary", "pooled"], "variants": ["none"]}
     }},
-    "f05": {"markets": ["m5", "m15"], "metrics": {
+    "f05": {"markets": ["m15"], "metrics": {
       "updates_per_min": {"unit": "per_minute", "axes": ["all", "vol_tercile"], "legs": ["none"], "sides": ["none"], "stats": "dist", "bases": ["primary"], "variants": ["none"]},
       "gap": {"unit": "seconds", "axes": ["all", "vol_tercile"], "legs": ["none"], "sides": ["none"], "stats": "dist", "bases": ["primary", "pooled"], "variants": ["none"]},
       "gap_exceed_count": {"unit": "count", "axes": ["all"], "legs": ["none"], "sides": ["none"], "stats": "dist", "bases": ["primary"], "variants": ["thr5", "thr10", "thr30", "thr60"]},
@@ -66,14 +66,14 @@
       "coverage_last_gap_s": {"unit": "seconds", "axes": ["all"], "legs": ["none"], "sides": ["none"], "stats": "dist", "bases": ["primary"], "variants": ["none"]},
       "coverage_post_end_overrun_s": {"unit": "seconds", "axes": ["all"], "legs": ["none"], "sides": ["none"], "stats": "dist", "bases": ["primary"], "variants": ["none"]}
     }},
-    "f06": {"markets": ["m5", "m15"], "metrics": {
+    "f06": {"markets": ["m15"], "metrics": {
       "prob_time_share": {"unit": "fraction", "axes": ["prob"], "legs": ["none"], "sides": ["none"], "stats": "share", "bases": ["primary", "pooled"], "variants": ["cap1", "cap5", "cap10", "cap60"]},
       "spread_state_time_share": {"unit": "fraction", "axes": ["spread_bin"], "legs": ["up", "dn"], "sides": ["none"], "stats": "share", "bases": ["primary", "pooled"], "variants": ["cap1", "cap5", "cap10", "cap60"]},
       "unobserved_stale_share": {"unit": "fraction", "axes": ["all"], "legs": ["none"], "sides": ["none"], "stats": "share", "bases": ["primary", "pooled"], "variants": ["cap1", "cap5", "cap10", "cap60"]},
       "unobserved_invalid_share": {"unit": "fraction", "axes": ["all"], "legs": ["up", "dn"], "sides": ["none"], "stats": "share", "bases": ["primary", "pooled"], "variants": ["cap1", "cap5", "cap10", "cap60"]},
       "prob_transition_count": {"unit": "count", "axes": ["prob_transition"], "legs": ["none"], "sides": ["none"], "stats": "count", "bases": ["pooled"], "variants": ["none"]}
     }},
-    "f07": {"markets": ["m5", "m15"], "metrics": {
+    "f07": {"markets": ["m15"], "metrics": {
       "rv_1s": {"unit": "log_return", "axes": ["all"], "legs": ["none"], "sides": ["none"], "stats": "dist", "bases": ["primary"], "variants": ["none"]},
       "tercile_lo": {"unit": "log_return", "axes": ["all"], "legs": ["none"], "sides": ["none"], "stats": "scalar", "bases": ["none"], "variants": ["none"]},
       "tercile_hi": {"unit": "log_return", "axes": ["all"], "legs": ["none"], "sides": ["none"], "stats": "scalar", "bases": ["none"], "variants": ["none"]},
@@ -82,7 +82,7 @@
       "regime_rows_not_in_roster_count": {"unit": "count", "axes": ["all"], "legs": ["none"], "sides": ["none"], "stats": "count", "bases": ["none"], "variants": ["none"]},
       "roster_windows_without_regime_count": {"unit": "count", "axes": ["all"], "legs": ["none"], "sides": ["none"], "stats": "count", "bases": ["none"], "variants": ["none"]}
     }},
-    "f08": {"markets": ["m5", "m15"], "metrics": {
+    "f08": {"markets": ["m15"], "metrics": {
       "input_files_present_count": {"unit": "count", "axes": ["all"], "legs": ["none"], "sides": ["none"], "stats": "count", "bases": ["none"], "variants": ["none"]},
       "tape_row_count": {"unit": "count", "axes": ["all"], "legs": ["none"], "sides": ["none"], "stats": "count", "bases": ["none"], "variants": ["none"]},
       "dup_key_count": {"unit": "count", "axes": ["all"], "legs": ["none"], "sides": ["none"], "stats": "count", "bases": ["none"], "variants": ["none"]},
@@ -112,7 +112,7 @@
       "f9_effprice_ratio_mismatch_count": {"unit": "count", "axes": ["all"], "legs": ["none"], "sides": ["none"], "stats": "count", "bases": ["none"], "variants": ["none"]},
       "f9_unclassified_count": {"unit": "count", "axes": ["all"], "legs": ["none"], "sides": ["buy", "sell"], "stats": "count", "bases": ["none"], "variants": ["age1", "age2", "age5"]}
     }},
-    "f09": {"markets": ["m5", "m15"], "metrics": {
+    "f09": {"markets": ["m15"], "metrics": {
       "fill_shares": {"unit": "shares", "axes": ["all", "ttr"], "legs": ["up", "dn"], "sides": ["buy", "sell"], "stats": "dist", "bases": ["primary", "pooled"], "variants": ["none"]},
       "fill_usdc": {"unit": "usd", "axes": ["all", "ttr"], "legs": ["up", "dn"], "sides": ["buy", "sell"], "stats": "dist", "bases": ["primary", "pooled"], "variants": ["none"]},
       "fills_per_window": {"unit": "count", "axes": ["all"], "legs": ["none"], "sides": ["buy", "sell"], "stats": "dist", "bases": ["primary"], "variants": ["none"]},
@@ -122,7 +122,7 @@
       "taker_sell_phantom_share": {"unit": "fraction", "axes": ["all"], "legs": ["none"], "sides": ["sell"], "stats": "share", "bases": ["pooled"], "variants": ["none"]},
       "location_share": {"unit": "fraction", "axes": ["location_bin"], "legs": ["up", "dn"], "sides": ["buy", "sell"], "stats": "share", "bases": ["primary", "pooled"], "variants": ["age1", "age2", "age5"]}
     }},
-    "f10": {"markets": ["m5", "m15"], "metrics": {
+    "f10": {"markets": ["m15"], "metrics": {
       "pnl": {"unit": "usd", "axes": ["all"], "legs": ["none"], "sides": ["none"], "stats": "dist", "bases": ["primary"], "variants": ["none"]},
       "pnl_total": {"unit": "usd", "axes": ["all"], "legs": ["none"], "sides": ["none"], "stats": "scalar", "bases": ["none"], "variants": ["none"]},
       "pos_pnl_rate": {"unit": "fraction", "axes": ["all"], "legs": ["none"], "sides": ["none"], "stats": "share", "bases": ["primary"], "variants": ["none"]},

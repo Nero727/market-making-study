@@ -17,8 +17,8 @@ historical artifacts retain their m5 content). Harris chapters 1–10 read
 (next: 13–14). Audited analyses published: m15 market categorisation
 (synthesised over the March and July 2026 certified samples), market
 structure, and the spread & depth study. The factsheet measurement
-contract is approved at v0.7; an audited m15 scope amendment is required
-before factsheet implementation continues.
+contract is approved at v0.7; its m15 scope amendment (v0.8) is under
+audit, and factsheet implementation unblocks on its approval.
 
 Supporting files: [READING_AND_PROJECT_PLAN.md](READING_AND_PROJECT_PLAN.md)
 (the curriculum) and [PROGRESS.md](PROGRESS.md) (the working log).

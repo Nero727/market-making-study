@@ -347,6 +347,20 @@ Last updated: 2026-08-05
   March and July categorisation reports are deleted from the tree, their
   certified blobs permanently retrievable at 59adaa1 / c3ea7ec; TASKS
   row 1 = Report · scripts. Banner removed; pushed.
+- 2026-08-09/10 — QMS #35 (design review): **APPROVE WITH BINDING
+  AMENDMENTS** for the v0.8 m15 scope amendment to the measurement
+  contract. Key corrections to my framing: v0.7 normatively inherits
+  v0.6's dual-market text (the scope does NOT live only in the
+  manifests), so v0.8 carries a global override clause plus a
+  consolidated m15 gate table; the six m5-only input pins are DROPPED
+  with the 11 retained pins freshly re-hashed (never copied);
+  input_files_present_count 17 → 11 is an explicit output-value change;
+  effective metric-market pairs 146 → 78 with the 78 definitions
+  unchanged. v0.8 built accordingly — identity-projection invariants
+  verified (v0.8's 8,116 closed-structure identities equal the exact m15
+  subset of v0.7's 10,073; no m5 identity survives); the v0.7 spec file
+  removed from the tree (blob preserved at d0b157a). July data expressly
+  NOT added to the contract. Submitted as QMS #36.
 - 2026-08-06 — 🏁 **QMS #22: APPROVE** — regression suite (16 tests, both
   invocation modes reproduced by the reviewer) pushed at 762dfe8. The
   audit-found code/output defects of QMS #5/#8/#11/#12 are now permanently
