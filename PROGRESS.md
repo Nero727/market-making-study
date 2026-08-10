@@ -1,6 +1,6 @@
 # Progress
 
-Last updated: 2026-08-05
+Last updated: 2026-08-10
 
 ## Phase 1 research log
 
@@ -420,15 +420,19 @@ non-plan Chapters 3 and 7. Next first-pass reading: Chapters 13 and 14.
 
 1. Read Chapters 13 and 14 (Dealers; Bid/Ask Spreads) — they map directly onto
    factsheet families F1/F2 (spread, tick binding) and F9 (maker behavior).
-2. ~~Start the `market-factsheet` specification~~ — **v0.7 is the
-   controlling measurement contract** (QMS #16 APPROVE, 2026-08-05; the
-   fee-metrics amendment). Implementation (`build_factsheet.py` + tests +
-   outputs + report) is the outstanding Phase-1 work; the spread & depth
-   study is its first slice.
+2. ~~Start the `market-factsheet` specification~~ — the **v0.8 m15 scope
+   amendment is under audit (QMS #36)** and becomes the controlling
+   measurement contract only upon approval; until then implementation is
+   BLOCKED (QMS #32/#35 rulings). v0.7 (QMS #16) is preserved at d0b157a.
+   Implementation (`build_factsheet.py` + tests + outputs + report,
+   m15-only) is the outstanding Phase-1 work; the spread & depth study
+   was its first slice (task 5, certified QMS #27).
 3. For each completed chapter, write one measurable prediction and map it to available data.
 4. Record any question the current dataset cannot answer without new collection.
-   First entry: m5 historical depth does not exist in any authoritative source
-   (audit §5) — m5 depth/imbalance work requires new collection.
+   *(Historical, out of scope since the 2026-08-08 m15-only directive:
+   the first entry here noted that m5 historical depth exists in no
+   authoritative source (audit §5) — m5 work is no longer a study
+   question.)*
 
 ## Core project milestones
 
