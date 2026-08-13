@@ -1,10 +1,6 @@
 {
   "capture_first_utc": "2026-07-05 21:57",
   "capture_last_utc": "2026-07-30 16:15",
-  "capture_uptime_share": 0.9956,
-  "covered_hours": 591.68,
-  "edge_windows_all_with_data": 8,
-  "expected_full_session_windows": 2363,
   "gaps": [
     {
       "after_session": "1783288657",
@@ -37,65 +33,82 @@
       "gap_s": 8221.803
     }
   ],
-  "idle_hours": 2.61,
   "input_census_sha256": "8eb26ac86b9393d85ce3f49bd0ba1f9678fbec6baf65dbaaac125859ce38909d",
+  "inter_session_gap_hours": 2.61,
   "largest_gap_s": 8221.803,
+  "n_calendar_slots_in_wall_span": 2377,
+  "n_full_session_windows": 2363,
+  "n_gap_straddling_edge_windows": 6,
   "n_gaps": 6,
   "n_missing_windows": 0,
-  "n_restart_stub_sessions": 2,
+  "n_outer_boundary_edge_windows": 2,
+  "n_session_edge_windows": 8,
   "n_sessions": 7,
+  "n_stub_sessions": 2,
+  "n_unobserved_full_slots": 8,
+  "session_span_hours_total": 591.68,
+  "session_span_share": 0.9956,
   "sessions": [
     {
       "first_utc": "2026-07-05 21:57",
-      "is_restart_stub": false,
+      "is_stub_session": false,
       "last_utc": "2026-07-07 06:41",
       "session": "1783288657",
       "span_s": 117819.513
     },
     {
       "first_utc": "2026-07-07 06:41",
-      "is_restart_stub": true,
+      "is_stub_session": true,
       "last_utc": "2026-07-07 06:41",
       "session": "1783406481",
       "span_s": 15.233
     },
     {
       "first_utc": "2026-07-07 06:41",
-      "is_restart_stub": false,
+      "is_stub_session": false,
       "last_utc": "2026-07-12 23:49",
       "session": "1783406497",
       "span_s": 493697.192
     },
     {
       "first_utc": "2026-07-12 23:50",
-      "is_restart_stub": true,
+      "is_stub_session": true,
       "last_utc": "2026-07-12 23:50",
       "session": "1783900204",
       "span_s": 10.237
     },
     {
       "first_utc": "2026-07-12 23:50",
-      "is_restart_stub": false,
+      "is_stub_session": false,
       "last_utc": "2026-07-26 16:15",
       "session": "1783900231",
       "span_s": 1182270.138
     },
     {
       "first_utc": "2026-07-26 16:34",
-      "is_restart_stub": false,
+      "is_stub_session": false,
       "last_utc": "2026-07-28 04:15",
       "session": "1785083655",
       "span_s": 128445.436
     },
     {
       "first_utc": "2026-07-28 06:32",
-      "is_restart_stub": false,
+      "is_stub_session": false,
       "last_utc": "2026-07-30 16:15",
       "session": "1785220323",
       "span_s": 207778.416
     }
   ],
+  "unobserved_slot_ts": [
+    1785213000,
+    1785213900,
+    1785214800,
+    1785215700,
+    1785216600,
+    1785217500,
+    1785218400,
+    1785219300
+  ],
   "wall_span_days": 24.76,
-  "wall_span_hours": 594.29,
-  "windows_with_data": 2363
+  "wall_span_hours": 594.29
 }

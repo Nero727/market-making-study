@@ -429,7 +429,43 @@ Last updated: 2026-08-14
   `8eb26ac8…`, refuse-on-mismatch span/overlap/window gates) + committed
   `outputs/session_continuity_summary.json` + 2 regression tests (suite
   40/40 both modes). Report banner up pending audit. Submitted as
-  QMS #39.
+  QMS #39. *(Initial submission — the "measured half closed for that
+  span" claim was REVISED at QMS #39 as over-scoped; corrected below.)*
+- 2026-08-14 — QMS #39: **REVISE, 3 findings** (and Sol ruled this
+  amendment substantive — QMS #39 stands as its design review; the
+  no-separate-design-review call was rejected). (1) The wall-span
+  continuity claim was FALSE as stated: the 24.8-day wall span contains
+  2,377 calendar m15 slots, of which 2,363 are full-session (all with
+  data) and 14 are not — 6 gap-straddling session-edge windows with
+  data, and **8 slots inside the single 2.28 h inter-session gap with no
+  capture data at all**; the claim must narrow to the union of observed
+  session spans with the 8 unobserved slots disclosed. (2)
+  "uptime/downtime" labels overstated the census semantics (event
+  bounds per session, not recorder lifecycle) — neutral
+  `session_span_share` / `inter_session_gap_hours` mandated. (3) The
+  edge-window gate was circular (list length vs count from the same
+  frame) — an element-by-element reconciliation against an independently
+  reconstructed session-edge set mandated; 2 of the 8 edge windows are
+  outer capture boundaries, not gap-straddlers. Presentation rulings:
+  24.8-day rounding accepted; "nights and weekends" attachment rejected;
+  sampler exclusion accepted (no follow-up owed for the narrowed claim);
+  the #38 edit-overlap ruled a freeze violation — the
+  no-edit-during-any-unresolved-dispatch rule is now mandatory. Sol
+  verified all pins, reproduced the JSON byte-exactly, suite 40/40 both
+  modes.
+- 2026-08-14 — Revision 2 of the amendment: report §3/§9/§10 narrowed to
+  the union-of-observed-session-spans claim with the 8 unobserved slots
+  (all inside the 2.28 h gap) disclosed and the "downtime" language
+  replaced by event-bound gap semantics; script rebuilt with the
+  calendar-slot reconstruction (2,377 = 2,363 + 6 + 8, full-session
+  count reconciled against the census population) and the two-sided
+  session-edge set reconciliation (6 gap-straddling + 2 outer-boundary);
+  summary JSON fields renamed (`session_span_share`,
+  `inter_session_gap_hours`) and extended (`unobserved_slot_ts` et al.);
+  both regression tests extended (missing-edge and extra-edge refusals,
+  reconstruction-vs-census gate; suite 40/40 both modes). Every QMS #39
+  number was independently re-derived before building (2,377; 8; 6+2;
+  the 8 slot timestamps) — all matched. Submitted as QMS #40.
 
 
 ## Current checkpoint

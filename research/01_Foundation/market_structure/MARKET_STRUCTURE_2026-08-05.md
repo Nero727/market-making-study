@@ -1,6 +1,6 @@
 # The BTC up/down markets as an institution — a Harris-style characterisation
 
-> ⚠️ **REVISION 3 UNDER AUDIT (QMS #39)** — the 2026-08-14
+> ⚠️ **REVISION 3 UNDER AUDIT (QMS #39–#40 arc)** — the 2026-08-14
 > session-continuity amendment is not yet certified; revision 2
 > (certified QMS #14 at `570d460`) remains the controlling text until
 > approval. *(This banner comes off in the post-approval commit.)*
@@ -9,9 +9,10 @@
 exclusion per the canonical data contract, exact-grid parity arithmetic,
 segmented-session framing, fee-field purge, resolution-layer split, and
 tightened claims). Revision 3, 2026-08-14: session-continuity amendment —
-§3 now closes the measured half of the continuity question from the
-certified July 2026 m15 capture census (QMS #31); §9's session row and
-§10 updated to match. Structural characterisation of the Polymarket
+§3 adds the July 2026 m15 capture continuity measurement (QMS #31
+census): complete book-data presence across all 2,363 full-session
+windows, with the inter-session gaps and their eight unobserved calendar
+slots disclosed; §9's session row and §10 updated to match. Structural characterisation of the Polymarket
 5-minute and 15-minute BTC up/down markets in the taxonomy of Harris,
 "Trading and Exchanges" (chs. 3–7). Every claim carries a tag:*
 
@@ -106,22 +107,29 @@ structure, measured lifetimes]**.
 **Measured continuity — the July 2026 capture (m15; revision 3).** The
 certified July categorisation-refresh census (QMS #31;
 [`capture_census.json`](../market_categorisation/july2026_m15_refresh/outputs/capture_census.json),
-re-derived and gated by
+re-derived, reconstructed, and gated by
 [`session_continuity_from_census.py`](session_continuity_from_census.py) →
 [`outputs/session_continuity_summary.json`](outputs/session_continuity_summary.json))
-covers 2026-07-05 21:57 → 2026-07-30 16:15 UTC — 24.8 days of wall time in
-7 recorder sessions (two are <16 s restart stubs), with capture covering
-**99.56%** of the span; the idle 2.61 h is six recorder-restart gaps
-(largest 2.28 h) — our instrument's downtime, not an observation about the
-venue **[measured]**. Within capture, **every one of the 2,363 m15
-windows whose full lifetime lay inside one session had book data**
-(`missing_window_ts` is empty), and all 8 windows straddling recorder
-restarts had data as well **[measured: certified census]**. The venue was
-observed trading in every expected 15-minute slot across those 24.8 days
-— nights and weekends included (calendar arithmetic on the stated
-bounds). **The measured half of the continuity question is closed for
-that span**; continuity outside observed capture time is unobserved by
-construction. The *institutional* half remains **[open]**: the venue's
+covers 2026-07-05 21:57 → 2026-07-30 16:15 UTC — a 24.8-day wall span in
+7 recorder sessions (two <16 s stubs). The observed session spans cover
+**99.56%** of that wall time; the remaining 2.61 h lies in six
+**inter-session gaps** (largest 2.28 h) — intervals between the last
+relevant captured event of one session and the first of the next (the
+census records event bounds, not recorder lifecycle, so these are
+unobserved intervals, not measured downtime) **[measured]**. The wall
+span contains 2,377 calendar m15 slots: **2,363 lie fully inside one
+session, and every one of them had book data** (`missing_window_ts` is
+empty); of the remaining 14, six straddle inter-session gaps and carried
+data as session-edge diagnostics, while **eight — all inside the single
+2.28 h gap — have no capture data at all** **[measured: certified census
++ slot reconstruction]**. (The census's eight session-edge windows are
+those six gap-straddlers plus the two outer capture-boundary windows;
+all eight carried data, and the script reconciles them element-by-element
+against an independently reconstructed edge set.) **Measured continuity
+is therefore established for the union of the observed session spans** —
+within observed capture, no expected 15-minute slot is missing — and NOT
+for the full 24.8-day wall span: the eight unobserved slots are exactly
+the difference. The *institutional* half remains **[open]**: the venue's
 docs still publish no trading-hours or continuity commitment, so a
 scheduled-halt policy can be neither confirmed nor ruled out from
 documentation.
@@ -237,7 +245,7 @@ tail) fits these shapes but remains a hypothesis **[open]**.
 | Instrument | Binary contingent claim, $1-collateralized CTF pair, cash-settled | documented + measured complementarity |
 | Market structure | Continuous-auction order-driven CLOB, no designated dealer | documented |
 | Matching | Off-chain operator matching, atomic on-chain settlement; priority rule unpublished | documented / open |
-| Session | All 24 UTC hour bins active (March); measured continuous across the 24.8-day July m15 capture (2,363/2,363 expected windows with data); no documented trading-hours commitment | measured / open |
+| Session | All 24 UTC hour bins active (March); July m15 capture: all 2,363 full-session windows have book data, 8 calendar slots in one 2.28 h inter-session gap unobserved; no documented trading-hours commitment | measured / open |
 | Orders | Signed limit orders; GTC/GTD; FAK/FOK; post-only; 250 ms taker delay | documented |
 | Price increments | Per-market tick from a documented set; books on 0.001 grid, analytical fills ~77% at 0.01 | documented + measured |
 | Fees | Taker-only, maker-free with rebates (current `0.07·p(1−p)`); March curve open | documented / open |
@@ -251,9 +259,11 @@ tail) fits these shapes but remains a hypothesis **[open]**.
   analytical rows where our wallet took.
 - The matching priority rule, March tick configuration, March fee curve,
   automated-resolution workflow, and a documented trading-hours/continuity
-  commitment are **[open]**. July continuity is a measured fact about
-  observed capture time in one 24.8-day m15 span, not a venue guarantee;
-  the 2.61 h of recorder-restart time is unobserved.
+  commitment are **[open]**. July continuity is measured for the union of
+  the observed session spans only (99.56% of the 24.8-day wall time), not
+  a venue guarantee: eight calendar slots inside one 2.28 h inter-session
+  gap are unobserved, and the census records event bounds, not recorder
+  lifecycle.
 - Quote-centre complementarity is not an arbitrage demonstration (§5).
 - Four [measured] claim families rest on named artifacts outside this
   module's two characterisation scripts: the 0.001 book grid (audit §4),

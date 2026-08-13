@@ -822,10 +822,20 @@ def test_continuity_derivation_matches_committed_summary():
                  / "session_continuity_summary.json").read_text(encoding="utf-8")
     import json
     assert derived == json.loads(committed)
-    # the report's continuity claim rests on exactly these three facts
+    # the report's narrowed continuity claim rests on exactly these facts
     assert derived["n_missing_windows"] == 0
-    assert derived["windows_with_data"] == derived["expected_full_session_windows"]
-    assert derived["edge_windows_all_with_data"] == 8
+    assert derived["n_full_session_windows"] == 2363
+    # QMS #39 f1: the wall span is NOT fully observed — the slot
+    # classification must partition it and disclose the unobserved slots
+    assert (derived["n_calendar_slots_in_wall_span"]
+            == derived["n_full_session_windows"]
+            + derived["n_gap_straddling_edge_windows"]
+            + derived["n_unobserved_full_slots"])
+    assert derived["n_unobserved_full_slots"] == len(derived["unobserved_slot_ts"]) == 8
+    # QMS #39 f3: 8 session-edge windows = 6 gap-straddling + 2 outer-boundary
+    assert derived["n_session_edge_windows"] == 8
+    assert derived["n_gap_straddling_edge_windows"] == 6
+    assert derived["n_outer_boundary_edge_windows"] == 2
 
 
 def test_continuity_refuses_tampered_census(tmp_path):
@@ -852,6 +862,24 @@ def test_continuity_refuses_tampered_census(tmp_path):
     broken = json.loads(json.dumps(base))
     next(iter(broken["sessions"].values()))["span_hours"] = 99.0
     with pytest.raises(cont.CensusRefused, match="disagrees"):
+        cont.derive(broken)
+    # (c) QMS #39 f3: the edge-set reconciliation is a two-sided set gate —
+    # a MISSING census edge timestamp and an EXTRA one must both refuse
+    broken = json.loads(json.dumps(base))
+    broken["edge_window_ts"] = broken["edge_window_ts"][:-1]
+    broken["edge_windows_with_data"] = 7
+    with pytest.raises(cont.CensusRefused, match="edge set mismatch"):
+        cont.derive(broken)
+    broken = json.loads(json.dumps(base))
+    broken["edge_window_ts"] = broken["edge_window_ts"] + [1784000700]
+    broken["edge_windows_with_data"] = 9
+    with pytest.raises(cont.CensusRefused, match="edge set mismatch"):
+        cont.derive(broken)
+    # tampering the census's expected count away from the reconstruction
+    broken = json.loads(json.dumps(base))
+    broken["expected_full_session_windows"] = 2362
+    broken["primary_windows_with_data"] = 2362
+    with pytest.raises(cont.CensusRefused, match="reconstructed full-session"):
         cont.derive(broken)
 
 
