@@ -1,10 +1,5 @@
 # The BTC up/down markets as an institution — a Harris-style characterisation
 
-> ⚠️ **REVISION 3 UNDER AUDIT (QMS #39–#40 arc)** — the 2026-08-14
-> session-continuity amendment is not yet certified; revision 2
-> (certified QMS #14 at `570d460`) remains the controlling text until
-> approval. *(This banner comes off in the post-approval commit.)*
-
 *2026-08-05, revision 2 — corrected after the QMS #11 audit (phantom-row
 exclusion per the canonical data contract, exact-grid parity arithmetic,
 segmented-session framing, fee-field purge, resolution-layer split, and

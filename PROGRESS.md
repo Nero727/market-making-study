@@ -466,6 +466,18 @@ Last updated: 2026-08-14
   reconstruction-vs-census gate; suite 40/40 both modes). Every QMS #39
   number was independently re-derived before building (2,377; 8; 6+2;
   the 8 slot timestamps) — all matched. Submitted as QMS #40.
+- 2026-08-14 — 🏁 **QMS #40: APPROVE, no findings** — the task-2
+  session-continuity amendment (revision 2) is certified at 0bd72cb.
+  Sol independently reconstructed the slot decomposition
+  (2,377 = 2,363 + 6 + 8), the session-edge set, and all arithmetic
+  (wall span 24.7621 d; session spans 591.6767 h; gaps 2.61334 h; share
+  0.9956026), reproduced the committed JSON byte-exactly, and re-ran the
+  suite 40/40 in both modes. The certified claim: within the July
+  capture's observed session spans, no expected m15 slot is missing
+  (2,363/2,363 full-session windows with book data); eight calendar
+  slots inside the single 2.28 h inter-session gap are unobserved; the
+  institutional trading-hours/continuity question stays [open]. Banner
+  off; TASKS row 2 restored to ✅; pushed. No broader scope approved.
 
 
 ## Current checkpoint
