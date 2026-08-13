@@ -1,24 +1,37 @@
 # The BTC up/down markets as an institution — a Harris-style characterisation
 
+> ⚠️ **REVISION 3 UNDER AUDIT (QMS #39)** — the 2026-08-14
+> session-continuity amendment is not yet certified; revision 2
+> (certified QMS #14 at `570d460`) remains the controlling text until
+> approval. *(This banner comes off in the post-approval commit.)*
+
 *2026-08-05, revision 2 — corrected after the QMS #11 audit (phantom-row
 exclusion per the canonical data contract, exact-grid parity arithmetic,
 segmented-session framing, fee-field purge, resolution-layer split, and
-tightened claims). Structural characterisation of the Polymarket 5-minute
-and 15-minute BTC up/down markets in the taxonomy of Harris, "Trading and
-Exchanges" (chs. 3–7). Every claim carries a tag:*
+tightened claims). Revision 3, 2026-08-14: session-continuity amendment —
+§3 now closes the measured half of the continuity question from the
+certified July 2026 m15 capture census (QMS #31); §9's session row and
+§10 updated to match. Structural characterisation of the Polymarket
+5-minute and 15-minute BTC up/down markets in the taxonomy of Harris,
+"Trading and Exchanges" (chs. 3–7). Every claim carries a tag:*
 
 - **[measured]** — computed from our data by this module's scripts
   ([`characterise_market_structure.py`](characterise_market_structure.py),
-  [`participants_check.py`](participants_check.py); outputs in `outputs/`),
-  or, where explicitly noted, by the audited measurement-contract artifacts
-  in [`../measurement_contract/`](../measurement_contract/);
+  [`participants_check.py`](participants_check.py),
+  [`session_continuity_from_census.py`](session_continuity_from_census.py);
+  outputs in `outputs/`), or, where explicitly noted, by the audited
+  measurement-contract artifacts in
+  [`../measurement_contract/`](../measurement_contract/) or the certified
+  July-2026 m15 categorisation-refresh census (QMS #31) in
+  [`../market_categorisation/july2026_m15_refresh/outputs/`](../market_categorisation/july2026_m15_refresh/outputs/);
 - **[documented]** — stated by an official Polymarket source, URL given,
   retrieved 2026-08-05;
 - **[open]** — neither measured nor found in official sources.
 
 *Data window: 2026-03-02 → 03-22, a segmented ~118 h capture (see §3).
-Venue documentation reflects its 2026-08-05 state; post-window changes are
-flagged.*
+Revision 3 additionally cites the certified July 5–30 2026 m15 capture
+census for session continuity (§3 only). Venue documentation reflects its
+2026-08-05 state; post-window changes are flagged.*
 
 ## 1. The instrument
 
@@ -79,17 +92,39 @@ measurement_contract audit, F9 domain checks]**.
 
 ## 3. Trading session
 
-**What the data can and cannot say.** Our capture is **segmented**: 12
-distinct UTC dates, ~23% (m5) / ~25% (m15) of the nominal windows in its
-span, with a maximum idle gap of ~133 hours **[measured]**. Within that
-sample, book activity appears in **all 24 UTC hour-of-day bins** (hourly
-shares 1.7%–7.0%) **[measured]** — the venue trades at every hour of the
-clock face. Whether the session is *continuous* / 24-7 is **[open]**: the
-global venue's docs nowhere state trading hours, and a segmented sample
-cannot establish continuity. Structurally, new windows open every 5 / 15
+**What the March data can and cannot say.** Our March capture is
+**segmented**: 12 distinct UTC dates, ~23% (m5) / ~25% (m15) of the
+nominal windows in its span, with a maximum idle gap of ~133 hours
+**[measured]**. Within that sample, book activity appears in **all 24 UTC
+hour-of-day bins** (hourly shares 1.7%–7.0%) **[measured]** — the venue
+trades at every hour of the clock face — but a segmented sample cannot
+establish *continuity*. Structurally, new windows open every 5 / 15
 minutes and each market lives exactly one window — a continuous-auction
 design in an endless series of very short-lived instruments **[documented
 structure, measured lifetimes]**.
+
+**Measured continuity — the July 2026 capture (m15; revision 3).** The
+certified July categorisation-refresh census (QMS #31;
+[`capture_census.json`](../market_categorisation/july2026_m15_refresh/outputs/capture_census.json),
+re-derived and gated by
+[`session_continuity_from_census.py`](session_continuity_from_census.py) →
+[`outputs/session_continuity_summary.json`](outputs/session_continuity_summary.json))
+covers 2026-07-05 21:57 → 2026-07-30 16:15 UTC — 24.8 days of wall time in
+7 recorder sessions (two are <16 s restart stubs), with capture covering
+**99.56%** of the span; the idle 2.61 h is six recorder-restart gaps
+(largest 2.28 h) — our instrument's downtime, not an observation about the
+venue **[measured]**. Within capture, **every one of the 2,363 m15
+windows whose full lifetime lay inside one session had book data**
+(`missing_window_ts` is empty), and all 8 windows straddling recorder
+restarts had data as well **[measured: certified census]**. The venue was
+observed trading in every expected 15-minute slot across those 24.8 days
+— nights and weekends included (calendar arithmetic on the stated
+bounds). **The measured half of the continuity question is closed for
+that span**; continuity outside observed capture time is unobserved by
+construction. The *institutional* half remains **[open]**: the venue's
+docs still publish no trading-hours or continuity commitment, so a
+scheduled-halt policy can be neither confirmed nor ruled out from
+documentation.
 
 ## 4. Price increments
 
@@ -202,7 +237,7 @@ tail) fits these shapes but remains a hypothesis **[open]**.
 | Instrument | Binary contingent claim, $1-collateralized CTF pair, cash-settled | documented + measured complementarity |
 | Market structure | Continuous-auction order-driven CLOB, no designated dealer | documented |
 | Matching | Off-chain operator matching, atomic on-chain settlement; priority rule unpublished | documented / open |
-| Session | Segmented sample covers all 24 UTC hour bins; continuity undetermined | measured / open |
+| Session | All 24 UTC hour bins active (March); measured continuous across the 24.8-day July m15 capture (2,363/2,363 expected windows with data); no documented trading-hours commitment | measured / open |
 | Orders | Signed limit orders; GTC/GTD; FAK/FOK; post-only; 250 ms taker delay | documented |
 | Price increments | Per-market tick from a documented set; books on 0.001 grid, analytical fills ~77% at 0.01 | documented + measured |
 | Fees | Taker-only, maker-free with rebates (current `0.07·p(1−p)`); March curve open | documented / open |
@@ -215,12 +250,17 @@ tail) fits these shapes but remains a hypothesis **[open]**.
   are not identities; the counterparty-maker view covers only the ~5% of
   analytical rows where our wallet took.
 - The matching priority rule, March tick configuration, March fee curve,
-  automated-resolution workflow, and global trading hours are **[open]**.
+  automated-resolution workflow, and a documented trading-hours/continuity
+  commitment are **[open]**. July continuity is a measured fact about
+  observed capture time in one 24.8-day m15 span, not a venue guarantee;
+  the 2.61 h of recorder-restart time is unobserved.
 - Quote-centre complementarity is not an arbitrage demonstration (§5).
-- Three [measured] claims rest on named measurement-contract artifacts
-  rather than this module's scripts: the 0.001 book grid (audit §4), fill
-  identifier non-emptiness (F9 domain checks), and the ledger PnL figures
-  (audit §7/§8 derivations).
+- Four [measured] claim families rest on named artifacts outside this
+  module's two characterisation scripts: the 0.001 book grid (audit §4),
+  fill identifier non-emptiness (F9 domain checks), the ledger PnL figures
+  (audit §7/§8 derivations), and the July session-continuity numbers (the
+  certified July-refresh capture census, QMS #31 — re-derived and gated by
+  this module's own `session_continuity_from_census.py`).
 - Venue documentation read 2026-08-05; post-window changes flagged (pUSD
   2026-04-28, crypto feeRate now 0.07; a TWAP resolution switch for these
   series is reported but unconfirmed in official docs — [open]).

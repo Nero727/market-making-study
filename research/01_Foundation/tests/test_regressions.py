@@ -809,5 +809,51 @@ def test_july_end_to_end_fixture_deterministic(tmp_path):
     assert res1["census"] == res2["census"]
 
 
+# --- session-continuity amendment (task 2 rev. 3, QMS #39 arc) --------------
+
+cont = _load("cont", "market_structure/session_continuity_from_census.py")
+
+
+def test_continuity_derivation_matches_committed_summary():
+    """The committed summary JSON is exactly what the pinned certified
+    census derives to — pin verified, gates passed, no typed numbers."""
+    derived = cont.derive(cont.load_census())
+    committed = (HERE.parent / "market_structure" / "outputs"
+                 / "session_continuity_summary.json").read_text(encoding="utf-8")
+    import json
+    assert derived == json.loads(committed)
+    # the report's continuity claim rests on exactly these three facts
+    assert derived["n_missing_windows"] == 0
+    assert derived["windows_with_data"] == derived["expected_full_session_windows"]
+    assert derived["edge_windows_all_with_data"] == 8
+
+
+def test_continuity_refuses_tampered_census(tmp_path):
+    """Any byte change refuses at the pin; a structurally inconsistent
+    census (parsed level) refuses at the gates — never a silent summary."""
+    import json
+    real = (HERE.parent / "market_categorisation" / "july2026_m15_refresh"
+            / "outputs" / "capture_census.json")
+    # (a) byte tamper -> pin refusal
+    tampered = tmp_path / "capture_census.json"
+    tampered.write_bytes(real.read_bytes().replace(b"2363", b"2362", 1))
+    with pytest.raises(cont.CensusRefused, match="sha256"):
+        cont.load_census(tampered)
+    # (b) parsed-level tampers -> structural-gate refusals
+    base = json.loads(real.read_bytes().decode("utf-8"))
+    broken = json.loads(json.dumps(base))
+    broken["missing_window_ts"] = [1783300000]
+    with pytest.raises(cont.CensusRefused, match="missing_window_ts"):
+        cont.derive(broken)
+    broken = json.loads(json.dumps(base))
+    broken["primary_windows_with_data"] = 2362
+    with pytest.raises(cont.CensusRefused, match="!= with-data"):
+        cont.derive(broken)
+    broken = json.loads(json.dumps(base))
+    next(iter(broken["sessions"].values()))["span_hours"] = 99.0
+    with pytest.raises(cont.CensusRefused, match="disagrees"):
+        cont.derive(broken)
+
+
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__, "-q"]))

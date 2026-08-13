@@ -6,7 +6,7 @@ outcomes are self-contained, human-readable MD reports with a rerunnable
 script beside them; task 3's outcome is an approved specification/manifest
 package. Status: ✅ done & audited · 🔨 in progress · 🗓 planned.*
 
-*Updated 2026-08-09. **Scope: the study is m15-only** (operator directive
+*Updated 2026-08-14. **Scope: the study is m15-only** (operator directive
 2026-08-08); historical artifacts retain their m5 content. Curriculum details:
 [READING_AND_PROJECT_PLAN.md](READING_AND_PROJECT_PLAN.md). Working log:
 [PROGRESS.md](PROGRESS.md).*
@@ -14,7 +14,7 @@ package. Status: ✅ done & audited · 🔨 in progress · 🗓 planned.*
 | # | Task | Reading | Outcome | Status |
 |---|---|---|---|---|
 | 1 | Market categorisation — how do the m15 windows behave? | Harris chs. 1–10 | [Report](research/01_Foundation/market_categorisation/MARKET_CATEGORISATION_M15_2026-08-09.md) · [scripts](research/01_Foundation/market_categorisation/) | ✅ *(supporting result for task 4)* |
-| 2 | Market-structure characterisation — what kind of market is this? (CLOB, session, fees, participants, MM feasibility) | Harris chs. 3–7 | [Report](research/01_Foundation/market_structure/MARKET_STRUCTURE_2026-08-05.md) · [scripts](research/01_Foundation/market_structure/) | ✅ *(supporting result for task 4)* |
+| 2 | Market-structure characterisation — what kind of market is this? (CLOB, session, fees, participants, MM feasibility) | Harris chs. 3–7 | [Report](research/01_Foundation/market_structure/MARKET_STRUCTURE_2026-08-05.md) · [scripts](research/01_Foundation/market_structure/) | 🔨 *(rev. 3 session-continuity amendment under audit, QMS #39; flips back to ✅ on approval — supporting result for task 4)* |
 | 3 | Factsheet measurement contract — frozen metric definitions, manifests, input pins | Harris chs. 1–10 (method) | [Spec v0.8 (controlling, m15)](research/01_Foundation/measurement_contract/FACTSHEET_SPEC_V0_8_2026-08-10.md) · [manifests](research/01_Foundation/measurement_contract/) | ✅ |
 | 4 | **m15 market factsheet** — the Phase-1 deliverable: tested pipeline + versioned report of spreads, depth, staleness, missingness, wallet economics *(implementation unblocked 2026-08-10: contract v0.8, m15-only, controlling)* | Harris first-pass selections (chs. 1–2, 4–6, 8–10, 13–14, 19, 21, 27) | first implementation slice = task 5 | 🔨 in progress |
 | 5 | Spread & depth study — what does the $0.01 spread compensate; how do the m15 ladders behave? | Harris chs. 13–14 *(reading next)* | [Report](research/01_Foundation/spread_depth/SPREAD_DEPTH_2026-08-06.md) · [script](research/01_Foundation/spread_depth/spread_depth_study.py) | ✅ |

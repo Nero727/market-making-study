@@ -1,6 +1,6 @@
 # Progress
 
-Last updated: 2026-08-10
+Last updated: 2026-08-14
 
 ## Phase 1 research log
 
@@ -215,6 +215,35 @@ Last updated: 2026-08-10
   coverage gap (the no-fee key walk omitted the participants output) —
   closed by adding parts.market_section to the walk; 16/16 both modes;
   resubmitted as QMS #22.
+- 2026-08-06 — 🏁 **QMS #22: APPROVE** — regression suite (16 tests, both
+  invocation modes reproduced by the reviewer) pushed at 762dfe8. The
+  audit-found code/output defects of QMS #5/#8/#11/#12 are now permanently
+  frozen as tests. **Next: task 5 — the spread & depth study
+  (research/01_Foundation/spread_depth/), alongside Harris ch. 13–14.**
+- 2026-08-06 — Task 5 built (`research/01_Foundation/spread_depth/`):
+  spread & depth study on the analytical population, reusing audited
+  definitions (imported probability partition; ruled ttr buckets; published
+  vol-tercile/category labels; F3 ladder validation). Headline findings:
+  median spread is $0.01 in EVERY cut (both markets/legs, all ttr/prob/vol/
+  category groups) — risk lives in the tails (m5 >2-cent share 10.4% vs
+  m15 2.0%) and widenings are transient (per-window median p95 = 0.01);
+  sub-cent spreads exist (2.0% m15 / 0.08% m5) so the venue permitted finer
+  quoting that the market declined — $0.01 is a market choice; m15 depth
+  (357,770/357,870 rows ladder-valid) GROWS toward expiry (1,676→2,365
+  median within-cent) and is U-shaped in probability (~2,970/~3,010 at the
+  extremes vs ~1,460 contested) with sell-the-favourite queue asymmetry;
+  imbalance at best violently dispersed (±0.63 quartiles). Submitted as
+  QMS #23. *(Initial UNAUDITED submission — several claims in this bullet
+  were subsequently REFUTED in the audit rounds and must not be cited:
+  "widenings are transient" was refuted at QMS #23 (45 UP / 35 DOWN m5
+  wide-median windows exist, max $0.05); the "market declined"/voluntary
+  one-cent inference was struck at #23/#24 (the measured statement is the
+  bounded sub-cent result in the report); depth does NOT grow
+  monotonically — it dips at 9–12 min then rises (1,676→1,640→2,365,
+  #23); and the ~2,970/~3,010 tail-depth figures were five-band-partition
+  artifacts superseded by the controlling seven-band values
+  (~7,513/~7,473, #24). The audited results are in the report at
+  research/01_Foundation/spread_depth/ and the arc bullets below.)*
 - 2026-08-06 — QMS #23 (task 5 audit): **REVISE, 11 findings** — headline
   numbers reproduce (Sol's independent Decimal ladder pass matched), but
   the module used the categorisation 5-band partition instead of the
@@ -375,35 +404,32 @@ Last updated: 2026-08-10
   approval authorizes implementation against the amended contract only —
   no factsheet value certified, no live action of any kind. Banner
   removed; pushed.
-- 2026-08-06 — 🏁 **QMS #22: APPROVE** — regression suite (16 tests, both
-  invocation modes reproduced by the reviewer) pushed at 762dfe8. The
-  audit-found code/output defects of QMS #5/#8/#11/#12 are now permanently
-  frozen as tests. **Next: task 5 — the spread & depth study
-  (research/01_Foundation/spread_depth/), alongside Harris ch. 13–14.**
-- 2026-08-06 — Task 5 built (`research/01_Foundation/spread_depth/`):
-  spread & depth study on the analytical population, reusing audited
-  definitions (imported probability partition; ruled ttr buckets; published
-  vol-tercile/category labels; F3 ladder validation). Headline findings:
-  median spread is $0.01 in EVERY cut (both markets/legs, all ttr/prob/vol/
-  category groups) — risk lives in the tails (m5 >2-cent share 10.4% vs
-  m15 2.0%) and widenings are transient (per-window median p95 = 0.01);
-  sub-cent spreads exist (2.0% m15 / 0.08% m5) so the venue permitted finer
-  quoting that the market declined — $0.01 is a market choice; m15 depth
-  (357,770/357,870 rows ladder-valid) GROWS toward expiry (1,676→2,365
-  median within-cent) and is U-shaped in probability (~2,970/~3,010 at the
-  extremes vs ~1,460 contested) with sell-the-favourite queue asymmetry;
-  imbalance at best violently dispersed (±0.63 quartiles). Submitted as
-  QMS #23. *(Initial UNAUDITED submission — several claims in this bullet
-  were subsequently REFUTED in the audit rounds and must not be cited:
-  "widenings are transient" was refuted at QMS #23 (45 UP / 35 DOWN m5
-  wide-median windows exist, max $0.05); the "market declined"/voluntary
-  one-cent inference was struck at #23/#24 (the measured statement is the
-  bounded sub-cent result in the report); depth does NOT grow
-  monotonically — it dips at 9–12 min then rises (1,676→1,640→2,365,
-  #23); and the ~2,970/~3,010 tail-depth figures were five-band-partition
-  artifacts superseded by the controlling seven-band values
-  (~7,513/~7,473, #24). The audited results are in the report at
-  research/01_Foundation/spread_depth/ and the arc bullets below.)*
+- 2026-08-14 — 🔄 **QMS #38: SESSION ROTATION** — the dedicated study
+  session (019fcd8d, ~3.2M tokens, QMS #4–#37) retired at the arc
+  boundary; a fresh session (019ffd35-b1e9-7112-a21e-0cfb204bd224) booted
+  from `v10/SOL_QMS_SUCCESSOR_BRIEF_2026-08-13.md` (with two 2026-08-14
+  brief updates: the recorder was found RUNNING again since Aug 12 after
+  a Jul 30 → Aug 12 gap, and the QMS #39 pre-task-4 item was announced).
+  Sol's #38 ack: head 903e121 confirmed, suite 38/38 both modes re-run
+  with exit codes verified, no state discrepancy; one finding — this
+  file's chronology was malformed (two 2026-08-06 bullets sat after the
+  QMS #37 bullet) — fixed in this commit by relocating both bullets,
+  byte-identical, to chronological position. Numbering continues
+  unbroken.
+- 2026-08-14 — Task-2 session-continuity amendment (operator-directed):
+  MARKET_STRUCTURE_2026-08-05.md revision 3 upgrades §3's continuity
+  claim from the certified July refresh census (QMS #31): capture
+  2026-07-05 21:57 → 2026-07-30 16:15 UTC (24.8 days), uptime 99.56%,
+  idle 2.61 h in six recorder-restart gaps (largest 2.28 h),
+  2,363/2,363 expected m15 windows with data, 0 missing, all 8
+  restart-edge windows with data — the measured half of the continuity
+  question closed for that span; the institutional half (published
+  trading-hours/continuity commitment) stays [open]. New
+  `session_continuity_from_census.py` (census runtime-pinned
+  `8eb26ac8…`, refuse-on-mismatch span/overlap/window gates) + committed
+  `outputs/session_continuity_summary.json` + 2 regression tests (suite
+  40/40 both modes). Report banner up pending audit. Submitted as
+  QMS #39.
 
 
 ## Current checkpoint
