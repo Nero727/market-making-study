@@ -883,5 +883,84 @@ def test_continuity_refuses_tampered_census(tmp_path):
         cont.derive(broken)
 
 
+# --- March fee-schedule amendment (task 2 rev. 4, QMS #41 design / #42) -----
+
+fee = _load("fee", "market_structure/parse_march_fee_docs.py")
+
+
+def test_fee_docs_derivation_matches_committed():
+    """The committed schedule JSON is exactly what the five pinned archived
+    payloads derive to, and the load-bearing facts hold."""
+    import json
+    derived = fee.derive()
+    committed = json.loads((HERE.parent / "market_structure" / "outputs"
+                            / "march_fee_schedule.json").read_text(encoding="utf-8"))
+    assert derived == committed
+    s = derived["march_documented_schedule"]
+    assert s["formula"] == "fee = C × p × feeRate × (p × (1 - p))^exponent"
+    assert s["parameters"]["crypto"] == {"fee_rate": "0.25", "exponent": "2",
+                                         "maker_rebate": "20%"}
+    assert len(s["crypto_fee_table"]) == 21
+    assert s["semantic_equality_mar5_mar11"] is True
+    assert s["exact_peak_pct"] == "1.5625" and s["displayed_peak_pct"] == "1.56"
+    assert "Enabled on 15-minute crypto markets" in \
+        derived["changelog_pins"]["jan5_activation_entry"]
+    assert derived["changelog_pins"]["mar30_v2_entry"].startswith(
+        "Mar 30, 2026 Fee Structure V2")
+    v2 = derived["v2_projection_20260401"]
+    assert v2["formula"] == "fee = C × feeRate × p × (1 - p)"
+    assert len(v2["categories"]) == 11
+    assert v2["categories"][0] == {"category": "Crypto", "taker_fee_rate": "0.072",
+                                   "maker_fee_rate": "0", "maker_rebate": "20%"}
+
+
+def test_fee_docs_refuses_tampered_sources(tmp_path):
+    """Every source's byte identity and the provenance manifest are gated —
+    one flipped byte in ANY of the five payloads refuses, as does a
+    provenance edit."""
+    import json
+    import shutil
+    src = HERE.parent / "market_structure" / "sources" / "wayback"
+    for name, meta in fee.SOURCES.items():
+        d = tmp_path / name
+        shutil.copytree(src, d)
+        f = d / meta["file"]
+        b = bytearray(f.read_bytes())
+        b[len(b) // 2] ^= 0xFF
+        f.write_bytes(bytes(b))
+        with pytest.raises(fee.FeeDocsRefused):
+            fee.derive(d)
+    d = tmp_path / "prov"
+    shutil.copytree(src, d)
+    prov = json.loads((d / "provenance.json").read_text(encoding="utf-8"))
+    prov["fees_20260305"]["cdx_digest"] = "A" * 32
+    (d / "provenance.json").write_text(json.dumps(prov), encoding="utf-8")
+    with pytest.raises(fee.FeeDocsRefused, match="provenance"):
+        fee.derive(d)
+
+
+def test_fee_docs_structural_gates():
+    """Parsed-level tampers refuse: parameter change, table-cell change,
+    missing row, duplicate row."""
+    import copy
+    good = fee.extract_fee_page(fee.load_source("fees_20260311"))
+    bad = copy.deepcopy(good)
+    bad["parameters"]["crypto"]["fee_rate"] = "0.26"
+    with pytest.raises(fee.FeeDocsRefused, match="parameters"):
+        fee.gate_fee_schedule(bad)
+    bad = copy.deepcopy(good)
+    bad["crypto_fee_table"][10]["fee_usd"] = "0.79"
+    with pytest.raises(fee.FeeDocsRefused, match="fee cell"):
+        fee.gate_fee_schedule(bad)
+    bad = copy.deepcopy(good)
+    del bad["crypto_fee_table"][0]
+    with pytest.raises(fee.FeeDocsRefused, match="roster"):
+        fee.gate_fee_schedule(bad)
+    bad = copy.deepcopy(good)
+    bad["crypto_fee_table"].append(bad["crypto_fee_table"][-1])
+    with pytest.raises(fee.FeeDocsRefused, match="duplicate"):
+        fee.gate_fee_schedule(bad)
+
+
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__, "-q"]))

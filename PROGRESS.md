@@ -478,6 +478,39 @@ Last updated: 2026-08-14
   slots inside the single 2.28 h inter-session gap are unobserved; the
   institutional trading-hours/continuity question stays [open]. Banner
   off; TASKS row 2 restored to ✅; pushed. No broader scope approved.
+- 2026-08-14 — QMS #41 (design review, per collaborative mode + the #39
+  substantive ruling): **APPROVE WITH BINDING AMENDMENTS** — task-2 §6
+  March fee-schedule amendment. Sol independently verified the Wayback
+  CDX rows and that the raw id_-mode payloads reproduce archive.org's
+  own digests. Binding rulings: strict CDX-digest reproduction
+  mandatory, fallback rejected (commit the exact encoded payloads;
+  verify sha256 + CDX base32-SHA1 BEFORE decompression; record CDX
+  `length` separately from payload bytes); TWO archived changelog
+  captures mandatory (Mar 11 → the Jan 5 m15 activation entry; Apr 14 →
+  the Mar 30 Fee Structure V2 entry); on-chain verification confirmed
+  OUT of scope; binding claim language (both unsnapshotted shoulders
+  disclosed; no per-market-applicability claim; "documented taker-fee
+  schedule", never "the venue charged"; exact 1.5625% vs displayed
+  1.56%; no "quadratic" shorthand; Apr 1 compared only as an enumerated
+  normalized projection); required parser/test gate list dictated.
+- 2026-08-14 — Task-2 March fee-schedule amendment BUILT to the #41
+  design: five digest-verified Wayback payloads committed under
+  `market_structure/sources/wayback/` (fee pages Mar 5 / Mar 11 / Apr 1
+  + changelogs Mar 11 / Apr 14; per-source payload form recorded — the
+  Mar 11 changelog is identity-stored, the other four gzip-encoded) +
+  `provenance.json` (must equal the parser's hard-coded source map);
+  `parse_march_fee_docs.py` (sha256 + CDX gates before decompression,
+  Mar5==Mar11 semantic-equality gate, 21-row exact-Decimal table
+  reconciliation at displayed precision, Jan 5 / Mar 30 changelog-entry
+  extraction, Apr 1 normalized V2 projection, refuse-on-mismatch
+  throughout) → `outputs/march_fee_schedule.json`; report revision 4
+  (§6 documented March schedule + claim boundary; §9 fees row; §10);
+  3 new regression tests (suite 43/43 both modes). The March 2026
+  documented crypto taker-fee schedule: fee = C × p × 0.25 ×
+  (p × (1 − p))², effective rate 0.25·[p(1−p)]² of trade value, exact
+  peak 1.5625% (displayed 1.56%), taker-only, maker-rebate parameter
+  20%, fees collected in shares on buys / USDC on sells. Submitted as
+  QMS #42.
 
 
 ## Current checkpoint

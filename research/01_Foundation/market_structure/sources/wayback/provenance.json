@@ -1,0 +1,72 @@
+{
+  "changelog_20260311": {
+    "capture_ts": "20260311071831",
+    "cdx_digest": "EDVQR5QSJUJF2ZXU66XLXY2CF237FYFV",
+    "cdx_length": 67473,
+    "decoded_sha256": "6d729053438f1a33f9e35499820e9f19bfd7b36fa79cc8afc6f4abc5d2306a74",
+    "fetched_utc_date": "2026-08-14",
+    "file": "changelog_20260311071831.html",
+    "mimetype": "text/html",
+    "original_url": "https://docs.polymarket.com/changelog",
+    "payload_bytes": 482336,
+    "payload_form": "identity",
+    "payload_sha256": "6d729053438f1a33f9e35499820e9f19bfd7b36fa79cc8afc6f4abc5d2306a74",
+    "raw_mode_url": "https://web.archive.org/web/20260311071831id_/https://docs.polymarket.com/changelog"
+  },
+  "changelog_20260414": {
+    "capture_ts": "20260414210910",
+    "cdx_digest": "3CY67TRO7CFXVECSCPYBAJAX2IARRVKY",
+    "cdx_length": 71019,
+    "decoded_sha256": "3d74e256562fd034e0651baa8436d34580837fcd14afbff30dc36a3bbe492d39",
+    "fetched_utc_date": "2026-08-14",
+    "file": "changelog_20260414210910.html.gz",
+    "mimetype": "text/html",
+    "original_url": "https://docs.polymarket.com/changelog",
+    "payload_bytes": 69017,
+    "payload_form": "gzip",
+    "payload_sha256": "6766364a4fc09f89af806d25a6dccdc111eb16b47d92a05589d7431b7cb255ce",
+    "raw_mode_url": "https://web.archive.org/web/20260414210910id_/https://docs.polymarket.com/changelog"
+  },
+  "fees_20260305": {
+    "capture_ts": "20260305182223",
+    "cdx_digest": "NGVMQJMZR2PXE2V6WSN456RZZVI6IFH2",
+    "cdx_length": 71258,
+    "decoded_sha256": "0591de2356a776aa49f39045c4f7dd1e31bd2631db32695cb00b489c63fe586e",
+    "fetched_utc_date": "2026-08-14",
+    "file": "fees_20260305182223.html.gz",
+    "mimetype": "text/html",
+    "original_url": "https://docs.polymarket.com/trading/fees",
+    "payload_bytes": 70417,
+    "payload_form": "gzip",
+    "payload_sha256": "22c3b34c1e8bdb90c8dabdd799cac7e32e67bcd994c2b6a66b10205b2fa17832",
+    "raw_mode_url": "https://web.archive.org/web/20260305182223id_/https://docs.polymarket.com/trading/fees"
+  },
+  "fees_20260311": {
+    "capture_ts": "20260311034939",
+    "cdx_digest": "H3VIRSPHO5GHFGCV4W4AGUSX5AEVIWSY",
+    "cdx_length": 73646,
+    "decoded_sha256": "99cdd96652b79d963832ee596e46ccedbad5aa7022a2a3bd3aacd9729232a6f0",
+    "fetched_utc_date": "2026-08-14",
+    "file": "fees_20260311034939.html.gz",
+    "mimetype": "text/html",
+    "original_url": "https://docs.polymarket.com/trading/fees",
+    "payload_bytes": 71644,
+    "payload_form": "gzip",
+    "payload_sha256": "8fed3d157450bb211d4a3bfe3d89f31a42f5241156bc3d0072ea1b19b73abfdd",
+    "raw_mode_url": "https://web.archive.org/web/20260311034939id_/https://docs.polymarket.com/trading/fees"
+  },
+  "fees_20260401": {
+    "capture_ts": "20260401214533",
+    "cdx_digest": "73B2DXZS65WPAFHRJ6VWMU637GGF5H4U",
+    "cdx_length": 75595,
+    "decoded_sha256": "2f0959c56847a7262a60374be86365ebdbc20c5f2320d0306ea9cc634e4e305d",
+    "fetched_utc_date": "2026-08-14",
+    "file": "fees_20260401214533.html.gz",
+    "mimetype": "text/html",
+    "original_url": "https://docs.polymarket.com/trading/fees",
+    "payload_bytes": 75206,
+    "payload_form": "gzip",
+    "payload_sha256": "533cf4c8f357b6d303f5ed3cba643ce57b166a915d7d938b5ce4a9cced1ba930",
+    "raw_mode_url": "https://web.archive.org/web/20260401214533id_/https://docs.polymarket.com/trading/fees"
+  }
+}

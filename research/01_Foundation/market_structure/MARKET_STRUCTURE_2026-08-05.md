@@ -1,5 +1,10 @@
 # The BTC up/down markets as an institution — a Harris-style characterisation
 
+> ⚠️ **REVISION 4 UNDER AUDIT (QMS #42)** — the 2026-08-14 March
+> fee-schedule amendment is not yet certified; revision 3 (certified
+> QMS #40 at `0bd72cb`) remains the controlling text until approval.
+> *(This banner comes off in the post-approval commit.)*
+
 *2026-08-05, revision 2 — corrected after the QMS #11 audit (phantom-row
 exclusion per the canonical data contract, exact-grid parity arithmetic,
 segmented-session framing, fee-field purge, resolution-layer split, and
@@ -7,9 +12,13 @@ tightened claims). Revision 3, 2026-08-14: session-continuity amendment —
 §3 adds the July 2026 m15 capture continuity measurement (QMS #31
 census): complete book-data presence across all 2,363 full-session
 windows, with the inter-session gaps and their eight unobserved calendar
-slots disclosed; §9's session row and §10 updated to match. Structural characterisation of the Polymarket
-5-minute and 15-minute BTC up/down markets in the taxonomy of Harris,
-"Trading and Exchanges" (chs. 3–7). Every claim carries a tag:*
+slots disclosed; §9's session row and §10 updated to match. Revision 4,
+2026-08-14: March fee-schedule amendment — §6 documents the pre-V2
+crypto taker-fee schedule from pinned archived captures (QMS #41 design
+ruling applied); §9's fees row and §10 updated to match. Structural
+characterisation of the Polymarket 5-minute and 15-minute BTC up/down
+markets in the taxonomy of Harris, "Trading and Exchanges" (chs. 3–7).
+Every claim carries a tag:*
 
 - **[measured]** — computed from our data by this module's scripts
   ([`characterise_market_structure.py`](characterise_market_structure.py),
@@ -21,7 +30,11 @@ slots disclosed; §9's session row and §10 updated to match. Structural charact
   July-2026 m15 categorisation-refresh census (QMS #31) in
   [`../market_categorisation/july2026_m15_refresh/outputs/`](../market_categorisation/july2026_m15_refresh/outputs/);
 - **[documented]** — stated by an official Polymarket source, URL given,
-  retrieved 2026-08-05;
+  retrieved 2026-08-05; revision 4 adds pinned archived captures
+  (committed under [`sources/wayback/`](sources/wayback/), digest-gated
+  and parsed by
+  [`parse_march_fee_docs.py`](parse_march_fee_docs.py)) as archival
+  documented sources for §6;
 - **[open]** — neither measured nor found in official sources.
 
 *Data window: 2026-03-02 → 03-22, a segmented ~118 h capture (see §3).
@@ -165,7 +178,8 @@ Dune fill exports is **not** the Polymarket fee; it is excluded from this
 characterisation entirely and its semantics remain an open data-provenance
 question **[open]**.
 
-What official sources establish **[documented: trading/fees, changelog]**:
+What live official sources establish **[documented: trading/fees,
+changelog, read 2026-08-05]**:
 
 - **Current** schedule: makers are never charged; takers pay
   `C × feeRate × p × (1−p)`, crypto feeRate 0.07 (peak 1.75% at p = 0.5);
@@ -173,13 +187,51 @@ What official sources establish **[documented: trading/fees, changelog]**:
 - **History**: taker fees were enabled on 15-minute crypto markets
   2026-01-05 and on 5-minute markets at their 2026-02-12 launch, "peaking at
   1.56% at 50% probability" — so fees **were live during our March window**.
-- **Not established**: the exact fee curve governing March 2026. The current
-  V2 formula is documented only as current; the pre-V2 exchange docs
-  describe a different `min(p, 1−p)` shape, and no archived per-market
-  parameters were found **[open]**.
+
+**The March 2026 documented taker-fee schedule (revision 4; pinned
+archived sources).** Archived official documentation captured on
+March 5 and March 11, 2026 — inside the data window — states the pre-V2
+crypto taker-fee schedule **[documented: Wayback captures of
+docs.polymarket.com/trading/fees, digest-gated committed payloads in
+[`sources/wayback/`](sources/wayback/), parsed by
+[`parse_march_fee_docs.py`](parse_march_fee_docs.py) →
+[`outputs/march_fee_schedule.json`](outputs/march_fee_schedule.json)]**:
+
+- Fee amount (calculated in USDC):
+  `fee = C × p × feeRate × (p × (1 − p))^exponent`, crypto
+  `feeRate = 0.25`, `exponent = 2` — equivalently `C·p·0.25·[p(1−p)]²`
+  where C = shares and p = price.
+- Effective rate versus trade value `C·p`: `0.25·[p(1−p)]²` — exact peak
+  **1.5625%** at p = 0.5 (the archived page displays 1.56%), symmetric,
+  falling fast toward the extremes (displayed 0.20% at p = 0.10).
+- Taker-only, funding the maker-rebate program; 20% is the documented
+  maker-rebate *parameter*, not a verified per-trade maker receipt.
+- The pages state fees are collected in shares on buy orders and in
+  USDC on sell orders (the formula itself outputs USDC).
+- The pages' own 21-row crypto fee table reproduces from the formula at
+  every cell's displayed precision (exact-Decimal script gate), and the
+  independently parsed Mar 5 and Mar 11 schedules are exactly equal.
+- Bracketing pins: the archived changelog (Mar 11 capture) carries the
+  Jan 5, 2026 activation entry — taker fees "Enabled on 15-minute
+  crypto markets", peaking at 1.56% at 50% probability, matching this
+  schedule's displayed peak — and the Apr 14 capture carries the
+  Mar 30, 2026 "Fee Structure V2" entry. The Apr 1 fee-page capture
+  shows the changed post-V2 regime (`fee = C × feeRate × p × (1 − p)`,
+  crypto taker feeRate 0.072, "Makers are never charged fees"),
+  extracted as a normalized schedule projection in the outputs.
+
+**Boundary of the claim.** Direct fee-page captures exist only on Mar 5
+and Mar 11: the Mar 2–5 and Mar 11–22 shoulders of the window carry no
+snapshot, and the documented-regime inference for the full Mar 2–22
+window rests on the Jan 5 activation entry and the Mar 30 V2 entry
+bracketing any change. This establishes the **documented taker-fee
+schedule** only — not per-market applicability (deployment time or
+`feesEnabled` state of individual March markets was not verified) and
+not actual engine charges; no [measured] fee evidence exists in this
+study **[open]**.
 
 Directionally, the venue prices *taking* and pays *making* — favourable to
-market making by design — but the March-exact magnitudes are open.
+market making by design.
 
 ## 7. Who trades here (wallet-relative, phantom-excluded)
 
@@ -243,7 +295,7 @@ tail) fits these shapes but remains a hypothesis **[open]**.
 | Session | All 24 UTC hour bins active (March); July m15 capture: all 2,363 full-session windows have book data, 8 calendar slots in one 2.28 h inter-session gap unobserved; no documented trading-hours commitment | measured / open |
 | Orders | Signed limit orders; GTC/GTD; FAK/FOK; post-only; 250 ms taker delay | documented |
 | Price increments | Per-market tick from a documented set; books on 0.001 grid, analytical fills ~77% at 0.01 | documented + measured |
-| Fees | Taker-only, maker-free with rebates (current `0.07·p(1−p)`); March curve open | documented / open |
+| Fees | Taker-only, maker-free with rebates; March documented schedule pinned: `C·p·0.25·[p(1−p)]²`, exact peak 1.5625% (current `0.07·p(1−p)`); engine-applied charges unverified | documented / open |
 | Participants | 15,574 counterparty addresses (m15), top-1 ≈ 42% of volume; 1,851 maker-acting addresses seen through a ~5% keyhole | measured (wallet-relative) |
 | Transparency | Public book (venue API), public on-chain settlement | documented |
 
@@ -252,13 +304,18 @@ tail) fits these shapes but remains a hypothesis **[open]**.
 - Participant facts are **wallet-relative and phantom-excluded**; addresses
   are not identities; the counterparty-maker view covers only the ~5% of
   analytical rows where our wallet took.
-- The matching priority rule, March tick configuration, March fee curve,
-  automated-resolution workflow, and a documented trading-hours/continuity
-  commitment are **[open]**. July continuity is measured for the union of
-  the observed session spans only (99.56% of the 24.8-day wall time), not
-  a venue guarantee: eight calendar slots inside one 2.28 h inter-session
-  gap are unobserved, and the census records event bounds, not recorder
-  lifecycle.
+- The matching priority rule, March tick configuration, engine-applied
+  fees (any era), automated-resolution workflow, and a documented
+  trading-hours/continuity commitment are **[open]**. July continuity is
+  measured for the union of the observed session spans only (99.56% of
+  the 24.8-day wall time), not a venue guarantee: eight calendar slots
+  inside one 2.28 h inter-session gap are unobserved, and the census
+  records event bounds, not recorder lifecycle.
+- The March fee schedule is [documented] from pinned archived captures
+  (Mar 5 + Mar 11 fee pages; Jan 5 and Mar 30 changelog pins; the Apr 1
+  post-V2 page as bracket). No capture covers the Mar 2–5 and Mar 11–22
+  shoulders; documented ≠ applied — no fills, contract events, or
+  `fee_usdc` were read for this amendment.
 - Quote-centre complementarity is not an arbitrage demonstration (§5).
 - Four [measured] claim families rest on named artifacts outside this
   module's two characterisation scripts: the 0.001 book grid (audit §4),

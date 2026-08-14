@@ -1,0 +1,305 @@
+{
+  "changelog_pins": {
+    "jan5_activation_entry": "Jan 5, 2026 Taker Fees & Maker Rebates Taker Fees : Enabled on 15-minute crypto markets. Fees vary by price and peak at 1.56% at 50% probability. Maker Rebates : Daily USDC rebates paid to liquidity providers, funded by taker fees.",
+    "jan5_source": "changelog_20260311",
+    "mar30_source": "changelog_20260414",
+    "mar30_v2_entry": "Mar 30, 2026 Fee Structure V2 New fee categories : Fees now apply to Crypto, Sports, Finance, Politics, Economics, Culture, Weather, Tech, Mentions, and Other / General markets with updated rates per category. Geopolitical and world events markets remain fee-free. Updated documentation : Fees and Maker Rebates Program ."
+  },
+  "claim_boundary": "Archived official documentation captured on March 5 and March 11, 2026 states the pre-V2 crypto taker-fee schedule recorded here. The Jan 5 changelog entry documents activation for 15-minute crypto markets with a 1.56% displayed peak, and the Mar 30 entry announces Fee Structure V2. Together they support the documented-regime inference for the March 2-22 window; direct fee-page captures exist only on Mar 5 and Mar 11. This does not establish per-market applicability or actual engine charges.",
+  "march_documented_schedule": {
+    "collection_sentence": "Taker fees are calculated in USDC and vary based on the share price. However, fees are collected in shares on buy orders and USDC on sell orders.",
+    "crypto_fee_table": [
+      {
+        "effective_rate_pct": "0.00",
+        "fee_usd": "0.00",
+        "price": "0.01",
+        "trade_value_usd": "1"
+      },
+      {
+        "effective_rate_pct": "0.06",
+        "fee_usd": "0.003",
+        "price": "0.05",
+        "trade_value_usd": "5"
+      },
+      {
+        "effective_rate_pct": "0.20",
+        "fee_usd": "0.02",
+        "price": "0.10",
+        "trade_value_usd": "10"
+      },
+      {
+        "effective_rate_pct": "0.41",
+        "fee_usd": "0.06",
+        "price": "0.15",
+        "trade_value_usd": "15"
+      },
+      {
+        "effective_rate_pct": "0.64",
+        "fee_usd": "0.13",
+        "price": "0.20",
+        "trade_value_usd": "20"
+      },
+      {
+        "effective_rate_pct": "0.88",
+        "fee_usd": "0.22",
+        "price": "0.25",
+        "trade_value_usd": "25"
+      },
+      {
+        "effective_rate_pct": "1.10",
+        "fee_usd": "0.33",
+        "price": "0.30",
+        "trade_value_usd": "30"
+      },
+      {
+        "effective_rate_pct": "1.29",
+        "fee_usd": "0.45",
+        "price": "0.35",
+        "trade_value_usd": "35"
+      },
+      {
+        "effective_rate_pct": "1.44",
+        "fee_usd": "0.58",
+        "price": "0.40",
+        "trade_value_usd": "40"
+      },
+      {
+        "effective_rate_pct": "1.53",
+        "fee_usd": "0.69",
+        "price": "0.45",
+        "trade_value_usd": "45"
+      },
+      {
+        "effective_rate_pct": "1.56",
+        "fee_usd": "0.78",
+        "price": "0.50",
+        "trade_value_usd": "50"
+      },
+      {
+        "effective_rate_pct": "1.53",
+        "fee_usd": "0.84",
+        "price": "0.55",
+        "trade_value_usd": "55"
+      },
+      {
+        "effective_rate_pct": "1.44",
+        "fee_usd": "0.86",
+        "price": "0.60",
+        "trade_value_usd": "60"
+      },
+      {
+        "effective_rate_pct": "1.29",
+        "fee_usd": "0.84",
+        "price": "0.65",
+        "trade_value_usd": "65"
+      },
+      {
+        "effective_rate_pct": "1.10",
+        "fee_usd": "0.77",
+        "price": "0.70",
+        "trade_value_usd": "70"
+      },
+      {
+        "effective_rate_pct": "0.88",
+        "fee_usd": "0.66",
+        "price": "0.75",
+        "trade_value_usd": "75"
+      },
+      {
+        "effective_rate_pct": "0.64",
+        "fee_usd": "0.51",
+        "price": "0.80",
+        "trade_value_usd": "80"
+      },
+      {
+        "effective_rate_pct": "0.41",
+        "fee_usd": "0.35",
+        "price": "0.85",
+        "trade_value_usd": "85"
+      },
+      {
+        "effective_rate_pct": "0.20",
+        "fee_usd": "0.18",
+        "price": "0.90",
+        "trade_value_usd": "90"
+      },
+      {
+        "effective_rate_pct": "0.06",
+        "fee_usd": "0.05",
+        "price": "0.95",
+        "trade_value_usd": "95"
+      },
+      {
+        "effective_rate_pct": "0.00",
+        "fee_usd": "0.00",
+        "price": "0.99",
+        "trade_value_usd": "99"
+      }
+    ],
+    "displayed_peak_pct": "1.56",
+    "effective_rate_formula": "0.25·[p(1−p)]^2 of trade value C·p",
+    "exact_peak_pct": "1.5625",
+    "formula": "fee = C × p × feeRate × (p × (1 - p))^exponent",
+    "parameters": {
+      "crypto": {
+        "exponent": "2",
+        "fee_rate": "0.25",
+        "maker_rebate": "20%"
+      },
+      "sports": {
+        "exponent": "1",
+        "fee_rate": "0.0175",
+        "maker_rebate": "25%"
+      }
+    },
+    "semantic_equality_mar5_mar11": true,
+    "stated_by_sources": [
+      "fees_20260305",
+      "fees_20260311"
+    ]
+  },
+  "provenance": {
+    "changelog_20260311": {
+      "capture_ts": "20260311071831",
+      "cdx_digest": "EDVQR5QSJUJF2ZXU66XLXY2CF237FYFV",
+      "cdx_length": 67473,
+      "decoded_sha256": "6d729053438f1a33f9e35499820e9f19bfd7b36fa79cc8afc6f4abc5d2306a74",
+      "fetched_utc_date": "2026-08-14",
+      "file": "changelog_20260311071831.html",
+      "mimetype": "text/html",
+      "original_url": "https://docs.polymarket.com/changelog",
+      "payload_bytes": 482336,
+      "payload_form": "identity",
+      "payload_sha256": "6d729053438f1a33f9e35499820e9f19bfd7b36fa79cc8afc6f4abc5d2306a74",
+      "raw_mode_url": "https://web.archive.org/web/20260311071831id_/https://docs.polymarket.com/changelog"
+    },
+    "changelog_20260414": {
+      "capture_ts": "20260414210910",
+      "cdx_digest": "3CY67TRO7CFXVECSCPYBAJAX2IARRVKY",
+      "cdx_length": 71019,
+      "decoded_sha256": "3d74e256562fd034e0651baa8436d34580837fcd14afbff30dc36a3bbe492d39",
+      "fetched_utc_date": "2026-08-14",
+      "file": "changelog_20260414210910.html.gz",
+      "mimetype": "text/html",
+      "original_url": "https://docs.polymarket.com/changelog",
+      "payload_bytes": 69017,
+      "payload_form": "gzip",
+      "payload_sha256": "6766364a4fc09f89af806d25a6dccdc111eb16b47d92a05589d7431b7cb255ce",
+      "raw_mode_url": "https://web.archive.org/web/20260414210910id_/https://docs.polymarket.com/changelog"
+    },
+    "fees_20260305": {
+      "capture_ts": "20260305182223",
+      "cdx_digest": "NGVMQJMZR2PXE2V6WSN456RZZVI6IFH2",
+      "cdx_length": 71258,
+      "decoded_sha256": "0591de2356a776aa49f39045c4f7dd1e31bd2631db32695cb00b489c63fe586e",
+      "fetched_utc_date": "2026-08-14",
+      "file": "fees_20260305182223.html.gz",
+      "mimetype": "text/html",
+      "original_url": "https://docs.polymarket.com/trading/fees",
+      "payload_bytes": 70417,
+      "payload_form": "gzip",
+      "payload_sha256": "22c3b34c1e8bdb90c8dabdd799cac7e32e67bcd994c2b6a66b10205b2fa17832",
+      "raw_mode_url": "https://web.archive.org/web/20260305182223id_/https://docs.polymarket.com/trading/fees"
+    },
+    "fees_20260311": {
+      "capture_ts": "20260311034939",
+      "cdx_digest": "H3VIRSPHO5GHFGCV4W4AGUSX5AEVIWSY",
+      "cdx_length": 73646,
+      "decoded_sha256": "99cdd96652b79d963832ee596e46ccedbad5aa7022a2a3bd3aacd9729232a6f0",
+      "fetched_utc_date": "2026-08-14",
+      "file": "fees_20260311034939.html.gz",
+      "mimetype": "text/html",
+      "original_url": "https://docs.polymarket.com/trading/fees",
+      "payload_bytes": 71644,
+      "payload_form": "gzip",
+      "payload_sha256": "8fed3d157450bb211d4a3bfe3d89f31a42f5241156bc3d0072ea1b19b73abfdd",
+      "raw_mode_url": "https://web.archive.org/web/20260311034939id_/https://docs.polymarket.com/trading/fees"
+    },
+    "fees_20260401": {
+      "capture_ts": "20260401214533",
+      "cdx_digest": "73B2DXZS65WPAFHRJ6VWMU637GGF5H4U",
+      "cdx_length": 75595,
+      "decoded_sha256": "2f0959c56847a7262a60374be86365ebdbc20c5f2320d0306ea9cc634e4e305d",
+      "fetched_utc_date": "2026-08-14",
+      "file": "fees_20260401214533.html.gz",
+      "mimetype": "text/html",
+      "original_url": "https://docs.polymarket.com/trading/fees",
+      "payload_bytes": 75206,
+      "payload_form": "gzip",
+      "payload_sha256": "533cf4c8f357b6d303f5ed3cba643ce57b166a915d7d938b5ce4a9cced1ba930",
+      "raw_mode_url": "https://web.archive.org/web/20260401214533id_/https://docs.polymarket.com/trading/fees"
+    }
+  },
+  "v2_projection_20260401": {
+    "categories": [
+      {
+        "category": "Crypto",
+        "maker_fee_rate": "0",
+        "maker_rebate": "20%",
+        "taker_fee_rate": "0.072"
+      },
+      {
+        "category": "Sports",
+        "maker_fee_rate": "0",
+        "maker_rebate": "25%",
+        "taker_fee_rate": "0.03"
+      },
+      {
+        "category": "Finance",
+        "maker_fee_rate": "0",
+        "maker_rebate": "25%",
+        "taker_fee_rate": "0.04"
+      },
+      {
+        "category": "Politics",
+        "maker_fee_rate": "0",
+        "maker_rebate": "25%",
+        "taker_fee_rate": "0.04"
+      },
+      {
+        "category": "Economics",
+        "maker_fee_rate": "0",
+        "maker_rebate": "25%",
+        "taker_fee_rate": "0.05"
+      },
+      {
+        "category": "Culture",
+        "maker_fee_rate": "0",
+        "maker_rebate": "25%",
+        "taker_fee_rate": "0.05"
+      },
+      {
+        "category": "Weather",
+        "maker_fee_rate": "0",
+        "maker_rebate": "25%",
+        "taker_fee_rate": "0.05"
+      },
+      {
+        "category": "Other / General",
+        "maker_fee_rate": "0",
+        "maker_rebate": "25%",
+        "taker_fee_rate": "0.05"
+      },
+      {
+        "category": "Mentions",
+        "maker_fee_rate": "0",
+        "maker_rebate": "25%",
+        "taker_fee_rate": "0.04"
+      },
+      {
+        "category": "Tech",
+        "maker_fee_rate": "0",
+        "maker_rebate": "25%",
+        "taker_fee_rate": "0.04"
+      },
+      {
+        "category": "Geopolitics",
+        "maker_fee_rate": "0",
+        "maker_rebate": "—",
+        "taker_fee_rate": "0"
+      }
+    ],
+    "formula": "fee = C × feeRate × p × (1 - p)",
+    "maker_sentence": "Makers are never charged fees. Only takers pay fees."
+  }
+}
