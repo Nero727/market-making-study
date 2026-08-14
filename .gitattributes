@@ -1,3 +1,4 @@
 * text=auto
 *.md text eol=lf
 *.ps1 text eol=crlf
+research/01_Foundation/market_structure/sources/wayback/** -text
