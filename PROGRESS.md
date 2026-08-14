@@ -557,6 +557,20 @@ Last updated: 2026-08-14
   refusal tests" (seven refusal cases + two untampered-pass guards in
   one new test function). Both corrected in place above; no code,
   output, source, or report change required. Submitted as QMS #44.
+- 2026-08-14 — 🏁 **QMS #44: APPROVE, no findings** — the task-2 March
+  fee-schedule amendment (report revision 4) is certified at d887449
+  (arc: #41 design → #42 → #43 → #44). The certified result: archived
+  official documentation captured Mar 5 and Mar 11, 2026 states the
+  pre-V2 crypto taker-fee schedule — fee = C × p × 0.25 × (p(1−p))²
+  (USDC; 4-decimal rounding, smallest fee 0.0001), effective rate
+  0.25·[p(1−p)]² of trade value with derived peak 1.5625% (displayed
+  1.56%), taker-only, maker-rebate parameter 20%, collected in shares
+  on buys / USDC on sells — bracketed by the pinned Jan 5 activation
+  and Mar 30 V2 changelog entries and the Apr 1 post-V2 page
+  (0.072·p(1−p)). Boundary: documented schedule only; Mar 2–5 and
+  Mar 11–22 shoulders unsnapshotted; per-market applicability and
+  engine-applied charges remain [open]. Banner off; TASKS row 2
+  restored to ✅; pushed. No broader scope approved.
 
 
 ## Current checkpoint
