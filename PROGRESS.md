@@ -512,7 +512,8 @@ Last updated: 2026-08-14
   20%, fees collected in shares on buys / USDC on sells. Submitted as
   QMS #42.
 - 2026-08-14 — QMS #42: **REVISE, 4 findings** (Sol verified all 13
-  pins, both CDX rows live-matched, parser byte-identical, suite 43/43;
+  pins, all five CDX rows live-matched across the two index queries,
+  parser byte-identical, suite 43/43;
   "the underlying fee conclusion appears sound; the claimed
   certification machinery is not yet the machinery approved in #41").
   (1) The pre-V2 semantic gate was materially incomplete: the 20%
@@ -538,12 +539,24 @@ Last updated: 2026-08-14
   extract_v2_page/gate_v2_projection now enforce the V2 formula and all
   11 ordered category rows; §8 rewritten to name the genuinely open
   item (engine-applied charges / per-market applicability); §6 states
-  the precision rule and the derived-peak reconciliation; 8 new refusal
-  tests (rebate, precision, peak statement, V2 formula, V2 Sports row,
-  V2 row order, V2 row deletion, untampered-pass guards; suite 44/44
-  both modes). Every #42 number re-derived before building (1,120/19
-  diff confirmed against bcd0b7d; the Fee Precision text read from the
-  committed payload). Submitted as QMS #43.
+  the precision rule and the derived-peak reconciliation; seven new
+  refusal cases (rebate, precision, peak statement, V2 formula, V2
+  Sports row, V2 row order, V2 row deletion) plus two positive
+  untampered-pass guards, added as one new test function alongside the
+  extended existing one (suite 43 → 44/44 both modes). Every #42 number
+  re-derived before building (1,120/19 diff confirmed against bcd0b7d;
+  the Fee Precision text read from the committed payload). Submitted as
+  QMS #43.
+- 2026-08-14 — QMS #43: **REVISE, documentation-only** — all four #42
+  substantive findings verified closed (Sol re-ran every mutation:
+  rebate 99%, precision 4→9 at parsed and source level, peak 1.57%, V2
+  formula/Sports/row-order/row-deletion — all refuse; pins, payloads,
+  determinism, 44/44 both modes all re-verified). Remaining finding:
+  THIS FILE's #42/#43 bullets carried two false counts — "both CDX
+  rows" (five rows were verified, across two queries) and "8 new
+  refusal tests" (seven refusal cases + two untampered-pass guards in
+  one new test function). Both corrected in place above; no code,
+  output, source, or report change required. Submitted as QMS #44.
 
 
 ## Current checkpoint

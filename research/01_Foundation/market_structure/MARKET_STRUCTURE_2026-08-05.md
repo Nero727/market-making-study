@@ -1,6 +1,6 @@
 # The BTC up/down markets as an institution — a Harris-style characterisation
 
-> ⚠️ **REVISION 4 UNDER AUDIT (QMS #42–#43 arc)** — the 2026-08-14 March
+> ⚠️ **REVISION 4 UNDER AUDIT (QMS #42–#44 arc)** — the 2026-08-14 March
 > fee-schedule amendment is not yet certified; revision 3 (certified
 > QMS #40 at `0bd72cb`) remains the controlling text until approval.
 > *(This banner comes off in the post-approval commit.)*
