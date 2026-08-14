@@ -511,6 +511,39 @@ Last updated: 2026-08-14
   peak 1.5625% (displayed 1.56%), taker-only, maker-rebate parameter
   20%, fees collected in shares on buys / USDC on sells. Submitted as
   QMS #42.
+- 2026-08-14 — QMS #42: **REVISE, 4 findings** (Sol verified all 13
+  pins, both CDX rows live-matched, parser byte-identical, suite 43/43;
+  "the underlying fee conclusion appears sound; the claimed
+  certification machinery is not yet the machinery approved in #41").
+  (1) The pre-V2 semantic gate was materially incomplete: the 20%
+  maker-rebate parameter was ungated (a 99% mutation passed); the
+  page's four-decimal precision statement ("Fees are rounded to 4
+  decimal places. The smallest fee charged is 0.0001 USDC") was neither
+  extracted nor used as the mandated intermediate rounding; the peak
+  values were typed literals instead of being derived and reconciled
+  against formula + table maximum + the page's maximum statement.
+  (2) The Apr 1 V2 gate checked only row count + the Crypto row —
+  formula and the other ten ordered category rows were unenforced.
+  (3) §8 still called the March fee curve "open". (4) My declared diff
+  statistics were derived against the wrong base (0bd72cb instead of
+  bcd0b7d): correct is 13 files, 1,120 insertions, 19 deletions.
+  Rulings: mixed identity/gzip payload forms ACCEPTED; date-level fetch
+  metadata ACCEPTED; .gitattributes byte-guard ACCEPTED.
+- 2026-08-14 — Revision 2 of the fee amendment: gate_fee_schedule now
+  gates the full crypto parameter triple (rate, exponent, rebate) and
+  the precision statement, applies the page's 4-decimal rounding as the
+  intermediate step before displayed-precision comparison, and derives
+  the peak facts three-way (formula at the statement's p, table
+  maximum + argmax row, page maximum statement) instead of typing them;
+  extract_v2_page/gate_v2_projection now enforce the V2 formula and all
+  11 ordered category rows; §8 rewritten to name the genuinely open
+  item (engine-applied charges / per-market applicability); §6 states
+  the precision rule and the derived-peak reconciliation; 8 new refusal
+  tests (rebate, precision, peak statement, V2 formula, V2 Sports row,
+  V2 row order, V2 row deletion, untampered-pass guards; suite 44/44
+  both modes). Every #42 number re-derived before building (1,120/19
+  diff confirmed against bcd0b7d; the Fee Precision text read from the
+  committed payload). Submitted as QMS #43.
 
 
 ## Current checkpoint

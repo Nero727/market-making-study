@@ -940,13 +940,27 @@ def test_fee_docs_refuses_tampered_sources(tmp_path):
 
 
 def test_fee_docs_structural_gates():
-    """Parsed-level tampers refuse: parameter change, table-cell change,
-    missing row, duplicate row."""
+    """Parsed-level tampers refuse: parameter change, REBATE change,
+    precision-statement change, peak-statement change, table-cell change,
+    missing row, duplicate row (QMS #42 finding 1)."""
     import copy
     good = fee.extract_fee_page(fee.load_source("fees_20260311"))
+    fee.gate_fee_schedule(copy.deepcopy(good))     # the untampered page passes
     bad = copy.deepcopy(good)
     bad["parameters"]["crypto"]["fee_rate"] = "0.26"
     with pytest.raises(fee.FeeDocsRefused, match="parameters"):
+        fee.gate_fee_schedule(bad)
+    bad = copy.deepcopy(good)
+    bad["parameters"]["crypto"]["maker_rebate"] = "99%"
+    with pytest.raises(fee.FeeDocsRefused, match="parameters"):
+        fee.gate_fee_schedule(bad)
+    bad = copy.deepcopy(good)
+    bad["precision_statement"]["rounding_decimal_places"] = "9"
+    with pytest.raises(fee.FeeDocsRefused, match="precision"):
+        fee.gate_fee_schedule(bad)
+    bad = copy.deepcopy(good)
+    bad["max_rate_statement"]["displayed_peak_pct"] = "1.57"
+    with pytest.raises(fee.FeeDocsRefused, match="maximum"):
         fee.gate_fee_schedule(bad)
     bad = copy.deepcopy(good)
     bad["crypto_fee_table"][10]["fee_usd"] = "0.79"
@@ -960,6 +974,31 @@ def test_fee_docs_structural_gates():
     bad["crypto_fee_table"].append(bad["crypto_fee_table"][-1])
     with pytest.raises(fee.FeeDocsRefused, match="duplicate"):
         fee.gate_fee_schedule(bad)
+
+
+def test_fee_docs_v2_projection_gates():
+    """The V2 gate enforces the formula AND every ordered category row —
+    formula tamper, non-Crypto row tamper, row-order swap, and row
+    deletion all refuse (QMS #42 finding 2)."""
+    import copy
+    good = fee.extract_v2_page(fee.load_source("fees_20260401"))
+    fee.gate_v2_projection(copy.deepcopy(good))    # the untampered page passes
+    bad = copy.deepcopy(good)
+    bad["formula"] = "fee = C × feeRate × p"
+    with pytest.raises(fee.FeeDocsRefused, match="V2 formula"):
+        fee.gate_v2_projection(bad)
+    bad = copy.deepcopy(good)
+    bad["categories"][1]["taker_fee_rate"] = "0.04"     # Sports
+    with pytest.raises(fee.FeeDocsRefused, match="category table"):
+        fee.gate_v2_projection(bad)
+    bad = copy.deepcopy(good)
+    bad["categories"][2], bad["categories"][3] = bad["categories"][3], bad["categories"][2]
+    with pytest.raises(fee.FeeDocsRefused, match="category table"):
+        fee.gate_v2_projection(bad)
+    bad = copy.deepcopy(good)
+    del bad["categories"][-1]                            # Geopolitics
+    with pytest.raises(fee.FeeDocsRefused, match="category table"):
+        fee.gate_v2_projection(bad)
 
 
 if __name__ == "__main__":

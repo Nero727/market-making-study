@@ -192,6 +192,18 @@ def extract_fee_page(html: str) -> dict:
                   "USDC on sell orders.")
     if collection not in t:
         raise FeeDocsRefused("collection-asymmetry sentence not found")
+    m = re.search(r"The maximum effective fee rate is ([0-9.]+)% at (\d+)% "
+                  r"probability", t)
+    if not m:
+        raise FeeDocsRefused("maximum-effective-rate statement not found")
+    max_statement = {"displayed_peak_pct": m.group(1),
+                     "at_probability_pct": m.group(2)}
+    m = re.search(r"Fees are rounded to (\d+) decimal places\. The smallest fee "
+                  r"charged is ([0-9.]+) USDC", t)
+    if not m:
+        raise FeeDocsRefused("fee-precision statement not found")
+    precision = {"rounding_decimal_places": m.group(1),
+                 "smallest_fee_usdc": m.group(2)}
     i = t.find("Fee Table")
     head = "Price Trade Value Fee (USDC) Effective Rate"
     j = t.find(head, i)
@@ -202,16 +214,28 @@ def extract_fee_page(html: str) -> dict:
     table = [{"price": p, "trade_value_usd": v, "fee_usd": f, "effective_rate_pct": r}
              for p, v, f, r in rows]
     return {"formula": formula, "parameters": params,
-            "collection_sentence": collection, "crypto_fee_table": table}
+            "collection_sentence": collection,
+            "max_rate_statement": max_statement,
+            "precision_statement": precision,
+            "crypto_fee_table": table}
 
 
-def gate_fee_schedule(parsed: dict) -> None:
-    """Structural + arithmetic gates on one parsed pre-V2 schedule."""
+def gate_fee_schedule(parsed: dict) -> dict:
+    """Structural + arithmetic gates on one parsed pre-V2 schedule.
+    Returns the DERIVED peak facts (never literals), reconciled three ways:
+    formula, table maximum, and the page's own maximum statement."""
     if parsed["formula"] != "fee = C × p × feeRate × (p × (1 - p))^exponent":
         raise FeeDocsRefused(f"unexpected formula: {parsed['formula']!r}")
     c = parsed["parameters"]["crypto"]
-    if (Decimal(c["fee_rate"]), int(c["exponent"])) != (CRYPTO_FEE_RATE, CRYPTO_EXPONENT):
+    if (Decimal(c["fee_rate"]), int(c["exponent"]), c["maker_rebate"]) != \
+            (CRYPTO_FEE_RATE, CRYPTO_EXPONENT, "20%"):
         raise FeeDocsRefused(f"unexpected crypto parameters: {c}")
+    # the page's own precision rule governs the arithmetic below
+    prec = parsed["precision_statement"]
+    if prec["rounding_decimal_places"] != "4" or \
+            Decimal(prec["smallest_fee_usdc"]) != Decimal("0.0001"):
+        raise FeeDocsRefused(f"unexpected precision statement: {prec}")
+    q4 = Decimal(1).scaleb(-int(prec["rounding_decimal_places"]))
     table = parsed["crypto_fee_table"]
     prices = [row["price"] for row in table]
     if len(prices) != len(set(prices)):
@@ -227,20 +251,43 @@ def gate_fee_schedule(parsed: dict) -> None:
         # C=100 trade-value reconciliation (page displays whole dollars)
         if C * p != Decimal(row["trade_value_usd"]):
             raise FeeDocsRefused(f"trade value mismatch at p={p}")
-        # Decimal-only fee recomputation, compared at the cell's displayed
+        # Decimal-only fee recomputation under the page's stated rule:
+        # round to 4 decimals FIRST, then compare at the cell's displayed
         # precision (the $0.05 row displays three decimals; most show two)
         exact = C * p * CRYPTO_FEE_RATE * (p * (1 - p)) ** CRYPTO_EXPONENT
+        fee_4dp = exact.quantize(q4, rounding=ROUND_HALF_UP)
         shown = Decimal(row["fee_usd"])
-        q = Decimal(1).scaleb(shown.as_tuple().exponent)
-        if exact.quantize(q, rounding=ROUND_HALF_UP) != shown:
+        q_cell = Decimal(1).scaleb(shown.as_tuple().exponent)
+        if fee_4dp.quantize(q_cell, rounding=ROUND_HALF_UP) != shown:
             raise FeeDocsRefused(
-                f"fee cell mismatch at p={p}: exact {exact} vs shown {shown}")
+                f"fee cell mismatch at p={p}: 4dp {fee_4dp} vs shown {shown}")
         # effective rate vs trade value, at displayed two-decimal percent
         rate_pct = (CRYPTO_FEE_RATE * (p * (1 - p)) ** CRYPTO_EXPONENT
                     * Decimal(100))
         if rate_pct.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP) != \
                 Decimal(row["effective_rate_pct"]):
             raise FeeDocsRefused(f"effective-rate cell mismatch at p={p}")
+    # --- peak facts: derived and reconciled three ways ---------------------
+    stmt = parsed["max_rate_statement"]
+    p_star = Decimal(stmt["at_probability_pct"]) / Decimal(100)
+    peak_exact_pct = (CRYPTO_FEE_RATE * (p_star * (1 - p_star)) ** CRYPTO_EXPONENT
+                      * Decimal(100))
+    table_max = max(Decimal(r["effective_rate_pct"]) for r in table)
+    argmax = [r["price"] for r in table
+              if Decimal(r["effective_rate_pct"]) == table_max]
+    if Decimal(stmt["displayed_peak_pct"]) != table_max:
+        raise FeeDocsRefused(
+            f"page maximum statement {stmt['displayed_peak_pct']}% != table "
+            f"maximum {table_max}%")
+    if argmax != [f"{p_star:.2f}"]:
+        raise FeeDocsRefused(
+            f"table maximum at prices {argmax}, statement says p={p_star}")
+    if peak_exact_pct.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP) != table_max:
+        raise FeeDocsRefused(
+            f"formula peak {peak_exact_pct}% does not round to the "
+            f"displayed maximum {table_max}%")
+    return {"exact_peak_pct": str(peak_exact_pct.normalize()),
+            "displayed_peak_pct": str(table_max)}
 
 
 def extract_changelog_entry(html: str, which: str) -> str:
@@ -265,9 +312,26 @@ def extract_changelog_entry(html: str, which: str) -> str:
     return seg[:end].strip()
 
 
-def extract_v2_projection(html: str) -> dict:
-    """The Apr 1 post-V2 page as an explicitly enumerated normalized
-    schedule projection (formula + maker sentence + full category table)."""
+# The Apr 1 page's complete V2 category table, in page order (the gate
+# enforces every row, not just Crypto).
+EXPECTED_V2_FORMULA = "fee = C × feeRate × p × (1 - p)"
+EXPECTED_V2_CATEGORIES = [
+    {"category": "Crypto", "taker_fee_rate": "0.072", "maker_fee_rate": "0", "maker_rebate": "20%"},
+    {"category": "Sports", "taker_fee_rate": "0.03", "maker_fee_rate": "0", "maker_rebate": "25%"},
+    {"category": "Finance", "taker_fee_rate": "0.04", "maker_fee_rate": "0", "maker_rebate": "25%"},
+    {"category": "Politics", "taker_fee_rate": "0.04", "maker_fee_rate": "0", "maker_rebate": "25%"},
+    {"category": "Economics", "taker_fee_rate": "0.05", "maker_fee_rate": "0", "maker_rebate": "25%"},
+    {"category": "Culture", "taker_fee_rate": "0.05", "maker_fee_rate": "0", "maker_rebate": "25%"},
+    {"category": "Weather", "taker_fee_rate": "0.05", "maker_fee_rate": "0", "maker_rebate": "25%"},
+    {"category": "Other / General", "taker_fee_rate": "0.05", "maker_fee_rate": "0", "maker_rebate": "25%"},
+    {"category": "Mentions", "taker_fee_rate": "0.04", "maker_fee_rate": "0", "maker_rebate": "25%"},
+    {"category": "Tech", "taker_fee_rate": "0.04", "maker_fee_rate": "0", "maker_rebate": "25%"},
+    {"category": "Geopolitics", "taker_fee_rate": "0", "maker_fee_rate": "0", "maker_rebate": "—"},
+]
+
+
+def extract_v2_page(html: str) -> dict:
+    """Parse the Apr 1 post-V2 page (no gating here — see gate_v2_projection)."""
     t = _text(html)
     m = re.search(r"calculated using the following formula: (?:Copy Ask AI )?"
                   r"(fee = [^ ].*?) Where C = number of shares traded", t)
@@ -285,12 +349,25 @@ def extract_v2_projection(html: str) -> dict:
     categories = [{"category": name.strip(), "taker_fee_rate": taker,
                    "maker_fee_rate": maker, "maker_rebate": rebate}
                   for name, taker, maker, rebate in rows]
-    if len(categories) != 11 or categories[0] != {
-            "category": "Crypto", "taker_fee_rate": "0.072",
-            "maker_fee_rate": "0", "maker_rebate": "20%"}:
-        raise FeeDocsRefused(f"unexpected V2 category table: {categories}")
     return {"formula": m.group(1).strip(), "maker_sentence": maker_sentence,
             "categories": categories}
+
+
+def gate_v2_projection(parsed: dict) -> None:
+    """The full approved V2 gate: formula AND the ordered values of every
+    category row (QMS #42 finding 2)."""
+    if parsed["formula"] != EXPECTED_V2_FORMULA:
+        raise FeeDocsRefused(f"unexpected V2 formula: {parsed['formula']!r}")
+    if parsed["categories"] != EXPECTED_V2_CATEGORIES:
+        exp = {(r["category"]) for r in EXPECTED_V2_CATEGORIES}
+        got = {(r["category"]) for r in parsed["categories"]}
+        diffs = [f"{e['category']}: {g} != expected {e}"
+                 for e, g in zip(EXPECTED_V2_CATEGORIES, parsed["categories"])
+                 if e != g]
+        raise FeeDocsRefused(
+            "V2 category table mismatch: "
+            f"missing {sorted(exp - got)}, extra {sorted(got - exp)}, "
+            f"row diffs {diffs}")
 
 
 def derive(base_dir: Path = WAYBACK_DIR) -> dict:
@@ -299,20 +376,21 @@ def derive(base_dir: Path = WAYBACK_DIR) -> dict:
     mar11 = extract_fee_page(load_source("fees_20260311", base_dir))
     if mar5 != mar11:
         raise FeeDocsRefused("Mar 5 and Mar 11 parsed schedules are not identical")
-    gate_fee_schedule(mar11)
+    peaks = gate_fee_schedule(mar11)
     jan5 = extract_changelog_entry(load_source("changelog_20260311", base_dir),
                                    "jan5_activation")
     if "Enabled on 15-minute crypto markets" not in jan5 or "1.56%" not in jan5:
         raise FeeDocsRefused(f"Jan 5 entry lacks the activation facts: {jan5!r}")
     mar30 = extract_changelog_entry(load_source("changelog_20260414", base_dir),
                                     "mar30_v2")
-    v2 = extract_v2_projection(load_source("fees_20260401", base_dir))
+    v2 = extract_v2_page(load_source("fees_20260401", base_dir))
+    gate_v2_projection(v2)
     return {
         "march_documented_schedule": {
             **mar11,
             "effective_rate_formula": "0.25·[p(1−p)]^2 of trade value C·p",
-            "exact_peak_pct": "1.5625",
-            "displayed_peak_pct": "1.56",
+            "exact_peak_pct": peaks["exact_peak_pct"],
+            "displayed_peak_pct": peaks["displayed_peak_pct"],
             "semantic_equality_mar5_mar11": True,
             "stated_by_sources": ["fees_20260305", "fees_20260311"],
         },

@@ -1,6 +1,6 @@
 # The BTC up/down markets as an institution — a Harris-style characterisation
 
-> ⚠️ **REVISION 4 UNDER AUDIT (QMS #42)** — the 2026-08-14 March
+> ⚠️ **REVISION 4 UNDER AUDIT (QMS #42–#43 arc)** — the 2026-08-14 March
 > fee-schedule amendment is not yet certified; revision 3 (certified
 > QMS #40 at `0bd72cb`) remains the controlling text until approval.
 > *(This banner comes off in the post-approval commit.)*
@@ -208,9 +208,15 @@ docs.polymarket.com/trading/fees, digest-gated committed payloads in
   maker-rebate *parameter*, not a verified per-trade maker receipt.
 - The pages state fees are collected in shares on buy orders and in
   USDC on sell orders (the formula itself outputs USDC).
-- The pages' own 21-row crypto fee table reproduces from the formula at
-  every cell's displayed precision (exact-Decimal script gate), and the
-  independently parsed Mar 5 and Mar 11 schedules are exactly equal.
+- The pages also state a precision rule — "Fees are rounded to 4 decimal
+  places. The smallest fee charged is 0.0001 USDC" — so very small trades
+  near the extremes may incur no fee at all.
+- The pages' own 21-row crypto fee table reproduces from the formula
+  under that stated 4-decimal rounding rule, at every cell's displayed
+  precision (exact-Decimal script gate); the peak values are derived and
+  reconciled three ways (formula, table maximum, and the page's own
+  maximum statement); and the independently parsed Mar 5 and Mar 11
+  schedules are exactly equal.
 - Bracketing pins: the archived changelog (Mar 11 capture) carries the
   Jan 5, 2026 activation entry — taker fees "Enabled on 15-minute
   crypto markets", peaking at 1.56% at 50% probability, matching this
@@ -280,7 +286,9 @@ tail) fits these shapes but remains a hypothesis **[open]**.
    tight-complementarity book **[measured]**. Unpriced: adverse selection
    against faster BTC-feed readers (Phase-2 markouts), inventory risk in
    markets that change sides 5–8 times per window (categorisation module),
-   terminal risk at expiry, and the open March fee curve. Harris chs. 13–14
+   terminal risk at expiry, and fee costs whose engine-applied charges and
+   per-market applicability remain unverified (the March schedule itself
+   is documented — §6). Harris chs. 13–14
    frame exactly this: the spread must pay for adverse selection +
    inventory + processing. Whether it does *here* is the study's central
    open question.

@@ -140,6 +140,10 @@
     "effective_rate_formula": "0.25·[p(1−p)]^2 of trade value C·p",
     "exact_peak_pct": "1.5625",
     "formula": "fee = C × p × feeRate × (p × (1 - p))^exponent",
+    "max_rate_statement": {
+      "at_probability_pct": "50",
+      "displayed_peak_pct": "1.56"
+    },
     "parameters": {
       "crypto": {
         "exponent": "2",
@@ -151,6 +155,10 @@
         "fee_rate": "0.0175",
         "maker_rebate": "25%"
       }
+    },
+    "precision_statement": {
+      "rounding_decimal_places": "4",
+      "smallest_fee_usdc": "0.0001"
     },
     "semantic_equality_mar5_mar11": true,
     "stated_by_sources": [
