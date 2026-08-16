@@ -1,6 +1,6 @@
 # The one-cent spread and where the size hides — spread & depth study
 
-> ⚠️ **REVISION 4 UNDER AUDIT (QMS #46)** — the 2026-08-14 m15-only
+> ⚠️ **REVISION 4 UNDER AUDIT (QMS #46–#47 arc)** — the 2026-08-14 m15-only
 > revision is not yet certified; revision 3 (certified QMS #27 at
 > `7c54dc4`) remains the controlling text until approval. *(This banner
 > comes off in the post-approval commit.)*
@@ -42,8 +42,7 @@ categories — on both the contract's equal-window primary basis and the
 pooled basis. Conditions that should widen a dealer's spread do not move
 the median.
 
-The risk lives in the **tails**. For m15, the tail statistics are
-(UP leg, snapshot shares):
+For m15, the tail statistics are (UP leg, snapshot shares):
 
 | | m15 |
 |---|---:|

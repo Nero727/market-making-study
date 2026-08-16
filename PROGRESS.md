@@ -598,6 +598,17 @@ Last updated: 2026-08-14
   Every retained m15 number byte-faithful to certified revision 3. No
   script, output, or test change; suite 44/44 both modes. Submitted as
   QMS #46.
+- 2026-08-14 — QMS #46: **REVISE, one documentation-only finding** (all
+  pins, untouched-path proofs, §§3–4 byte-identity, the
+  residual-reference audit, retained-number fidelity, and both suite
+  modes verified). The finding: §1's retained sentence "The risk lives
+  in the tails." is an INTERPRETATION that revision 3 scoped to the
+  dual-market contrast — keeping it as a standalone m15 conclusion
+  rescopes it, and my dispatch wrongly called that framing neutral. The
+  ruled correction: delete the sentence, open with "For m15, the tail
+  statistics are (UP leg, snapshot shares):", add no replacement
+  interpretation. Applied; audit labels advanced to #46–#47. Submitted
+  as QMS #47.
 
 
 ## Current checkpoint
