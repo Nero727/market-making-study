@@ -29,7 +29,7 @@ package. Status: ✅ done & audited · 🔨 in progress · 🗓 planned.*
 | 14 | Prediction-market adverse-selection comparison | Bartlett–O'Hara (2026) | — | 🗓 |
 | 15 | Queue-aware backtester with P&L attribution | integration (plan Phase 6) | — | 🗓 |
 | 16 | Preregistered untouched-forward evaluation | plan Phase 7 | — | 🗓 |
-| 17 | **MM-feasibility assessment** — does market making make sense on the m15 BTC market at all? A synthesis of what the certified study results establish so far: structural feasibility, favourable vs unfavourable evidence, what remains unmeasured, and what would settle the economics. Explicitly *not* an EV verdict — historical results are hypotheses; evidence comes only from Phase-7 forward data | Harris chs. 13–14 (synthesis of tasks 1–5) | — | 🗓 *(operator-added 2026-08-14; a rolling checkpoint — revisit as later tasks land)* |
+| 17 | **MM-feasibility assessment** — what do the study's certified m15 results currently establish about structural feasibility, favourable and unfavourable historical findings, remaining unknowns, and the measurements required to evaluate the economics? Uses study-certified outputs only, with numeric claims re-derived from the underlying certified artifacts; explicitly *not* an EV or go/no-go verdict. Historical results are hypotheses and calibrations; confirmatory economic evidence requires the preregistered untouched-forward evaluation (task 16) | Harris chs. 13–14 (conceptual frame) | — | 🗓 *(operator-added 2026-08-14; initial checkpoint = certified outputs currently available from tasks 1–5; one versioned in-place report serves as the rolling checkpoint — later task outputs admitted only once certified, each substantive revision audited)* |
 
 ## Key results so far
 

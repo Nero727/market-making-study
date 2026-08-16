@@ -670,6 +670,21 @@ Last updated: 2026-08-14
   forward data); inputs = study-certified artifacts only (no v10
   conclusions imported, per AGENTS). Appended as row 17 to keep
   existing task numbering stable. Submitted as QMS #50.
+- QMS #50: **REVISE, two wording defects** (pins, diff scope, suite
+  45/45 both modes all verified; all four scope constraints APPROVED,
+  with (a) tightened: the future report may not copy numbers from
+  reports — every numeric claim must be re-derived from the underlying
+  certified artifacts; the future build requires its own design
+  review; no banner needed for a planned-row addition). The defects:
+  (1) "favourable vs unfavourable evidence" misused the controlling
+  vocabulary — tasks 1–5 supply certified HISTORICAL FINDINGS,
+  hypotheses, and calibrations; evidence language is reserved for the
+  untouched-forward evaluation; (2) "synthesis of tasks 1–5" conflicted
+  with the rolling-checkpoint note (task 4 incomplete) — the row must
+  say the initial checkpoint uses certified outputs currently
+  available from tasks 1–5, later task outputs admitted only once
+  certified. Row rewritten to Sol's compliant wording. Submitted as
+  QMS #51.
 
 
 ## Current checkpoint
