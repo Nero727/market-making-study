@@ -693,6 +693,16 @@ Last updated: 2026-08-14
   from tasks 1–5's certified outputs, later tasks admitted once
   certified, each substantive revision audited; the build itself
   requires a separate design review. Pushed.
+- Operator directives (chronological ordering + build): the
+  MM-feasibility assessment is renumbered **17 → 6** and the former
+  tasks 6–16 bump to 7–17 (the operator overrides the #50 append-only
+  placement — presentation is the operator's scope call); the internal
+  forward-evaluation reference retargeted (task 16 → task 17); rows
+  1–5 untouched; historical PROGRESS bullets keep the numbering that
+  was current when written. The operator also elected the task-6
+  BUILD with the framing: "is it possible; what are the current
+  obvious benefits; what are the negatives; keep Harris in mind" —
+  design review requested in the same dispatch. Submitted as QMS #52.
 
 
 ## Current checkpoint

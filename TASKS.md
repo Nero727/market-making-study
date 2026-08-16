@@ -18,18 +18,18 @@ package. Status: ✅ done & audited · 🔨 in progress · 🗓 planned.*
 | 3 | Factsheet measurement contract — frozen metric definitions, manifests, input pins | Harris chs. 1–10 (method) | [Spec v0.8 (controlling, m15)](research/01_Foundation/measurement_contract/FACTSHEET_SPEC_V0_8_2026-08-10.md) · [manifests](research/01_Foundation/measurement_contract/) | ✅ |
 | 4 | **m15 market factsheet** — the Phase-1 deliverable: tested pipeline + versioned report of spreads, depth, staleness, missingness, wallet economics *(implementation unblocked 2026-08-10: contract v0.8, m15-only, controlling)* | Harris first-pass selections (chs. 1–2, 4–6, 8–10, 13–14, 19, 21, 27) | first implementation slice = task 5 | 🔨 in progress |
 | 5 | Spread & depth study — what does the $0.01 spread compensate; how do the m15 ladders behave? | Harris chs. 13–14 *(reading next)* | [Report](research/01_Foundation/spread_depth/SPREAD_DEPTH_2026-08-06.md) · [script](research/01_Foundation/spread_depth/spread_depth_study.py) | ✅ *(rev. 5 sub-cent-by-band extension certified QMS #49; rev. 4 m15-only certified QMS #47)* |
-| 6 | Post-fill markout study (target-wallet adverse selection) | Glosten–Milgrom (1985) | — | 🗓 |
-| 7 | Price-impact study, with explicit flow limitations | Kyle (1985) | — | 🗓 |
-| 8 | Inventory-skew simulator | Ho–Stoll (1981) | — | 🗓 |
-| 9 | Baseline market maker | Avellaneda–Stoikov (2008) | — | 🗓 |
-| 10 | Model comparison and sensitivity study | Guéant–Lehalle–Fernandez-Tapia (2011) | — | 🗓 |
-| 11 | Snapshot-OFI research note | Cont–Kukanov–Stoikov (2014) | — | 🗓 |
-| 12 | Queue-depletion and fill-probability model | Huang–Lehalle–Rosenbaum (2015) | — | 🗓 |
-| 13 | Binary-contract quoting extension | Feil–Nendel (2026) | — | 🗓 |
-| 14 | Prediction-market adverse-selection comparison | Bartlett–O'Hara (2026) | — | 🗓 |
-| 15 | Queue-aware backtester with P&L attribution | integration (plan Phase 6) | — | 🗓 |
-| 16 | Preregistered untouched-forward evaluation | plan Phase 7 | — | 🗓 |
-| 17 | **MM-feasibility assessment** — what do the study's certified m15 results currently establish about structural feasibility, favourable and unfavourable historical findings, remaining unknowns, and the measurements required to evaluate the economics? Uses study-certified outputs only, with numeric claims re-derived from the underlying certified artifacts; explicitly *not* an EV or go/no-go verdict. Historical results are hypotheses and calibrations; confirmatory economic evidence requires the preregistered untouched-forward evaluation (task 16) | Harris chs. 13–14 (conceptual frame) | — | 🗓 *(operator-added 2026-08-14; initial checkpoint = certified outputs currently available from tasks 1–5; one versioned in-place report serves as the rolling checkpoint — later task outputs admitted only once certified, each substantive revision audited)* |
+| 6 | **MM-feasibility assessment** — what do the study's certified m15 results currently establish about structural feasibility, favourable and unfavourable historical findings, remaining unknowns, and the measurements required to evaluate the economics? Uses study-certified outputs only, with numeric claims re-derived from the underlying certified artifacts; explicitly *not* an EV or go/no-go verdict. Historical results are hypotheses and calibrations; confirmatory economic evidence requires the preregistered untouched-forward evaluation (task 17) | Harris chs. 13–14 (conceptual frame) | — | 🗓 *(operator-added 2026-08-14, renumbered 17→6 per operator directive; initial checkpoint = certified outputs currently available from tasks 1–5; one versioned in-place report serves as the rolling checkpoint — later task outputs admitted only once certified, each substantive revision audited)* |
+| 7 | Post-fill markout study (target-wallet adverse selection) | Glosten–Milgrom (1985) | — | 🗓 |
+| 8 | Price-impact study, with explicit flow limitations | Kyle (1985) | — | 🗓 |
+| 9 | Inventory-skew simulator | Ho–Stoll (1981) | — | 🗓 |
+| 10 | Baseline market maker | Avellaneda–Stoikov (2008) | — | 🗓 |
+| 11 | Model comparison and sensitivity study | Guéant–Lehalle–Fernandez-Tapia (2011) | — | 🗓 |
+| 12 | Snapshot-OFI research note | Cont–Kukanov–Stoikov (2014) | — | 🗓 |
+| 13 | Queue-depletion and fill-probability model | Huang–Lehalle–Rosenbaum (2015) | — | 🗓 |
+| 14 | Binary-contract quoting extension | Feil–Nendel (2026) | — | 🗓 |
+| 15 | Prediction-market adverse-selection comparison | Bartlett–O'Hara (2026) | — | 🗓 |
+| 16 | Queue-aware backtester with P&L attribution | integration (plan Phase 6) | — | 🗓 |
+| 17 | Preregistered untouched-forward evaluation | plan Phase 7 | — | 🗓 |
 
 ## Key results so far
 
