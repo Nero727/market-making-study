@@ -1079,7 +1079,14 @@ def test_feasibility_ledger_matches_committed():
                             ).read_text(encoding="utf-8"))
     assert derived == committed
     by_id = {c["claim_id"]: c for c in derived["claims"]}
-    assert len(derived["claims"]) == 55
+    assert len(derived["claims"]) == 56
+    # QMS #55 finding 1: required structured denominators
+    assert by_id["SUBCENT_REVERSE_POOLED"]["n_windows"] == 187
+    assert by_id["SUBCENT_REVERSE_POOLED"]["n_observations"] == 16806
+    assert by_id["WALLET_MAKER_SHARE"]["n_observations"] == 368937
+    assert by_id["WALLET_PNL"]["n_windows"] == 478
+    assert by_id["DECISION_MEDIAN_JULY"]["n_observations"] == \
+        by_id["DECISION_MEDIAN_JULY"]["n_windows"] == 2345
     assert by_id["WALLET_PNL"]["value"] == "79163.09"
     assert by_id["WALLET_PNL_ROWS"]["value"] == 478
     assert by_id["WALLET_PNL_POSITIVE"]["value"] == 287
@@ -1203,6 +1210,29 @@ def test_feasibility_claim_structure_gates():
     c["expect"] = 349320
     with pytest.raises(feas.ClaimRefused, match="no population rule"):
         feas.build_ledger(POLYBOT_ROOT, claims=bad)
+    # QMS #55 f1: prose recast as kind=numeric refuses (quantitative gate)
+    bad = copy.deepcopy(base)
+    c = next(c for c in bad if c["id"] == "FEE_MARCH_FORMULA")
+    c["kind"], c["basis"], c["rounding"] = "numeric", "n/a", "verbatim"
+    with pytest.raises(feas.ClaimRefused, match="quantitative"):
+        feas.build_ledger(POLYBOT_ROOT, claims=bad)
+    # QMS #55 f1: an out-of-enum basis refuses
+    bad = copy.deepcopy(base)
+    next(c for c in bad if c["id"] == "SPREAD_MEDIAN_POOLED")["basis"] = "banana"
+    with pytest.raises(feas.ClaimRefused, match="basis"):
+        feas.build_ledger(POLYBOT_ROOT, claims=bad)
+    # QMS #55 f2: the exact participants->July reroute refuses (the route
+    # table must stay consistent with the population definitions)
+    idx = feas.LOCATOR_POPULATION_RULES.index(
+        ("participants_summary", "m15/", "MARCH_WALLET_ANALYTICAL_FILLS_368937"))
+    try:
+        feas.LOCATOR_POPULATION_RULES[idx] = \
+            ("participants_summary", "m15/", "JULY_FULL_SESSION_2363")
+        with pytest.raises(feas.ClaimRefused, match="route inconsistency"):
+            feas.build_ledger(POLYBOT_ROOT)
+    finally:
+        feas.LOCATOR_POPULATION_RULES[idx] = \
+            ("participants_summary", "m15/", "MARCH_WALLET_ANALYTICAL_FILLS_368937")
 
 
 if __name__ == "__main__":

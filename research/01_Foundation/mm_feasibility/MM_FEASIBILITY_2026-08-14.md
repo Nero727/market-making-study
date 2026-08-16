@@ -1,6 +1,6 @@
 # Does market making make sense here? — the MM-feasibility checkpoint
 
-> ⚠️ **REVISION 1 UNDER AUDIT (QMS #54–#55 arc)** — this initial
+> ⚠️ **REVISION 1 UNDER AUDIT (QMS #54–#56 arc)** — this initial
 > checkpoint is not yet certified. *(This banner comes off in the
 > post-approval commit.)*
 
@@ -65,16 +65,16 @@ Structurally, yes — and it was practiced:
 
 Each item ends with the economic link it does **not** establish.
 
-1. **The documented fee schedule charges makers nothing and defines a
-   rebate parameter.** The pinned March schedule is taker-only —
+1. **The documented March schedule is taker-only, funding the
+   maker-rebate program** [FEE_MARCH_TAKER_ONLY, documented] —
    `fee = C × p × feeRate × (p × (1 − p))^exponent` [FEE_MARCH_FORMULA,
    documented] with a documented 1.5625% exact peak [FEE_MARCH_PEAK,
    documented] and a 20% maker-rebate program parameter
    [FEE_REBATE_PARAM, documented]; the post-window V2 page states
    "Makers are never charged fees. Only takers pay fees."
-   [FEE_V2_MAKER_SENTENCE, documented]. *Missing link: these are
-   documented schedule parameters — engine-applied charges and rebate
-   receipts remain unverified [ENGINE_FEES_OPEN, open].*
+   [FEE_V2_MAKER_SENTENCE, documented — post-window]. *Missing link:
+   these are documented schedule parameters — engine-applied charges
+   and rebate receipts remain unverified [ENGINE_FEES_OPEN, open].*
 2. **The measured median quoted spread is $0.01** on both bases
    [SPREAD_MEDIAN_POOLED, SPREAD_MEDIAN_PRIMARY — measured] and in
    every certified cut [SPREAD_EVERY_CUT, measured]; >2-cent snapshots
@@ -82,11 +82,11 @@ Each item ends with the economic link it does **not** establish.
    MARCH_TAPE_SPREAD_468). *Missing link: a gross quoted spread is not
    realized or net spread capture — fills, adverse selection, and fees
    are not priced here.*
-3. **Displayed size is substantial, and the pooled
-   time-to-resolution buckets place the deepest median books in the
-   final three minutes.** Median within-a-cent depth 1,797 shares
-   overall [DEPTH_WITHIN1C_MEDIAN]; pooled bucket medians 1,640 at
-   9–12 min and 2,365 in the final three minutes [DEPTH_TTR_EARLYDIP,
+3. **Median within-a-cent displayed size is 1,797 shares, and the
+   pooled time-to-resolution buckets place the deepest median books in
+   the final three minutes.** Overall median 1,797
+   [DEPTH_WITHIN1C_MEDIAN]; pooled bucket medians 1,640 at 9–12 min and
+   2,365 in the final three minutes [DEPTH_TTR_EARLYDIP,
    DEPTH_TTR_LATE] (all measured; population MARCH_DEPTH_SOURCE_489;
    a pooled bucket association with composition caveats — not
    within-window dynamics). *Missing link: displayed depth says nothing
@@ -119,18 +119,22 @@ Each item ends with the economic link it does **not** establish.
    hypothesis].
 2. **Depth is thinnest where the market is contested.** Within-a-cent
    pooled medians across all seven bands: 7,513 / 1,880 / 1,473 /
-   1,475 / 1,449 / 1,828 / 7,473 [DEPTH_BAND_P0005 … DEPTH_BAND_P95100
-   — measured; population MARCH_DEPTH_SOURCE_489; the U-shape:
-   SYN_DEPTH_U_SHAPE, synthesis]. No claim is made that this reflects
+   1,475 / 1,449 / 1,828 / 7,473 [DEPTH_BAND_P0005, DEPTH_BAND_P0520,
+   DEPTH_BAND_P2040, DEPTH_BAND_P4060, DEPTH_BAND_P6080,
+   DEPTH_BAND_P8095, DEPTH_BAND_P95100 — measured; population
+   MARCH_DEPTH_SOURCE_489; the U-shape: SYN_DEPTH_U_SHAPE,
+   synthesis]. No claim is made that this reflects
    greater competition or an inventory-risk peak — those inferences are
    not certified.
 3. **Deep tail queues are economically ambiguous.** Exact queue
    position is unavailable in this data [QUEUE_POSITION_OPEN, open], so
    large tail queues are not an established maker benefit
    [SYN_QUEUES_AMBIGUOUS, hypothesis].
-4. **The touch is usually one-sided.** Top-of-book imbalance pooled
-   quartiles −0.630 / +0.643 [IMBALANCE_P25, IMBALANCE_P75 — measured;
-   population MARCH_DEPTH_SOURCE_489], stated as dispersion only.
+4. **Imbalance quartiles are widely separated.** Top-of-book
+   imbalance pooled quartiles −0.630 / +0.643 [IMBALANCE_P25,
+   IMBALANCE_P75 — measured; population MARCH_DEPTH_SOURCE_489],
+   stated as dispersion only; no one-sidedness interpretation is
+   claimed.
 5. **Adverse selection is unpriced** [ADVERSE_SELECTION_OPEN, open] —
    the task-7 markout study is the discriminator. **Terminal risk at
    expiry is an open mechanism** [TERMINAL_RISK_OPEN, open]. **The
@@ -182,10 +186,12 @@ evidence under the study's rules.
   empirical claims are single-population; the four synthesis claims
   expose their dependencies, derive their population from them, and
   assert neither co-occurrence nor causality across populations.
-- The wallet-behavior findings are the study wallet's own conduct seen
-  through wallet-relative, phantom-excluded fills; they establish
-  nothing about venue-wide making. Its window count is recorded as
-  unknown rather than guessed.
+- The wallet-behavior findings [WALLET_MAKER_SHARE,
+  WALLET_ANALYTICAL_ROWS, WALLET_ANALYTICAL_USDC — measured; population
+  MARCH_WALLET_ANALYTICAL_FILLS_368937] are the study wallet's own
+  conduct seen through wallet-relative, phantom-excluded fills; they
+  establish nothing about venue-wide making. The population's window
+  count is recorded as unknown (null) rather than guessed.
 - Historical findings are hypotheses and calibrations under the study's
   working rules — the word "evidence" is reserved for task 17's
   untouched-forward data, which does not exist yet.

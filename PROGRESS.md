@@ -813,6 +813,41 @@ Last updated: 2026-08-14
   the wallet ledger; status-tamper (both routes), population-definition
   tamper, no-population-rule, schema-field, and dependency assertions
   (suite 48/48 both modes, exit codes direct). Submitted as QMS #55.
+  *(Submission claims "ledger schema implemented" and "all eight
+  phrasings corrected" were REFUTED at QMS #55 — see next bullet.)*
+- QMS #55: **REVISE, four findings remain** (findings 3 and 4 of #54
+  closed — status gates and the parsed-manifest gate verified real;
+  the all-source tamper loop verified genuine; suite 48/48). (1)
+  Schema enforcement still false: no numeric-type or basis-enum gate —
+  Sol recast prose as kind=numeric (ACCEPTED) and set basis="banana"
+  (ACCEPTED); denominators structurally absent for the maker share,
+  both reverse conditionals, and WALLET_PNL; per-window claims lacked
+  observation denominators. (2) The valid-but-false population swap
+  still succeeded one level up: the route table is hand-authored and
+  nothing bound it to the definitions — Sol rerouted participants→July
+  (ACCEPTED). (3) The empirical-completeness statement still false:
+  March taker-only unbacked (only the post-window V2 sentence was in
+  the ledger), "displayed size is substantial" survived, the
+  one-sidedness heading was uncovered interpretation, five depth-band
+  IDs were elided, §7's wallet paragraph repeated empirical boundaries
+  without IDs. (4) "All eight phrasings corrected" was false; tests
+  lacked the two new deceptions, the reroute, and denominator
+  assertions.
+- Task-6 revision 3 BUILT: numeric-type (_quantitative) and basis-enum
+  gates (both attack-tested); structured denominators added
+  (maker-share n_observations=368,937; reverse conditionals
+  187/16,806; WALLET_PNL n_windows=478; per-window claims emit
+  n_observations = n_windows by rule); gate_population_routes() binds
+  the route table to the definitions (route uniqueness + every
+  population's defining locator must route back to itself — Sol's
+  exact participants→July reroute now refuses, regression-tested); new
+  FEE_MARCH_TAKER_ONLY documented claim (structure-report anchored);
+  report: March taker-only re-headed on the new claim, exact
+  displayed-size statement, neutral imbalance heading with
+  no-interpretation note, all seven band IDs explicit, §7 wallet
+  paragraph carries its claim IDs. Ledger 56 claims (36 numeric, 14
+  qualitative, 4 synthesis, 2 verbatim), byte-deterministic; suite
+  48/48 both modes, exit codes direct. Submitted as QMS #56.
 
 
 ## Current checkpoint

@@ -123,6 +123,7 @@ LOCATOR_POPULATION_RULES = [          # (source, locator-prefix, population)
 
 ANCHORED_POPULATIONS = {
     "STRUCT_CLOB": "DOCUMENTED_SOURCE",
+    "FEE_MARCH_TAKER_ONLY": "DOCUMENTED_SOURCE",
     "STRUCT_POST_ONLY": "DOCUMENTED_SOURCE",
     "STRUCT_NO_DEALER": "DOCUMENTED_SOURCE",
     "SPREAD_EVERY_CUT": "MARCH_TAPE_SPREAD_468",
@@ -139,6 +140,8 @@ ANCHORED_POPULATIONS = {
 
 POPULATIONS = set(POPULATION_DEFINITIONS) | {
     "DOCUMENTED_SOURCE", "CROSS_POPULATION_SYNTHESIS"}
+
+BASIS_VOCAB = {"pooled", "equal_window_primary", "per_window", "n/a"}
 
 # ---------------------------------------------------------------------------
 # Status machinery (QMS #54 finding 3). JSON sources DERIVE status; anchored
@@ -157,6 +160,7 @@ SOURCE_STATUS = {
 
 STATUS_RECONCILIATION = {   # claim_id: (status, witness pattern, window chars)
     "STRUCT_CLOB": ("documented", "[documented", 400),
+    "FEE_MARCH_TAKER_ONLY": ("documented", "[documented", 800),
     "STRUCT_POST_ONLY": ("documented", "[documented", 200),
     "STRUCT_NO_DEALER": ("documented", "[documented", 200),
     "SPREAD_EVERY_CUT": ("measured", "equal-window primary basis", 400),
@@ -250,6 +254,45 @@ def derive_population(source: str, locator: str) -> str:
     return matches[0]
 
 
+def gate_population_routes() -> None:
+    """QMS #55 finding 2: the route table and the population definitions
+    must be mutually consistent — a rerouted source cannot silently carry a
+    false population, because every population's own defining locator must
+    route back to that same population."""
+    seen: dict[tuple, str] = {}
+    for s, prefix, p in LOCATOR_POPULATION_RULES:
+        key = (s, prefix)
+        if key in seen and seen[key] != p:
+            raise ClaimRefused(f"population route {key} maps to two "
+                               f"populations: {seen[key]}, {p}")
+        seen[key] = p
+        if p not in POPULATIONS or p == "CROSS_POPULATION_SYNTHESIS":
+            raise ClaimRefused(f"population route {key} -> unknown or "
+                               f"synthetic population {p!r}")
+    for pop, (src, loc, _card) in POPULATION_DEFINITIONS.items():
+        routed = derive_population(src, loc)
+        if routed != pop:
+            raise ClaimRefused(
+                f"population route inconsistency: {pop}'s defining locator "
+                f"{src}:{loc} routes to {routed}")
+
+
+def _quantitative(v) -> bool:
+    """A numeric claim's value must be a genuine quantity: int/float, or a
+    string that parses as a finite Decimal (optionally with a trailing %)."""
+    if isinstance(v, bool):
+        return False
+    if isinstance(v, (int, float)):
+        return True
+    if isinstance(v, str):
+        s = v[:-1] if v.endswith("%") else v
+        try:
+            return Decimal(s).is_finite()
+        except Exception:
+            return False
+    return False
+
+
 # ---------------------------------------------------------------------------
 # The claims. kinds: numeric (a quantitative value; status derived from the
 # source) | verbatim (an exact formula/prose field; status derived) |
@@ -276,6 +319,7 @@ CLAIMS = [
          source="participants_summary",
          locator="m15/wallet_maker_share_of_analytical", expect=0.9498,
          basis="pooled", rounding="4dp share",
+         n_obs_from="m15/analytical_rows",
          note="the study wallet's own behavior, not venue-wide making"),
     dict(id="WALLET_ANALYTICAL_ROWS", kind="numeric", status="measured",
          source="participants_summary", locator="m15/analytical_rows",
@@ -319,6 +363,11 @@ CLAIMS = [
          locator="v2_projection_20260401/maker_sentence",
          expect="Makers are never charged fees. Only takers pay fees.",
          note="post-window (Apr 1) page"),
+    dict(id="FEE_MARCH_TAKER_ONLY", kind="qualitative", status="documented",
+         source="structure_report",
+         anchor="Taker-only, funding the maker-rebate program",
+         text="The documented March schedule is taker-only, funding the "
+              "maker-rebate program."),
     dict(id="SPREAD_MEDIAN_POOLED", kind="numeric", status="measured",
          source="spread_summary", locator="m15/up_leg/overall/pooled/p50",
          expect=0.01, basis="pooled", rounding="5dp",
@@ -357,13 +406,14 @@ CLAIMS = [
          source="spread_summary",
          locator="m15/offcent_by_prob_upmid/reverse_conditional_extreme_bands/offcent/pooled",
          expect=0.9374, basis="pooled", rounding="4dp share",
-         note="denominators: positives_total 16806, windows_with_positive "
-              "187, carried in the source object"),
+         n_win_from="m15/offcent_by_prob_upmid/reverse_conditional_extreme_bands/offcent/windows_with_positive",
+         n_obs_from="m15/offcent_by_prob_upmid/reverse_conditional_extreme_bands/offcent/positives_total"),
     dict(id="SUBCENT_REVERSE_PRIMARY", kind="numeric", status="measured",
          source="spread_summary",
          locator="m15/offcent_by_prob_upmid/reverse_conditional_extreme_bands/offcent/primary",
          expect=0.9596, basis="equal_window_primary", rounding="4dp share",
-         note="equal-weight mean over the 187 windows with >=1 positive"),
+         n_win_from="m15/offcent_by_prob_upmid/reverse_conditional_extreme_bands/offcent/windows_with_positive",
+         n_obs_from="m15/offcent_by_prob_upmid/reverse_conditional_extreme_bands/offcent/positives_total"),
     dict(id="PARITY_WITHIN_1C", kind="numeric", status="measured",
          source="structure_summary",
          locator="book_venue_wide/m15/parity_quote_centre/share_abs_le_0.01",
@@ -464,6 +514,7 @@ CLAIMS = [
     dict(id="WALLET_PNL", kind="numeric", status="measured",
          source="wallet_ledger", locator="decimal_recompute",
          expect="79163.09", basis="n/a", rounding="exact Decimal sum, USD",
+         n_win_from="row_count",
          note="historical wallet ledger PnL, unattributed to spread capture "
               "versus direction; not MM EV"),
     dict(id="WALLET_PNL_ROWS", kind="numeric", status="measured",
@@ -562,6 +613,7 @@ def build_ledger(root: Path, repo_dir: Path = REPO,
                  claims: list[dict] | None = None) -> dict:
     claims = CLAIMS if claims is None else claims
     gate_claims(claims)
+    gate_population_routes()
     srcs = load_sources(repo_dir)
     wallet = manifest_gate_wallet_ledger(srcs, root)
 
@@ -608,16 +660,36 @@ def build_ledger(root: Path, repo_dir: Path = REPO,
             e["value"] = value
             e["source_locator"] = c["locator"]
             if c["kind"] == "numeric":
+                # QMS #55 finding 1: a numeric claim's value must BE a
+                # quantity, and its basis must come from the closed enum
+                if not _quantitative(value):
+                    raise ClaimRefused(
+                        f"{c['id']}: kind=numeric but value is not "
+                        f"quantitative: {value!r}")
+                if c.get("basis") not in BASIS_VOCAB:
+                    raise ClaimRefused(
+                        f"{c['id']}: basis {c.get('basis')!r} not in "
+                        f"{sorted(BASIS_VOCAB)}")
                 e["basis"] = c["basis"]
                 e["rounding"] = c["rounding"]
                 if "n_from" in c:
                     parent = extract(src, c["n_from"])
                     e["n_windows"] = parent["n_windows"]
                     e["n_observations"] = parent["n_observations"]
-                elif "n_win_from" in c:
+                if "n_win_from" in c:
                     e["n_windows"] = extract(src, c["n_win_from"])
-                elif "n_obs_from" in c:
+                if "n_obs_from" in c:
                     e["n_observations"] = extract(src, c["n_obs_from"])
+                # per-window statistics: each window contributes exactly one
+                # observation, so the observation denominator equals the
+                # window denominator when not separately sourced
+                if c["basis"] == "per_window" and "n_windows" in e \
+                        and "n_observations" not in e:
+                    e["n_observations"] = e["n_windows"]
+            else:                            # verbatim: exact text field
+                if not isinstance(value, str):
+                    raise ClaimRefused(
+                        f"{c['id']}: kind=verbatim requires a string field")
         else:                                # qualitative, anchored
             src = c["source"]
             text = srcs[src]
