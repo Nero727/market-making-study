@@ -1,10 +1,5 @@
 # The one-cent spread and where the size hides — spread & depth study
 
-> ⚠️ **REVISION 5 UNDER AUDIT (QMS #49)** — the sub-cent-by-band
-> extension is not yet certified; revision 4 (certified QMS #47 at
-> `6ebf29b`) remains the controlling text until approval. *(This banner
-> comes off in the post-approval commit.)*
-
 *Revision 5 (2026-08-14) — sub-cent conditional extension (QMS #48
 consultation = design approval): §2 gains the off-cent-quote and
 $0.001-spread indicators conditioned on the seven contract bands, plus

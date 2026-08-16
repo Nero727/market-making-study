@@ -650,6 +650,18 @@ Last updated: 2026-08-14
   test (band boundary, invalid-price, dedup, nominal-window, empty
   bands, reverse-conditional primary, determinism, m5 absence; suite
   45/45 both modes). Submitted as QMS #49.
+- 2026-08-14 — 🏁 **QMS #49: APPROVE, no findings (first round)** —
+  task-5 report revision 5 (sub-cent-by-band extension) is certified at
+  bb15603. Sol independently reconstructed every value from the event
+  tape WITHOUT importing the study script (343,703 UP-valid rows / 468
+  windows; every band population, positive count, and share; both
+  reverse conditionals 15,754/16,806 = 0.9374 pooled / 0.9596 primary
+  and 6,719/6,856 = 0.9800 / 0.9693), reproduced both output blobs
+  byte-exactly via a full production run, and confirmed the
+  reconciliation gates refuse deliberate corruptions. The certified
+  answer to the operator's question: sub-cent quoting concentrates
+  overwhelmingly in the extreme UP-mid price states (no decision-status
+  inference). Banner off; TASKS row 5 restored to ✅; pushed.
 
 
 ## Current checkpoint
