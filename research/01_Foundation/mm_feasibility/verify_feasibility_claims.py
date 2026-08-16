@@ -1,7 +1,7 @@
 """Claim ledger for the task-6 MM-feasibility assessment.
 
-Revision 2 — applies all seven QMS #54 findings on top of the QMS #52/#53
-approved design: the ledger implements its declared schema (basis and
+Revision 4 — applies the QMS #54 (seven), QMS #55 (four), and QMS #56
+(three) audit findings on top of the QMS #52/#53 approved design: the ledger implements its declared schema (basis and
 denominators wherever the source provides them; formula/prose entries are
 kind "verbatim", never "numeric"); populations are DERIVED per claim from
 (source, locator) rules and every population's cardinality is reconciled
@@ -141,6 +141,38 @@ ANCHORED_POPULATIONS = {
 POPULATIONS = set(POPULATION_DEFINITIONS) | {
     "DOCUMENTED_SOURCE", "CROSS_POPULATION_SYNTHESIS"}
 
+# QMS #56 finding 1: the INDEPENDENT closed expected mapping. The live
+# route/anchor tables above must equal these frozen literals exactly, so a
+# runtime mutation of EITHER live table refuses — including routes never
+# reached by a population definition and anchored assignments.
+EXPECTED_LOCATOR_POPULATION_RULES = (
+    ("july_summary", "", "JULY_FULL_SESSION_2363"),
+    ("march_summary", "m15/", "MARCH_CATEGORISED_468"),
+    ("spread_summary", "m15/", "MARCH_TAPE_SPREAD_468"),
+    ("depth_summary", "m15/", "MARCH_DEPTH_SOURCE_489"),
+    ("participants_summary", "m15/", "MARCH_WALLET_ANALYTICAL_FILLS_368937"),
+    ("session_continuity", "", "JULY_FULL_SESSION_2363"),
+    ("march_fee_schedule", "", "DOCUMENTED_SOURCE"),
+    ("structure_summary", "book_venue_wide/m15/", "MARCH_TAPE_SPREAD_468"),
+    ("wallet_ledger", "", "WALLET_LEDGER_478"),
+)
+EXPECTED_ANCHORED_POPULATIONS = (
+    ("STRUCT_CLOB", "DOCUMENTED_SOURCE"),
+    ("FEE_MARCH_TAKER_ONLY", "DOCUMENTED_SOURCE"),
+    ("STRUCT_POST_ONLY", "DOCUMENTED_SOURCE"),
+    ("STRUCT_NO_DEALER", "DOCUMENTED_SOURCE"),
+    ("SPREAD_EVERY_CUT", "MARCH_TAPE_SPREAD_468"),
+    ("PARITY_NOT_ARB", "MARCH_TAPE_SPREAD_468"),
+    ("ADVERSE_SELECTION_OPEN", "DOCUMENTED_SOURCE"),
+    ("TERMINAL_RISK_OPEN", "DOCUMENTED_SOURCE"),
+    ("INVENTORY_RISK_UNMEASURED", "DOCUMENTED_SOURCE"),
+    ("PNL_UNATTRIBUTED", "DOCUMENTED_SOURCE"),
+    ("ECON_NOT_ESTABLISHED", "DOCUMENTED_SOURCE"),
+    ("ENGINE_FEES_OPEN", "DOCUMENTED_SOURCE"),
+    ("FEE_APPLICABILITY_OPEN", "DOCUMENTED_SOURCE"),
+    ("QUEUE_POSITION_OPEN", "DOCUMENTED_SOURCE"),
+)
+
 BASIS_VOCAB = {"pooled", "equal_window_primary", "per_window", "n/a"}
 
 # ---------------------------------------------------------------------------
@@ -248,7 +280,8 @@ def derive_population(source: str, locator: str) -> str:
                if s == source and locator.startswith(prefix)]
     if not matches:
         raise ClaimRefused(f"no population rule for {source}:{locator!r}")
-    # the longest-prefix rule wins; ambiguity across DIFFERENT populations refuses
+    # every matching rule must agree on ONE population; rules matching the
+    # same locator with DIFFERENT populations refuse (no precedence exists)
     if len(set(matches)) > 1:
         raise ClaimRefused(f"ambiguous population for {source}:{locator!r}")
     return matches[0]
@@ -259,6 +292,17 @@ def gate_population_routes() -> None:
     must be mutually consistent — a rerouted source cannot silently carry a
     false population, because every population's own defining locator must
     route back to that same population."""
+    # QMS #56 finding 1: the LIVE tables must equal the frozen expected
+    # mapping exactly — every route and every anchored assignment is bound,
+    # not only those reached by a population definition.
+    if tuple(LOCATOR_POPULATION_RULES) != EXPECTED_LOCATOR_POPULATION_RULES:
+        raise ClaimRefused(
+            "population route table does not equal the frozen expected "
+            "mapping")
+    if tuple(sorted(ANCHORED_POPULATIONS.items())) !=             tuple(sorted(EXPECTED_ANCHORED_POPULATIONS)):
+        raise ClaimRefused(
+            "anchored-population table does not equal the frozen expected "
+            "mapping")
     seen: dict[tuple, str] = {}
     for s, prefix, p in LOCATOR_POPULATION_RULES:
         key = (s, prefix)
@@ -522,7 +566,8 @@ CLAIMS = [
          basis="n/a", rounding="exact count"),
     dict(id="WALLET_PNL_POSITIVE", kind="numeric", status="measured",
          source="wallet_ledger", locator="strictly_positive_windows",
-         expect=287, basis="n/a", rounding="exact count"),
+         expect=287, basis="n/a", rounding="exact count",
+         n_win_from="row_count"),
     dict(id="PNL_UNATTRIBUTED", kind="qualitative", status="open",
          source="structure_report",
          anchor="attributes that PnL to spread capture vs direction",

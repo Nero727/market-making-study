@@ -586,6 +586,7 @@
       "basis": "n/a",
       "claim_id": "WALLET_PNL_POSITIVE",
       "kind": "numeric",
+      "n_windows": 478,
       "population": "WALLET_LEDGER_478",
       "rounding": "exact count",
       "source_artifact": "data/overlap_data_complete/true_per_window_ledger.csv",

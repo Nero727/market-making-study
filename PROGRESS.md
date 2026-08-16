@@ -848,6 +848,34 @@ Last updated: 2026-08-14
   paragraph carries its claim IDs. Ledger 56 claims (36 numeric, 14
   qualitative, 4 synthesis, 2 verbatim), byte-deterministic; suite
   48/48 both modes, exit codes direct. Submitted as QMS #56.
+  *(Submission claim "binds the route table to the definitions" was
+  ruled over-scoped at QMS #56 — see next bullet.)*
+- QMS #56: **REVISE, three findings** (all mechanical checks, both
+  #55 deceptions, the reroute attack, and the report-content
+  completeness repairs verified CLOSED; suite 48/48 both modes). (1)
+  Route closure incomplete: only routes reached by the six definition
+  locators were bound — Sol executed FOUR valid-but-false mutations
+  that were accepted (structure_summary parity→July,
+  session_continuity→March, march_fee_schedule→July, and the anchored
+  FEE_MARCH_TAKER_ONLY→July); required: every route and anchored
+  assignment gated against an independent closed expected mapping,
+  with attacks on a non-definition route and an anchored assignment.
+  (2) WALLET_PNL_POSITIVE lacked its available n_windows=478. (3)
+  Stale self-descriptions: the verifier still called itself Revision 2
+  applying only #54; the "longest-prefix rule wins" comment was false
+  (the code refuses differing matches, no precedence exists); the
+  report metadata acknowledged only #54.
+- Task-6 revision 4 BUILT: frozen EXPECTED_LOCATOR_POPULATION_RULES +
+  EXPECTED_ANCHORED_POPULATIONS literals; gate_population_routes now
+  requires both LIVE tables to equal the frozen mapping exactly (all
+  four of Sol's mutations now refuse; non-definition-route and
+  anchored-assignment attacks added as regressions alongside the
+  definition-closure second defense); WALLET_PNL_POSITIVE emits
+  n_windows=478 (asserted); verifier docstring now Revision 4 naming
+  the #54/#55/#56 findings, the false precedence comment corrected,
+  report metadata acknowledges #54–#56. Ledger 56 claims,
+  byte-deterministic; suite 48/48 both modes, exit codes direct.
+  Submitted as QMS #57.
 
 
 ## Current checkpoint

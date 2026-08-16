@@ -1085,6 +1085,7 @@ def test_feasibility_ledger_matches_committed():
     assert by_id["SUBCENT_REVERSE_POOLED"]["n_observations"] == 16806
     assert by_id["WALLET_MAKER_SHARE"]["n_observations"] == 368937
     assert by_id["WALLET_PNL"]["n_windows"] == 478
+    assert by_id["WALLET_PNL_POSITIVE"]["n_windows"] == 478
     assert by_id["DECISION_MEDIAN_JULY"]["n_observations"] == \
         by_id["DECISION_MEDIAN_JULY"]["n_windows"] == 2345
     assert by_id["WALLET_PNL"]["value"] == "79163.09"
@@ -1221,18 +1222,39 @@ def test_feasibility_claim_structure_gates():
     next(c for c in bad if c["id"] == "SPREAD_MEDIAN_POOLED")["basis"] = "banana"
     with pytest.raises(feas.ClaimRefused, match="basis"):
         feas.build_ledger(POLYBOT_ROOT, claims=bad)
-    # QMS #55 f2: the exact participants->July reroute refuses (the route
-    # table must stay consistent with the population definitions)
+    # QMS #55 f2: the exact participants->July reroute refuses (caught by
+    # the frozen-expected-mapping gate, with the definition-closure gate as
+    # second defense)
     idx = feas.LOCATOR_POPULATION_RULES.index(
         ("participants_summary", "m15/", "MARCH_WALLET_ANALYTICAL_FILLS_368937"))
     try:
         feas.LOCATOR_POPULATION_RULES[idx] = \
             ("participants_summary", "m15/", "JULY_FULL_SESSION_2363")
-        with pytest.raises(feas.ClaimRefused, match="route inconsistency"):
+        with pytest.raises(feas.ClaimRefused, match="route"):
             feas.build_ledger(POLYBOT_ROOT)
     finally:
         feas.LOCATOR_POPULATION_RULES[idx] = \
             ("participants_summary", "m15/", "MARCH_WALLET_ANALYTICAL_FILLS_368937")
+    # QMS #56 f1: a NON-definition JSON route mutation refuses (the full
+    # table is bound to the frozen expected mapping)
+    idx = feas.LOCATOR_POPULATION_RULES.index(
+        ("march_fee_schedule", "", "DOCUMENTED_SOURCE"))
+    try:
+        feas.LOCATOR_POPULATION_RULES[idx] = \
+            ("march_fee_schedule", "", "JULY_FULL_SESSION_2363")
+        with pytest.raises(feas.ClaimRefused, match="frozen expected"):
+            feas.build_ledger(POLYBOT_ROOT)
+    finally:
+        feas.LOCATOR_POPULATION_RULES[idx] = \
+            ("march_fee_schedule", "", "DOCUMENTED_SOURCE")
+    # QMS #56 f1: an ANCHORED-population mutation refuses
+    try:
+        feas.ANCHORED_POPULATIONS["FEE_MARCH_TAKER_ONLY"] = \
+            "JULY_FULL_SESSION_2363"
+        with pytest.raises(feas.ClaimRefused, match="frozen expected"):
+            feas.build_ledger(POLYBOT_ROOT)
+    finally:
+        feas.ANCHORED_POPULATIONS["FEE_MARCH_TAKER_ONLY"] = "DOCUMENTED_SOURCE"
 
 
 if __name__ == "__main__":

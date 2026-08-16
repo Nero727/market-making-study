@@ -1,11 +1,11 @@
 # Does market making make sense here? — the MM-feasibility checkpoint
 
-> ⚠️ **REVISION 1 UNDER AUDIT (QMS #54–#56 arc)** — this initial
+> ⚠️ **REVISION 1 UNDER AUDIT (QMS #54–#57 arc)** — this initial
 > checkpoint is not yet certified. *(This banner comes off in the
 > post-approval commit.)*
 
 *Task 6 in [TASKS.md](../../../TASKS.md) — the rolling MM-feasibility
-checkpoint (QMS #52/#53 approved design; #54 findings applied). Initial
+checkpoint (QMS #52/#53 approved design; the #54, #55, and #56 audit findings applied). Initial
 checkpoint, 2026-08-14, over the certified outputs currently available
 from tasks 1–5; later task outputs are admitted only once certified, and
 each substantive revision of this one in-place report is audited.*
