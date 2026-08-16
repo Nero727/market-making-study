@@ -1,5 +1,17 @@
 # The one-cent spread and where the size hides — spread & depth study
 
+> ⚠️ **REVISION 4 UNDER AUDIT (QMS #46)** — the 2026-08-14 m15-only
+> revision is not yet certified; revision 3 (certified QMS #27 at
+> `7c54dc4`) remains the controlling text until approval. *(This banner
+> comes off in the post-approval commit.)*
+
+*Revision 4 (2026-08-14) — m15-only, per operator directive (QMS #45
+design ruling): every m5 quantity and cross-market comparison removed;
+every retained m15 number is unchanged from the certified revision 3;
+§§3–4 untouched. The unchanged script and `outputs/` remain historically
+dual-market (m5 derivations present); this report presents m15 only —
+preservation provenance in the honesty box.*
+
 *Revision 3 (2026-08-08) — applies the six QMS #24 audit findings
 (probability states gated on a valid UP leg with exclusions counted; depth
 top-of-book refusals counted before exclusion; both bases and denominators
@@ -23,34 +35,34 @@ python spread_depth_study.py --root <POLYBOT_ROOT>
 
 ## 1. The headline: the spread is a one-cent constant — almost everywhere
 
-The median quoted spread is **$0.01 in every cut**: both markets, both
-legs, all five time-to-resolution buckets, all seven contract probability
-bands, all three volatility terciles, all five window categories — on both
-the contract's equal-window primary basis and the pooled basis. Conditions
-that should widen a dealer's spread do not move the median.
+The median quoted spread is **$0.01 in every cut** of the m15 market:
+both legs, all five time-to-resolution buckets, all seven contract
+probability bands, all three volatility terciles, all five window
+categories — on both the contract's equal-window primary basis and the
+pooled basis. Conditions that should widen a dealer's spread do not move
+the median.
 
-The risk lives in the **tails**, where the markets differ sharply:
+The risk lives in the **tails**. For m15, the tail statistics are
+(UP leg, snapshot shares):
 
-| (UP leg, snapshot shares) | m15 | m5 |
-|---|---:|---:|
-| share exactly $0.01 | 84.9% | 73.3% |
-| share > $0.02 | 2.0% | 10.4% |
-| pooled p75 / p95 | 0.01 / 0.02 | 0.02 / 0.04 |
-| pooled mean | 0.0111 | 0.0154 |
+| | m15 |
+|---|---:|
+| share exactly $0.01 | 84.9% |
+| share > $0.02 | 2.0% |
+| pooled p75 / p95 | 0.01 / 0.02 |
+| pooled mean | 0.0111 |
 
 Wide-spread *windows* are rare but they exist (an earlier draft wrongly said
-they don't): per-window median spreads exceed $0.01 in **45 UP / 35 DOWN of
-1,320 m5 windows** (maximum window median $0.05) and **1 / 1 of 468 m15
-windows** (maximum $0.02). So roughly 3% of m5 windows are genuinely
-wider-spread as windows; the rest of the widening is within-window and
-brief in snapshot terms.
+they don't): per-window median spreads exceed $0.01 in **1 UP / 1 DOWN of
+468 m15 windows** (maximum window median $0.02); the rest of the widening
+is within-window and brief in snapshot terms.
 
 ## 2. Sub-cent quoting existed at the margins
 
-Top-of-book quotes off the one-cent grid appear in **4.89%** of m15 and
-**0.41%** of m5 leg-valid snapshots (per-leg definition stated in the
-output; the any-leg variant is 4.93%/0.42%). Spreads of exactly $0.001 —
-requiring sub-cent-separated quotes — occur in 1.99%/0.08%. The bounded
+Top-of-book quotes off the one-cent grid appear in **4.89%** of m15
+leg-valid snapshots (per-leg definition stated in the output; the any-leg
+variant is 4.93%). Spreads of exactly $0.001 — requiring
+sub-cent-separated quotes — occur in 1.99%. The bounded
 inference: **at those observations, sub-cent price levels were displayable
 and displayed**, so quoting finer than a cent was possible at least then.
 This does not establish one uniform March tick configuration, nor that
@@ -58,7 +70,7 @@ $0.01 was always voluntary — the exact configured tick remains [open]. The
 measured result, stated plainly: **one cent is the modal and median
 spread, while finer prices and finer spreads appear in a minority of
 observations** (off-cent quotes: pooled 4.89% / equal-window primary 4.98%
-of m15 leg-valid rows; 0.41% / 0.47% m5). Where competition "stops," and
+of m15 leg-valid rows). Where competition "stops," and
 why, is not established here.
 
 ## 3. Depth: where the size actually is (m15, UP leg)
@@ -134,13 +146,12 @@ The following are hypotheses this study does **not** test:
   the depth source's 30,004 missing-top rows, counted before exclusion.
 - Probability states exist only where the UP leg is valid; DOWN-leg rows
   without one are excluded from probability bands and counted (29 rows /
-  26 windows m15; 44 / 41 m5).
+  26 windows).
 - All shares carry pooled and equal-window primary values with both
   denominators; every grouped statistic carries `n_windows` and
   `n_observations`.
 - Depth: m15 **UP-leg** ladders only (DOWN-leg ladders exist, unparsed —
-  follow-up); **no authoritative factsheet input provides m5 depth
-  ladders**; sizes are captured-ladder totals, producer completeness not
+  follow-up); sizes are captured-ladder totals, producer completeness not
   established; the tape and depth sources are **separate populations**
   (343,703 UP-valid tape snapshots vs 357,870 valid-top depth rows over
   489 windows incl. 21 non-roster; the both-ladders subset is 357,770).
@@ -151,3 +162,11 @@ The following are hypotheses this study does **not** test:
 - The §2 inference bounds what was displayable at specific observations;
   the exact March tick configuration remains [open].
 - No causal claim anywhere; §4 is explicitly a hypothesis list.
+- **m15-only per operator directive (2026-08-14).** Revision 3 —
+  including all m5 results and the cross-market comparisons — was
+  certified at QMS #27, commit `7c54dc4`, and its report content is
+  recoverable there (canonical LF/git-blob-content sha256
+  `dbe9e68358476568180065ba584ce956746fdf72f56f7aabb61ea74898df596c`).
+  The unchanged [`spread_depth_study.py`](spread_depth_study.py) and
+  `outputs/` remain historically dual-market (m5 derivations present);
+  this report presents m15 only.

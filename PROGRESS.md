@@ -571,6 +571,33 @@ Last updated: 2026-08-14
   Mar 11–22 shoulders unsnapshotted; per-market applicability and
   engine-applied charges remain [open]. Banner off; TASKS row 2
   restored to ✅; pushed. No broader scope approved.
+- 2026-08-14 — QMS #45 (design review; operator directive: task 5's
+  report must focus purely on m15): **APPROVE WITH BINDING
+  AMENDMENTS** — edit in place (the task-1 delete-and-replace pattern
+  ruled unnecessary for a single stable report); script/outputs/tests
+  stay untouched as certified historical dual-market artifacts with one
+  metadata-level disclosure; NO AGENTS.md amendment (the "not rewritten
+  merely to erase" rule does not override an explicit operator
+  directive); preservation citation = certification commit + full blob
+  sha256; the cross-market contrast is removed WITHOUT replacement or
+  analytical pointer. Sol also caught one m5 item my inventory missed:
+  §1's opening "both markets" population claim. Binding constraints:
+  m5 permitted only in revision/provenance metadata; retained m15
+  numbers unchanged; §§3–4 byte-untouched; neutral §1 framing; diff
+  limited to report + TASKS + PROGRESS; QMS #46 must include a
+  residual-reference audit.
+- 2026-08-14 — Task-5 report revision 4 BUILT to the #45 design:
+  banner + revision-4 metadata note; §1 rewritten m15-only (population
+  claim, tail table, wide-window fact 1 UP / 1 DOWN of 468 max $0.02);
+  §2 m15 shares only (4.89% / 4.93% / 1.99% / 4.98%); §5 honesty box —
+  m5 exclusion count and m5-depth-gap lines removed, preservation
+  provenance added (rev. 3 certified at 7c54dc4, blob dbe9e683…;
+  script/outputs remain historically dual-market); §§3–4 byte-untouched
+  (verified by hunk locations); residual-reference audit: 4 remaining
+  "m5" mentions, all revision/provenance metadata, zero analytical.
+  Every retained m15 number byte-faithful to certified revision 3. No
+  script, output, or test change; suite 44/44 both modes. Submitted as
+  QMS #46.
 
 
 ## Current checkpoint
