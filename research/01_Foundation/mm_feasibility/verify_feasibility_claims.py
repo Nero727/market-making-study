@@ -1,27 +1,29 @@
-"""Claim ledger for the task-6 MM-feasibility assessment (QMS #52/#53 design).
+"""Claim ledger for the task-6 MM-feasibility assessment.
 
-The report MM_FEASIBILITY_2026-08-14.md may state ONLY claims present in
-the ledger this script emits. Every claim — numeric AND qualitative —
-carries: claim_id, kind, status (documented | measured | open |
-hypothesis), its pinned source artifact and locator, a POPULATION label
-assigned BY CODE from the source (never hand-trusted), denominators where
-the source provides them, basis, and rounding. Synthesis / open /
-hypothesis claims carry depends_on_claim_ids; empirical claims are atomic
-and single-population (QMS #53 amendments 1–4).
+Revision 2 — applies all seven QMS #54 findings on top of the QMS #52/#53
+approved design: the ledger implements its declared schema (basis and
+denominators wherever the source provides them; formula/prose entries are
+kind "verbatim", never "numeric"); populations are DERIVED per claim from
+(source, locator) rules and every population's cardinality is reconciled
+against an explicit source locator; statuses are DERIVED (JSON sources)
+or RECONCILED against claim-specific proximity witnesses in the anchored
+source text (a status tamper refuses); the wallet ledger is gated against
+the PARSED, PINNED certified v0.8 input-identity manifest (not hardcoded
+constants alone); synthesis claims derive their population from their
+dependencies (single-population synthesis is NOT cross-population).
 
-Sources: the certified in-repo outputs of tasks 1, 2 (incl. the session
-and fee amendments) and 5, the two certified reports (for qualitative
-anchors — anchoring does NOT upgrade a claim's status), and ONE
-out-of-repo input: the authoritative per-window wallet ledger, gated
-against the certified v0.8 input-identity-manifest pin and re-derived in
-exact Decimal per the QMS #52 Q3(a) ruling.
+The report MM_FEASIBILITY_2026-08-14.md may state empirical market claims
+ONLY if they are ledger entries (cited by claim id). Framing (Harris),
+task-table navigation, and study-status notes are DECLARED EXEMPT in the
+report and assert no market fact.
 
-Populations (fixed vocabulary; no claim may mix them, and no
-co-occurrence or causal inference is drawn across them):
+Populations (fixed vocabulary; every empirical claim single-population;
+no co-occurrence or causal inference across populations):
   JULY_FULL_SESSION_2363, MARCH_CATEGORISED_468, MARCH_TAPE_SPREAD_468,
   MARCH_DEPTH_SOURCE_489, WALLET_LEDGER_478,
   MARCH_WALLET_ANALYTICAL_FILLS_368937 (n_windows unknown by design),
-  DOCUMENTED_SOURCE, CROSS_POPULATION_SYNTHESIS (synthesis only).
+  DOCUMENTED_SOURCE, CROSS_POPULATION_SYNTHESIS (derived, mixed-dep
+  synthesis only).
 
 Output (deterministic bytes, no run timestamps):
     outputs/feasibility_claim_ledger.json
@@ -40,84 +42,149 @@ from decimal import Decimal
 from pathlib import Path
 
 HERE = Path(__file__).parent
-FOUNDATION = HERE.parent
+REPO = HERE.parent.parent.parent          # Quant_Market_Making_Study
+
+F = "research/01_Foundation"
 
 # ---------------------------------------------------------------------------
-# Pinned sources (canonical LF sha256 = git blob content hash). The wallet
-# ledger is pinned on RAW bytes exactly as in the certified v0.8
-# input_identity_manifest.json entry.
+# Pinned sources (canonical LF sha256 = git blob content hash), repo-root
+# relative. The wallet ledger is OUT-OF-REPO and gated via the parsed
+# certified manifest (below), not via this table.
 # ---------------------------------------------------------------------------
 
 SOURCES = {
     "july_summary": {
-        "path": "market_categorisation/july2026_m15_refresh/outputs/summary_july_m15.json",
-        "sha256": "4c9feec280ef25d38d240e20954ee99632b81d1e787a00efbe85358b249188b2",
-        "population": "JULY_FULL_SESSION_2363"},
+        "path": f"{F}/market_categorisation/july2026_m15_refresh/outputs/summary_july_m15.json",
+        "sha256": "4c9feec280ef25d38d240e20954ee99632b81d1e787a00efbe85358b249188b2"},
     "march_summary": {
-        "path": "market_categorisation/outputs/summary.json",
-        "sha256": "3cc34939706b660efd95c308a09d45ad5c3ea25c14b0b6bfeb6c4977a19cd609",
-        "population": "MARCH_CATEGORISED_468"},
+        "path": f"{F}/market_categorisation/outputs/summary.json",
+        "sha256": "3cc34939706b660efd95c308a09d45ad5c3ea25c14b0b6bfeb6c4977a19cd609"},
     "structure_summary": {
-        "path": "market_structure/outputs/structure_summary.json",
-        "sha256": "9a3b2d0c437d29a9dbe149685da2fc03e97253dca05ab36d89fccf0c7454f617",
-        "population": "MARCH_TAPE_SPREAD_468"},
+        "path": f"{F}/market_structure/outputs/structure_summary.json",
+        "sha256": "9a3b2d0c437d29a9dbe149685da2fc03e97253dca05ab36d89fccf0c7454f617"},
     "participants_summary": {
-        "path": "market_structure/outputs/participants_summary.json",
-        "sha256": "0c06f522ec1bf5e02e5c3966ad67a6b8cd14409284bcd29584f0c0d4130eea39",
-        "population": "MARCH_WALLET_ANALYTICAL_FILLS_368937"},
+        "path": f"{F}/market_structure/outputs/participants_summary.json",
+        "sha256": "0c06f522ec1bf5e02e5c3966ad67a6b8cd14409284bcd29584f0c0d4130eea39"},
     "session_continuity": {
-        "path": "market_structure/outputs/session_continuity_summary.json",
-        "sha256": "fd6c43e66bd9a81a8dd547a2491456d68bfeb5b5f78617a8effb2063b0606d4a",
-        "population": "JULY_FULL_SESSION_2363"},
+        "path": f"{F}/market_structure/outputs/session_continuity_summary.json",
+        "sha256": "fd6c43e66bd9a81a8dd547a2491456d68bfeb5b5f78617a8effb2063b0606d4a"},
     "march_fee_schedule": {
-        "path": "market_structure/outputs/march_fee_schedule.json",
-        "sha256": "ff4c67b08a0380f940fc18ddd893f95e9ceffa7896e897790f18aecc78e427e4",
-        "population": "DOCUMENTED_SOURCE"},
+        "path": f"{F}/market_structure/outputs/march_fee_schedule.json",
+        "sha256": "ff4c67b08a0380f940fc18ddd893f95e9ceffa7896e897790f18aecc78e427e4"},
     "spread_summary": {
-        "path": "spread_depth/outputs/spread_summary.json",
-        "sha256": "86cf9c34aa18ac11e7c9e6b591dbc2540d8212893a48e904851926cd6a8f4025",
-        "population": "MARCH_TAPE_SPREAD_468"},
+        "path": f"{F}/spread_depth/outputs/spread_summary.json",
+        "sha256": "86cf9c34aa18ac11e7c9e6b591dbc2540d8212893a48e904851926cd6a8f4025"},
     "depth_summary": {
-        "path": "spread_depth/outputs/depth_summary.json",
-        "sha256": "9c115403b435c35abda12c394db3aab00b46ecb4fc61a286db3ca2d707fab328",
-        "population": "MARCH_DEPTH_SOURCE_489"},
+        "path": f"{F}/spread_depth/outputs/depth_summary.json",
+        "sha256": "9c115403b435c35abda12c394db3aab00b46ecb4fc61a286db3ca2d707fab328"},
     "structure_report": {
-        "path": "market_structure/MARKET_STRUCTURE_2026-08-05.md",
-        "sha256": "b71ca8ae1a22135666329edf24e0679e218dea0d92b86cbe2a7c8b8140581b20",
-        "population": "DOCUMENTED_SOURCE"},
+        "path": f"{F}/market_structure/MARKET_STRUCTURE_2026-08-05.md",
+        "sha256": "b71ca8ae1a22135666329edf24e0679e218dea0d92b86cbe2a7c8b8140581b20"},
     "spread_report": {
-        "path": "spread_depth/SPREAD_DEPTH_2026-08-06.md",
-        "sha256": "21168bffa68d2dfd11472b2f2de5867e61c1efe93325434d9aa89611e4a351ac",
-        "population": "MARCH_TAPE_SPREAD_468"},
+        "path": f"{F}/spread_depth/SPREAD_DEPTH_2026-08-06.md",
+        "sha256": "21168bffa68d2dfd11472b2f2de5867e61c1efe93325434d9aa89611e4a351ac"},
+    "input_manifest": {
+        "path": f"{F}/measurement_contract/input_identity_manifest.json",
+        "sha256": "a0c49f82186e4a801a9c9c402f48a2bb237b860f7484fa6a7d6fdbabb605d436"},
+    "agents_md": {
+        "path": "AGENTS.md",
+        "sha256": "12aad9b2db4df1ee42a1006e6be2289fb3d6adc813321a2af5e49023c4fc9ff0"},
 }
 
-LEDGER_CSV = {
-    "root_relative_path": "data/overlap_data_complete/true_per_window_ledger.csv",
-    "sha256_raw": "ee46c2f95c932bf664e3a175baf0bcc26d1b7d4babbbab75dd41c836d34764a6",
-    "bytes": 59412,
-    "population": "WALLET_LEDGER_478",
+WALLET_LEDGER_MANIFEST_PATH = "data/overlap_data_complete/true_per_window_ledger.csv"
+
+# ---------------------------------------------------------------------------
+# Population machinery (QMS #54 finding 2). Cardinalities reconcile against
+# explicit source locators; per-claim population derives from
+# (source, locator prefix) rules for JSON claims and from the audited
+# ANCHORED_POPULATIONS table for text-anchored claims.
+# ---------------------------------------------------------------------------
+
+POPULATION_DEFINITIONS = {
+    "JULY_FULL_SESSION_2363": ("july_summary", "windows_primary", 2363),
+    "MARCH_CATEGORISED_468": ("march_summary", "m15/windows", 468),
+    "MARCH_TAPE_SPREAD_468": ("spread_summary", "m15/up_leg/overall/n_windows", 468),
+    "MARCH_DEPTH_SOURCE_489": ("depth_summary", "m15/both_valid/total_within_0.01/n_windows", 489),
+    "MARCH_WALLET_ANALYTICAL_FILLS_368937": ("participants_summary", "m15/analytical_rows", 368937),
+    "WALLET_LEDGER_478": ("wallet_ledger", "row_count", 478),
 }
 
-POPULATIONS = {
-    "JULY_FULL_SESSION_2363", "MARCH_CATEGORISED_468", "MARCH_TAPE_SPREAD_468",
-    "MARCH_DEPTH_SOURCE_489", "WALLET_LEDGER_478",
-    "MARCH_WALLET_ANALYTICAL_FILLS_368937", "DOCUMENTED_SOURCE",
-    "CROSS_POPULATION_SYNTHESIS",
+LOCATOR_POPULATION_RULES = [          # (source, locator-prefix, population)
+    ("july_summary", "", "JULY_FULL_SESSION_2363"),
+    ("march_summary", "m15/", "MARCH_CATEGORISED_468"),
+    ("spread_summary", "m15/", "MARCH_TAPE_SPREAD_468"),
+    ("depth_summary", "m15/", "MARCH_DEPTH_SOURCE_489"),
+    ("participants_summary", "m15/", "MARCH_WALLET_ANALYTICAL_FILLS_368937"),
+    ("session_continuity", "", "JULY_FULL_SESSION_2363"),
+    ("march_fee_schedule", "", "DOCUMENTED_SOURCE"),
+    ("structure_summary", "book_venue_wide/m15/", "MARCH_TAPE_SPREAD_468"),
+    ("wallet_ledger", "", "WALLET_LEDGER_478"),
+]
+
+ANCHORED_POPULATIONS = {
+    "STRUCT_CLOB": "DOCUMENTED_SOURCE",
+    "STRUCT_POST_ONLY": "DOCUMENTED_SOURCE",
+    "STRUCT_NO_DEALER": "DOCUMENTED_SOURCE",
+    "SPREAD_EVERY_CUT": "MARCH_TAPE_SPREAD_468",
+    "PARITY_NOT_ARB": "MARCH_TAPE_SPREAD_468",
+    "ADVERSE_SELECTION_OPEN": "DOCUMENTED_SOURCE",
+    "TERMINAL_RISK_OPEN": "DOCUMENTED_SOURCE",
+    "INVENTORY_RISK_UNMEASURED": "DOCUMENTED_SOURCE",
+    "PNL_UNATTRIBUTED": "DOCUMENTED_SOURCE",
+    "ECON_NOT_ESTABLISHED": "DOCUMENTED_SOURCE",
+    "ENGINE_FEES_OPEN": "DOCUMENTED_SOURCE",
+    "FEE_APPLICABILITY_OPEN": "DOCUMENTED_SOURCE",
+    "QUEUE_POSITION_OPEN": "DOCUMENTED_SOURCE",
+}
+
+POPULATIONS = set(POPULATION_DEFINITIONS) | {
+    "DOCUMENTED_SOURCE", "CROSS_POPULATION_SYNTHESIS"}
+
+# ---------------------------------------------------------------------------
+# Status machinery (QMS #54 finding 3). JSON sources DERIVE status; anchored
+# claims RECONCILE against a claim-specific proximity witness in the pinned
+# source text (window in characters around the anchor). A declared status
+# that disagrees with either authority refuses.
+# ---------------------------------------------------------------------------
+
+SOURCE_STATUS = {
+    "july_summary": "measured", "march_summary": "measured",
+    "structure_summary": "measured", "participants_summary": "measured",
+    "session_continuity": "measured", "spread_summary": "measured",
+    "depth_summary": "measured", "wallet_ledger": "measured",
+    "march_fee_schedule": "documented",
+}
+
+STATUS_RECONCILIATION = {   # claim_id: (status, witness pattern, window chars)
+    "STRUCT_CLOB": ("documented", "[documented", 400),
+    "STRUCT_POST_ONLY": ("documented", "[documented", 200),
+    "STRUCT_NO_DEALER": ("documented", "[documented", 200),
+    "SPREAD_EVERY_CUT": ("measured", "equal-window primary basis", 400),
+    "PARITY_NOT_ARB": ("measured", "[measured", 400),
+    "ADVERSE_SELECTION_OPEN": ("open", "remain unverified", 400),
+    "TERMINAL_RISK_OPEN": ("open", "remain unverified", 400),
+    "INVENTORY_RISK_UNMEASURED": ("open", "remain unverified", 400),
+    "PNL_UNATTRIBUTED": ("open", "nothing", 120),
+    "ECON_NOT_ESTABLISHED": ("open", "is the study's central", 800),
+    "ENGINE_FEES_OPEN": ("open", "[open]", 200),
+    "FEE_APPLICABILITY_OPEN": ("open", "[open]", 300),
+    "QUEUE_POSITION_OPEN": ("open", "never exact historical queue placement", 300),
 }
 
 
 class ClaimRefused(RuntimeError):
-    """A pin, anchor, population, dependency, or value gate failed."""
+    """A pin, manifest, anchor, population, status, dependency, schema, or
+    value gate failed; nothing is emitted."""
 
 
 def _canon_sha(b: bytes) -> str:
     return hashlib.sha256(b.replace(b"\r\n", b"\n")).hexdigest()
 
 
-def load_sources(base_dir: Path = FOUNDATION) -> dict:
+def load_sources(repo_dir: Path = REPO) -> dict:
     out = {}
     for name, meta in SOURCES.items():
-        raw = (base_dir / meta["path"]).read_bytes()
+        raw = (repo_dir / meta["path"]).read_bytes()
         if _canon_sha(raw) != meta["sha256"]:
             raise ClaimRefused(f"source {name}: canonical sha256 mismatch")
         text = raw.replace(b"\r\n", b"\n").decode("utf-8")
@@ -134,11 +201,61 @@ def jpath(obj, locator: str):
     return cur
 
 
+def manifest_gate_wallet_ledger(srcs: dict, root: Path) -> dict:
+    """QMS #54 finding 4: the raw wallet ledger is gated against the PARSED
+    certified v0.8 input-identity manifest entry, then re-derived in exact
+    Decimal under the QMS #52 Q3(a) gates."""
+    manifest = srcs["input_manifest"]
+    items = manifest if isinstance(manifest, list) else manifest.get("inputs")
+    if not isinstance(items, list):
+        raise ClaimRefused("input manifest: unrecognised structure")
+    entries = [e for e in items if e.get("path") == WALLET_LEDGER_MANIFEST_PATH]
+    if len(entries) != 1:
+        raise ClaimRefused(
+            f"input manifest: {len(entries)} entries for the wallet ledger")
+    ent = entries[0]
+    raw = (root / WALLET_LEDGER_MANIFEST_PATH).read_bytes()
+    if len(raw) != ent["bytes"]:
+        raise ClaimRefused(f"wallet ledger: {len(raw)} bytes != manifest "
+                           f"{ent['bytes']}")
+    if hashlib.sha256(raw).hexdigest() != ent["sha256"]:
+        raise ClaimRefused("wallet ledger: raw sha256 != manifest pin")
+    rows = list(csv.DictReader(raw.decode("utf-8").splitlines()))
+    need = {"question", "span_min", "pnl"}
+    if rows and not need <= set(rows[0]):
+        raise ClaimRefused(f"wallet ledger: schema lacks {need - set(rows[0])}")
+    if len(rows) != 478:
+        raise ClaimRefused(f"wallet ledger: {len(rows)} rows != 478")
+    qs = [r["question"] for r in rows]
+    if len(set(qs)) != len(qs) or not all(qs):
+        raise ClaimRefused("wallet ledger: window identity not unique/nonempty")
+    if set(r["span_min"] for r in rows) != {"15"}:
+        raise ClaimRefused("wallet ledger: span_min not uniformly 15")
+    pnl = [Decimal(r["pnl"]) for r in rows]
+    if not all(x.is_finite() for x in pnl):
+        raise ClaimRefused("wallet ledger: non-finite PnL")
+    return {"decimal_recompute": str(sum(pnl)), "row_count": len(rows),
+            "strictly_positive_windows": sum(1 for x in pnl if x > 0),
+            "manifest_entry": dict(ent)}
+
+
+def derive_population(source: str, locator: str) -> str:
+    matches = [p for s, prefix, p in LOCATOR_POPULATION_RULES
+               if s == source and locator.startswith(prefix)]
+    if not matches:
+        raise ClaimRefused(f"no population rule for {source}:{locator!r}")
+    # the longest-prefix rule wins; ambiguity across DIFFERENT populations refuses
+    if len(set(matches)) > 1:
+        raise ClaimRefused(f"ambiguous population for {source}:{locator!r}")
+    return matches[0]
+
+
 # ---------------------------------------------------------------------------
-# The claims. kind: numeric (locator+expect, equality-gated) | qualitative
-# (anchor must appear verbatim in the pinned source; status is the SOURCE's
-# classification — anchoring never upgrades it) | synthesis/open/hypothesis
-# (depends_on_claim_ids required; no empirical extraction of its own).
+# The claims. kinds: numeric (a quantitative value; status derived from the
+# source) | verbatim (an exact formula/prose field; status derived) |
+# qualitative (text claim anchored in a pinned document; status reconciled
+# per STATUS_RECONCILIATION) | synthesis (depends_on only; population
+# derived from dependencies).
 # ---------------------------------------------------------------------------
 
 CLAIMS = [
@@ -158,91 +275,100 @@ CLAIMS = [
     dict(id="WALLET_MAKER_SHARE", kind="numeric", status="measured",
          source="participants_summary",
          locator="m15/wallet_maker_share_of_analytical", expect=0.9498,
-         rounding="4dp share",
+         basis="pooled", rounding="4dp share",
          note="the study wallet's own behavior, not venue-wide making"),
     dict(id="WALLET_ANALYTICAL_ROWS", kind="numeric", status="measured",
          source="participants_summary", locator="m15/analytical_rows",
-         expect=368937, rounding="exact count"),
+         expect=368937, basis="n/a", rounding="exact count"),
     dict(id="WALLET_ANALYTICAL_USDC", kind="numeric", status="measured",
          source="participants_summary", locator="m15/analytical_usdc",
-         expect="7071180.043456", rounding="as stored (Decimal string)"),
+         expect="7071180.043456", basis="n/a",
+         rounding="as stored (Decimal string)"),
     dict(id="SESSION_FULL_WINDOWS", kind="numeric", status="measured",
          source="session_continuity", locator="n_full_session_windows",
-         expect=2363, rounding="exact count"),
+         expect=2363, basis="n/a", rounding="exact count"),
     dict(id="SESSION_MISSING", kind="numeric", status="measured",
          source="session_continuity", locator="n_missing_windows", expect=0,
-         rounding="exact count"),
+         basis="n/a", rounding="exact count"),
     dict(id="SESSION_UNOBSERVED_SLOTS", kind="numeric", status="measured",
          source="session_continuity", locator="n_unobserved_full_slots",
-         expect=8, rounding="exact count"),
+         expect=8, basis="n/a", rounding="exact count"),
     dict(id="SESSION_SPAN_SHARE", kind="numeric", status="measured",
          source="session_continuity", locator="session_span_share",
-         expect=0.9956, rounding="4dp share"),
+         expect=0.9956, basis="n/a", rounding="4dp share"),
+    dict(id="SESSION_WALL_DAYS", kind="numeric", status="measured",
+         source="session_continuity", locator="wall_span_days", expect=24.76,
+         basis="n/a", rounding="2dp days"),
     # --- §3 potentially favourable historical findings ---------------------
-    dict(id="FEE_MARCH_FORMULA", kind="numeric", status="documented",
+    dict(id="FEE_MARCH_FORMULA", kind="verbatim", status="documented",
          source="march_fee_schedule",
          locator="march_documented_schedule/formula",
-         expect="fee = C × p × feeRate × (p × (1 - p))^exponent",
-         rounding="verbatim"),
+         expect="fee = C × p × feeRate × (p × (1 - p))^exponent"),
     dict(id="FEE_MARCH_PEAK", kind="numeric", status="documented",
          source="march_fee_schedule",
          locator="march_documented_schedule/exact_peak_pct", expect="1.5625",
-         rounding="exact Decimal, %", note="documented schedule parameter, "
-         "not a measured cost"),
+         basis="n/a", rounding="exact Decimal, %",
+         note="documented schedule parameter, not a measured cost"),
     dict(id="FEE_REBATE_PARAM", kind="numeric", status="documented",
          source="march_fee_schedule",
          locator="march_documented_schedule/parameters/crypto/maker_rebate",
-         expect="20%", rounding="verbatim",
+         expect="20%", basis="n/a", rounding="verbatim parameter",
          note="documented program parameter, not a verified per-trade receipt"),
-    dict(id="FEE_V2_MAKER_SENTENCE", kind="numeric", status="documented",
+    dict(id="FEE_V2_MAKER_SENTENCE", kind="verbatim", status="documented",
          source="march_fee_schedule",
          locator="v2_projection_20260401/maker_sentence",
          expect="Makers are never charged fees. Only takers pay fees.",
-         rounding="verbatim", note="post-window (Apr 1) page"),
+         note="post-window (Apr 1) page"),
     dict(id="SPREAD_MEDIAN_POOLED", kind="numeric", status="measured",
          source="spread_summary", locator="m15/up_leg/overall/pooled/p50",
-         expect=0.01, rounding="5dp"),
+         expect=0.01, basis="pooled", rounding="5dp",
+         n_from="m15/up_leg/overall"),
     dict(id="SPREAD_MEDIAN_PRIMARY", kind="numeric", status="measured",
          source="spread_summary", locator="m15/up_leg/overall/primary/p50",
-         expect=0.01, rounding="5dp"),
+         expect=0.01, basis="equal_window_primary", rounding="5dp",
+         n_from="m15/up_leg/overall"),
     dict(id="SPREAD_EVERY_CUT", kind="qualitative", status="measured",
          source="spread_report",
          anchor="The median quoted spread is **$0.01 in every cut** of the m15",
-         text="The median quoted spread is $0.01 in every certified cut of "
-              "the m15 market (both legs, all TTR/probability/volatility/"
-              "category groups, both bases)."),
+         text="The measured median quoted spread is $0.01 in every certified "
+              "cut of the m15 market (both legs, all TTR/probability/"
+              "volatility/category groups, both bases)."),
     dict(id="SPREAD_TAIL_GT2C", kind="numeric", status="measured",
          source="spread_summary",
          locator="m15/up_leg/share_spread_gt_0.020/pooled", expect=0.02,
-         rounding="4dp share"),
+         basis="pooled", rounding="4dp share",
+         n_from="m15/up_leg/share_spread_gt_0.020"),
     dict(id="DEPTH_WITHIN1C_MEDIAN", kind="numeric", status="measured",
          source="depth_summary",
          locator="m15/both_valid/total_within_0.01/pooled/p50",
-         expect=1797.01, rounding="5dp shares"),
+         expect=1797.01, basis="pooled", rounding="5dp shares",
+         n_from="m15/both_valid/total_within_0.01"),
     dict(id="DEPTH_TTR_LATE", kind="numeric", status="measured",
          source="depth_summary",
          locator="m15/both_valid/total_within_0.01_by_ttr/0_3/pooled_p50",
-         expect=2364.96, rounding="5dp shares"),
+         expect=2364.96, basis="pooled", rounding="5dp shares",
+         n_from="m15/both_valid/total_within_0.01_by_ttr/0_3"),
     dict(id="DEPTH_TTR_EARLYDIP", kind="numeric", status="measured",
          source="depth_summary",
          locator="m15/both_valid/total_within_0.01_by_ttr/9_12/pooled_p50",
-         expect=1640.01, rounding="5dp shares"),
+         expect=1640.01, basis="pooled", rounding="5dp shares",
+         n_from="m15/both_valid/total_within_0.01_by_ttr/9_12"),
     dict(id="SUBCENT_REVERSE_POOLED", kind="numeric", status="measured",
          source="spread_summary",
          locator="m15/offcent_by_prob_upmid/reverse_conditional_extreme_bands/offcent/pooled",
-         expect=0.9374, rounding="4dp share"),
+         expect=0.9374, basis="pooled", rounding="4dp share",
+         note="denominators: positives_total 16806, windows_with_positive "
+              "187, carried in the source object"),
     dict(id="SUBCENT_REVERSE_PRIMARY", kind="numeric", status="measured",
          source="spread_summary",
          locator="m15/offcent_by_prob_upmid/reverse_conditional_extreme_bands/offcent/primary",
-         expect=0.9596, rounding="4dp share"),
+         expect=0.9596, basis="equal_window_primary", rounding="4dp share",
+         note="equal-weight mean over the 187 windows with >=1 positive"),
     dict(id="PARITY_WITHIN_1C", kind="numeric", status="measured",
          source="structure_summary",
          locator="book_venue_wide/m15/parity_quote_centre/share_abs_le_0.01",
-         expect=0.989, rounding="4dp share"),
-    dict(id="PARITY_N", kind="numeric", status="measured",
-         source="structure_summary",
-         locator="book_venue_wide/m15/parity_quote_centre/n", expect=343682,
-         rounding="exact count"),
+         expect=0.989, basis="pooled", rounding="4dp share",
+         n_obs_from="book_venue_wide/m15/parity_quote_centre/n"),
     dict(id="PARITY_NOT_ARB", kind="qualitative", status="measured",
          source="structure_report",
          anchor="quote-centre complementarity, not arbitrage",
@@ -251,60 +377,101 @@ CLAIMS = [
     # --- §4 potentially adverse or ambiguous considerations ----------------
     dict(id="WHIPSAW_PCT_JULY", kind="numeric", status="measured",
          source="july_summary", locator="category_pct/WHIPSAW", expect=62.1,
-         rounding="1dp %", crosscheck=("categories/WHIPSAW", "windows_primary")),
+         basis="per_window", rounding="1dp %",
+         crosscheck=("categories/WHIPSAW", "windows_primary"),
+         n_win_from="windows_primary"),
     dict(id="CROSSINGS_JULY", kind="numeric", status="measured",
          source="july_summary", locator="mean_crossings_05", expect=6.71,
-         rounding="2dp"),
+         basis="per_window", rounding="2dp", n_win_from="windows_primary"),
     dict(id="DECISION_MEDIAN_JULY", kind="numeric", status="measured",
          source="july_summary", locator="median_decision_frac", expect=0.596,
-         rounding="3dp fraction of window"),
+         basis="per_window", rounding="3dp fraction",
+         n_win_from="decision_defined_windows"),
     dict(id="MIDDLE_TIME_JULY", kind="numeric", status="measured",
          source="july_summary", locator="time_share_means_pct/0.40-0.60",
-         expect=24.4, rounding="1dp %"),
+         expect=24.4, basis="per_window", rounding="1dp %",
+         n_win_from="windows_primary"),
     dict(id="WHIPSAW_PCT_MARCH", kind="numeric", status="measured",
          source="march_summary", locator="m15/category_pct/WHIPSAW",
-         expect=63.5, rounding="1dp %"),
-    dict(id="DEPTH_MIDDLE_P4060", kind="numeric", status="measured",
-         source="depth_summary",
-         locator="m15/both_valid/total_within_0.01_by_prob_upmid/p40_60/pooled_p50",
-         expect=1475.315, rounding="5dp shares"),
-    dict(id="DEPTH_TAIL_P0005", kind="numeric", status="measured",
+         expect=63.5, basis="per_window", rounding="1dp %",
+         n_win_from="m15/windows"),
+    dict(id="DEPTH_BAND_P0005", kind="numeric", status="measured",
          source="depth_summary",
          locator="m15/both_valid/total_within_0.01_by_prob_upmid/p00_05/pooled_p50",
-         expect=7513.185, rounding="5dp shares"),
-    dict(id="DEPTH_TAIL_P95100", kind="numeric", status="measured",
+         expect=7513.185, basis="pooled", rounding="5dp shares",
+         n_from="m15/both_valid/total_within_0.01_by_prob_upmid/p00_05"),
+    dict(id="DEPTH_BAND_P0520", kind="numeric", status="measured",
+         source="depth_summary",
+         locator="m15/both_valid/total_within_0.01_by_prob_upmid/p05_20/pooled_p50",
+         expect=1879.58, basis="pooled", rounding="5dp shares",
+         n_from="m15/both_valid/total_within_0.01_by_prob_upmid/p05_20"),
+    dict(id="DEPTH_BAND_P2040", kind="numeric", status="measured",
+         source="depth_summary",
+         locator="m15/both_valid/total_within_0.01_by_prob_upmid/p20_40/pooled_p50",
+         expect=1472.62, basis="pooled", rounding="5dp shares",
+         n_from="m15/both_valid/total_within_0.01_by_prob_upmid/p20_40"),
+    dict(id="DEPTH_BAND_P4060", kind="numeric", status="measured",
+         source="depth_summary",
+         locator="m15/both_valid/total_within_0.01_by_prob_upmid/p40_60/pooled_p50",
+         expect=1475.315, basis="pooled", rounding="5dp shares",
+         n_from="m15/both_valid/total_within_0.01_by_prob_upmid/p40_60"),
+    dict(id="DEPTH_BAND_P6080", kind="numeric", status="measured",
+         source="depth_summary",
+         locator="m15/both_valid/total_within_0.01_by_prob_upmid/p60_80/pooled_p50",
+         expect=1448.5, basis="pooled", rounding="5dp shares",
+         n_from="m15/both_valid/total_within_0.01_by_prob_upmid/p60_80"),
+    dict(id="DEPTH_BAND_P8095", kind="numeric", status="measured",
+         source="depth_summary",
+         locator="m15/both_valid/total_within_0.01_by_prob_upmid/p80_95/pooled_p50",
+         expect=1828.325, basis="pooled", rounding="5dp shares",
+         n_from="m15/both_valid/total_within_0.01_by_prob_upmid/p80_95"),
+    dict(id="DEPTH_BAND_P95100", kind="numeric", status="measured",
          source="depth_summary",
          locator="m15/both_valid/total_within_0.01_by_prob_upmid/p95_100/pooled_p50",
-         expect=7473.31, rounding="5dp shares"),
+         expect=7473.31, basis="pooled", rounding="5dp shares",
+         n_from="m15/both_valid/total_within_0.01_by_prob_upmid/p95_100"),
     dict(id="IMBALANCE_P25", kind="numeric", status="measured",
          source="depth_summary",
          locator="m15/both_valid/imbalance_at_best/pooled/p25",
-         expect=-0.63047, rounding="5dp"),
+         expect=-0.63047, basis="pooled", rounding="5dp",
+         n_from="m15/both_valid/imbalance_at_best"),
     dict(id="IMBALANCE_P75", kind="numeric", status="measured",
          source="depth_summary",
          locator="m15/both_valid/imbalance_at_best/pooled/p75",
-         expect=0.64343, rounding="5dp"),
+         expect=0.64343, basis="pooled", rounding="5dp",
+         n_from="m15/both_valid/imbalance_at_best"),
     dict(id="ADVERSE_SELECTION_OPEN", kind="qualitative", status="open",
          source="structure_report", anchor="Unpriced: adverse selection",
          text="Adverse selection against faster BTC-feed readers is unpriced "
-              "by any certified result.",
+              "by any certified result.", depends_on_claim_ids=[]),
+    dict(id="INVENTORY_RISK_UNMEASURED", kind="qualitative", status="open",
+         source="structure_report",
+         anchor="inventory risk in\n   markets that change sides",
+         text="Inventory risk from side-changing windows is named but "
+              "unmeasured — no certified result prices it.",
          depends_on_claim_ids=[]),
     dict(id="TERMINAL_RISK_OPEN", kind="qualitative", status="open",
          source="structure_report", anchor="terminal risk at expiry",
          text="Terminal risk at expiry is an open mechanism, not a measured "
               "historical negative.", depends_on_claim_ids=[]),
+    dict(id="QUEUE_POSITION_OPEN", kind="qualitative", status="open",
+         source="agents_md",
+         anchor="Exact FIFO queue position is unavailable",
+         text="Exact queue position is unavailable in this data; fill models "
+              "may only report bounds or calibrated probabilities.",
+         depends_on_claim_ids=[]),
     # --- §5 not established ------------------------------------------------
     dict(id="WALLET_PNL", kind="numeric", status="measured",
          source="wallet_ledger", locator="decimal_recompute",
-         expect="79163.09", rounding="exact Decimal sum, USD",
+         expect="79163.09", basis="n/a", rounding="exact Decimal sum, USD",
          note="historical wallet ledger PnL, unattributed to spread capture "
               "versus direction; not MM EV"),
     dict(id="WALLET_PNL_ROWS", kind="numeric", status="measured",
          source="wallet_ledger", locator="row_count", expect=478,
-         rounding="exact count"),
+         basis="n/a", rounding="exact count"),
     dict(id="WALLET_PNL_POSITIVE", kind="numeric", status="measured",
          source="wallet_ledger", locator="strictly_positive_windows",
-         expect=287, rounding="exact count"),
+         expect=287, basis="n/a", rounding="exact count"),
     dict(id="PNL_UNATTRIBUTED", kind="qualitative", status="open",
          source="structure_report",
          anchor="attributes that PnL to spread capture vs direction",
@@ -316,10 +483,16 @@ CLAIMS = [
          text="Whether market making is economical for us is not established "
               "by any certified result.", depends_on_claim_ids=[]),
     dict(id="ENGINE_FEES_OPEN", kind="qualitative", status="open",
-         source="structure_report", anchor="engine-applied",
+         source="structure_report", anchor="fees (any era)",
          text="Engine-applied fees (any era) are open; the March schedule is "
               "documented, not measured.", depends_on_claim_ids=[]),
-    # --- synthesis (CROSS_POPULATION_SYNTHESIS; no empirical extraction) ---
+    dict(id="FEE_APPLICABILITY_OPEN", kind="qualitative", status="open",
+         source="structure_report",
+         anchor="per-market applicability (deployment time",
+         text="Per-market fee applicability (deployment time / feesEnabled "
+              "state of individual March markets) was not verified.",
+         depends_on_claim_ids=[]),
+    # --- synthesis (population DERIVED from dependencies) ------------------
     dict(id="SYN_STRUCTURALLY_POSSIBLE", kind="synthesis", status="measured",
          text="Structurally, market making is possible on this venue and was "
               "practiced at scale by the study wallet (its own behavior "
@@ -330,21 +503,24 @@ CLAIMS = [
                                "WALLET_ANALYTICAL_ROWS"]),
     dict(id="SYN_DEPTH_U_SHAPE", kind="synthesis", status="measured",
          text="Within the March depth-source population, within-a-cent depth "
-              "is U-shaped across the seven bands (tail medians ~5x the "
+              "is U-shaped across all seven bands (tail medians ~5x the "
               "contested middle).",
-         depends_on_claim_ids=["DEPTH_TAIL_P0005", "DEPTH_TAIL_P95100",
-                               "DEPTH_MIDDLE_P4060"]),
+         depends_on_claim_ids=["DEPTH_BAND_P0005", "DEPTH_BAND_P0520",
+                               "DEPTH_BAND_P2040", "DEPTH_BAND_P4060",
+                               "DEPTH_BAND_P6080", "DEPTH_BAND_P8095",
+                               "DEPTH_BAND_P95100"]),
     dict(id="SYN_CHURN_INVENTORY_RISK", kind="synthesis", status="hypothesis",
          text="Churning (side-changes) is a plausible Harris ch. 13-14 "
               "inventory-risk pressure on any resting quote; measured "
-              "inventory loss does not exist in any certified result.",
+              "inventory loss exists in no certified result.",
          depends_on_claim_ids=["WHIPSAW_PCT_JULY", "CROSSINGS_JULY",
-                               "ADVERSE_SELECTION_OPEN"]),
+                               "INVENTORY_RISK_UNMEASURED"]),
     dict(id="SYN_QUEUES_AMBIGUOUS", kind="synthesis", status="hypothesis",
          text="Deep tail queues are economically ambiguous without queue "
-              "position and fill probability (task 13); they are not an "
-              "established maker benefit.",
-         depends_on_claim_ids=["DEPTH_TAIL_P0005", "DEPTH_TAIL_P95100"]),
+              "position and fill probability; they are not an established "
+              "maker benefit.",
+         depends_on_claim_ids=["DEPTH_BAND_P0005", "DEPTH_BAND_P95100",
+                               "QUEUE_POSITION_OPEN"]),
 ]
 
 
@@ -363,7 +539,7 @@ def gate_claims(claims: list[dict]) -> None:
             missing = [d for d in deps if d not in known]
             if missing:
                 raise ClaimRefused(f"{c['id']}: unknown dependencies {missing}")
-        elif c["kind"] == "numeric":
+        elif c["kind"] in ("numeric", "verbatim"):
             if "depends_on_claim_ids" in c:
                 raise ClaimRefused(
                     f"{c['id']}: empirical claims are atomic (no depends_on)")
@@ -372,106 +548,139 @@ def gate_claims(claims: list[dict]) -> None:
                     "depends_on_claim_ids" not in c:
                 raise ClaimRefused(f"{c['id']}: open/hypothesis claims must "
                                    "declare depends_on_claim_ids (may be [])")
+            if c["id"] not in STATUS_RECONCILIATION:
+                raise ClaimRefused(f"{c['id']}: anchored claim without a "
+                                   "status-reconciliation entry")
+            if c["id"] not in ANCHORED_POPULATIONS:
+                raise ClaimRefused(f"{c['id']}: anchored claim without a "
+                                   "population entry")
         else:
             raise ClaimRefused(f"{c['id']}: unknown kind {c['kind']!r}")
 
 
-def recompute_wallet_ledger(root: Path) -> dict:
-    """QMS #52 Q3(a): raw-byte manifest gate + exact-Decimal recompute."""
-    p = root / LEDGER_CSV["root_relative_path"]
-    raw = p.read_bytes()
-    if len(raw) != LEDGER_CSV["bytes"]:
-        raise ClaimRefused(f"wallet ledger: {len(raw)} bytes != "
-                           f"{LEDGER_CSV['bytes']} (manifest)")
-    if hashlib.sha256(raw).hexdigest() != LEDGER_CSV["sha256_raw"]:
-        raise ClaimRefused("wallet ledger: raw sha256 != certified manifest pin")
-    rows = list(csv.DictReader(raw.decode("utf-8").splitlines()))
-    need = {"question", "span_min", "pnl"}
-    if rows and not need <= set(rows[0]):
-        raise ClaimRefused(f"wallet ledger: schema lacks {need - set(rows[0])}")
-    if len(rows) != 478:
-        raise ClaimRefused(f"wallet ledger: {len(rows)} rows != 478")
-    qs = [r["question"] for r in rows]
-    if len(set(qs)) != len(qs) or not all(qs):
-        raise ClaimRefused("wallet ledger: window identity not unique/nonempty")
-    if set(r["span_min"] for r in rows) != {"15"}:
-        raise ClaimRefused("wallet ledger: span_min not uniformly 15")
-    pnl = [Decimal(r["pnl"]) for r in rows]
-    if not all(x.is_finite() for x in pnl):
-        raise ClaimRefused("wallet ledger: non-finite PnL")
-    return {"decimal_recompute": str(sum(pnl)), "row_count": len(rows),
-            "strictly_positive_windows": sum(1 for x in pnl if x > 0)}
-
-
-def build_ledger(root: Path, base_dir: Path = FOUNDATION,
+def build_ledger(root: Path, repo_dir: Path = REPO,
                  claims: list[dict] | None = None) -> dict:
     claims = CLAIMS if claims is None else claims
     gate_claims(claims)
-    srcs = load_sources(base_dir)
-    wallet = recompute_wallet_ledger(root)
+    srcs = load_sources(repo_dir)
+    wallet = manifest_gate_wallet_ledger(srcs, root)
+
+    def extract(source: str, locator: str):
+        return wallet[locator] if source == "wallet_ledger" \
+            else jpath(srcs[source], locator)
+
+    # population cardinalities reconcile against their defining locators
+    for pop, (src, loc, expected) in POPULATION_DEFINITIONS.items():
+        got = extract(src, loc)
+        if got != expected:
+            raise ClaimRefused(
+                f"population {pop}: {src}:{loc} = {got!r} != {expected}")
+
     entries = []
+    pop_of: dict[str, str] = {}
     for c in claims:
         e = {"claim_id": c["id"], "kind": c["kind"], "status": c["status"]}
         if c["kind"] == "synthesis":
-            e["population"] = "CROSS_POPULATION_SYNTHESIS"
             e["text"] = c["text"]
             e["depends_on_claim_ids"] = c["depends_on_claim_ids"]
             e["source_artifact"] = None
-        else:
+            entries.append(e)
+            continue
+        if c["kind"] in ("numeric", "verbatim"):
             src = c["source"]
-            # population assigned BY CODE from the source (QMS #53 am. 2)
-            e["population"] = (LEDGER_CSV["population"]
-                               if src == "wallet_ledger"
-                               else SOURCES[src]["population"])
-            e["source_artifact"] = (LEDGER_CSV["root_relative_path"]
-                                    if src == "wallet_ledger"
-                                    else SOURCES[src]["path"])
+            derived_status = SOURCE_STATUS[src]
+            if c["status"] != derived_status:
+                raise ClaimRefused(
+                    f"{c['id']}: status {c['status']!r} != source-derived "
+                    f"{derived_status!r}")
+            e["population"] = derive_population(src, c["locator"])
+            value = extract(src, c["locator"])
+            if value != c["expect"]:
+                raise ClaimRefused(
+                    f"{c['id']}: extracted {value!r} != expected {c['expect']!r}")
+            if "crosscheck" in c:
+                num = extract(src, c["crosscheck"][0])
+                den = extract(src, c["crosscheck"][1])
+                pct = (Decimal(num) / Decimal(den) * 100).quantize(Decimal("0.1"))
+                if float(pct) != value:
+                    raise ClaimRefused(
+                        f"{c['id']}: {num}/{den} -> {pct}% != {value}")
+            e["value"] = value
+            e["source_locator"] = c["locator"]
             if c["kind"] == "numeric":
-                if src == "wallet_ledger":
-                    value = wallet[c["locator"]]
-                else:
-                    value = jpath(srcs[src], c["locator"])
-                if value != c["expect"]:
-                    raise ClaimRefused(
-                        f"{c['id']}: extracted {value!r} != expected "
-                        f"{c['expect']!r}")
-                if "crosscheck" in c:   # pct must reproduce from raw counts
-                    num = jpath(srcs[src], c["crosscheck"][0])
-                    den = jpath(srcs[src], c["crosscheck"][1])
-                    pct = (Decimal(num) / Decimal(den) * 100
-                           ).quantize(Decimal("0.1"))
-                    if float(pct) != value:
-                        raise ClaimRefused(
-                            f"{c['id']}: {num}/{den} -> {pct}% != {value}")
-                e["value"] = value
-                e["source_locator"] = c["locator"]
+                e["basis"] = c["basis"]
                 e["rounding"] = c["rounding"]
-            else:                        # qualitative
-                if c["anchor"] not in srcs[src]:
-                    raise ClaimRefused(
-                        f"{c['id']}: anchor not found in {src}: {c['anchor']!r}")
-                e["text"] = c["text"]
-                e["source_locator"] = {"anchor": c["anchor"]}
-                if "depends_on_claim_ids" in c:
-                    e["depends_on_claim_ids"] = c["depends_on_claim_ids"]
-            if e["population"] not in POPULATIONS:
-                raise ClaimRefused(f"{c['id']}: unknown population")
-            if e["population"] == "MARCH_WALLET_ANALYTICAL_FILLS_368937":
-                e["n_windows"] = None    # unknown by design (QMS #53 am. 1)
+                if "n_from" in c:
+                    parent = extract(src, c["n_from"])
+                    e["n_windows"] = parent["n_windows"]
+                    e["n_observations"] = parent["n_observations"]
+                elif "n_win_from" in c:
+                    e["n_windows"] = extract(src, c["n_win_from"])
+                elif "n_obs_from" in c:
+                    e["n_observations"] = extract(src, c["n_obs_from"])
+        else:                                # qualitative, anchored
+            src = c["source"]
+            text = srcs[src]
+            anchor = c["anchor"]
+            n_hits = text.count(anchor)
+            if n_hits != 1:
+                raise ClaimRefused(
+                    f"{c['id']}: anchor occurs {n_hits}x in {src} (need 1)")
+            recon_status, witness, window = STATUS_RECONCILIATION[c["id"]]
+            if c["status"] != recon_status:
+                raise ClaimRefused(
+                    f"{c['id']}: status {c['status']!r} != reconciled "
+                    f"{recon_status!r}")
+            i = text.find(anchor)
+            neighborhood = text[max(0, i - window): i + len(anchor) + window]
+            if witness not in neighborhood:
+                raise ClaimRefused(
+                    f"{c['id']}: status witness {witness!r} not within "
+                    f"{window} chars of the anchor")
+            e["population"] = ANCHORED_POPULATIONS[c["id"]]
+            e["text"] = c["text"]
+            e["source_locator"] = {"anchor": anchor, "status_witness": witness}
+            if "depends_on_claim_ids" in c:
+                e["depends_on_claim_ids"] = c["depends_on_claim_ids"]
+        e["source_artifact"] = (WALLET_LEDGER_MANIFEST_PATH
+                                if c["source"] == "wallet_ledger"
+                                else SOURCES[c["source"]]["path"])
+        if e["population"] not in POPULATIONS:
+            raise ClaimRefused(f"{c['id']}: unknown population")
+        if e["population"] == "MARCH_WALLET_ANALYTICAL_FILLS_368937":
+            e["n_windows"] = None            # unknown by design (QMS #53 am. 1)
         if "note" in c:
             e["note"] = c["note"]
+        pop_of[c["id"]] = e["population"]
         entries.append(e)
+
+    # synthesis population DERIVED from dependencies (QMS #54 finding 2):
+    # one distinct non-documented dependency population -> that population;
+    # otherwise cross-population.
+    for e in entries:
+        if e["kind"] != "synthesis":
+            continue
+        dep_pops = {pop_of[d] for d in e["depends_on_claim_ids"]
+                    if d in pop_of and pop_of[d] != "DOCUMENTED_SOURCE"}
+        e["population"] = (dep_pops.pop() if len(dep_pops) == 1
+                           else "CROSS_POPULATION_SYNTHESIS")
+
     return {
         "population_vocabulary": sorted(POPULATIONS),
-        "population_rule": ("every empirical claim is single-population; no "
+        "population_definitions": {
+            p: {"source": s, "locator": l, "cardinality": v}
+            for p, (s, l, v) in sorted(POPULATION_DEFINITIONS.items())},
+        "population_rule": ("every empirical claim is single-population, "
+                            "derived from its source locator; no "
                             "co-occurrence or causal inference across "
-                            "populations; synthesis claims expose their "
-                            "dependencies and assert neither"),
+                            "populations; synthesis populations derive from "
+                            "their dependencies"),
         "claims": entries,
-        "sources": {**{k: {"path": v["path"], "sha256": v["sha256"],
-                           "population": v["population"]}
-                       for k, v in SOURCES.items()},
-                    "wallet_ledger": dict(LEDGER_CSV)},
+        "sources": {k: dict(v) for k, v in SOURCES.items()},
+        "wallet_ledger_gate": {
+            "path": WALLET_LEDGER_MANIFEST_PATH,
+            "gated_against": "parsed certified v0.8 input_identity_manifest",
+            "manifest_entry": wallet["manifest_entry"]},
     }
 
 
@@ -489,8 +698,9 @@ def main() -> None:
     for e in ledger["claims"]:
         kinds[e["kind"]] = kinds.get(e["kind"], 0) + 1
     print(f"wrote {out.relative_to(HERE)}: {len(ledger['claims'])} claims "
-          f"({', '.join(f'{k}={v}' for k, v in sorted(kinds.items()))}); "
-          "all pins, anchors, populations, dependencies, and value gates passed")
+          f"({', '.join(f'{k}={v}' for k, v in sorted(kinds.items()))}); all "
+          "pin, manifest, population, status, anchor, dependency, schema, "
+          "and value gates passed")
 
 
 if __name__ == "__main__":

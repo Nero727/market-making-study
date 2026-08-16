@@ -763,7 +763,56 @@ Last updated: 2026-08-14
   to 16–17; 01_Foundation README → tasks 1–6 (+ the previously
   unlisted task-5 report line, disclosed). 3 new regression tests
   (suite 48/48 both modes, exit codes captured directly). Submitted as
-  QMS #54.
+  QMS #54. *(Initial submission — several enforcement claims in this
+  bullet were REFUTED at QMS #54 and must not be cited: populations
+  were NOT source-checked (a valid-but-false population swap was
+  accepted), no status-upgrade gate existed (a status flip was
+  accepted), the "manifest gate" never read the manifest, the ledger
+  lacked its declared basis/denominator fields, and the report carried
+  unbacked statements. Corrected below.)*
+- QMS #54: **REVISE, seven findings** (renumbering correction + task-5
+  README addition APPROVED; pins, byte-determinism, the raw-ledger
+  derivation, headline values, per-source tamper rejection, and suite
+  48/48 all verified — the BUILD's enforcement machinery fell short of
+  its claims). (1) Ledger schema unimplemented: zero basis fields, zero
+  n_observations, three null n_windows; formula/prose entries
+  misclassified as numeric. (2) Population assignment not source-
+  checked — Sol's valid-but-false population swap was ACCEPTED;
+  required: cardinality reconciliation against explicit locators,
+  per-claim/locator assignment, PARITY_NOT_ARB relabelled to its March
+  population, same-population synthesis not CROSS. (3) No
+  status-upgrade gate — a documented→measured flip was ACCEPTED;
+  statuses must be derived (JSON sources) or witness-reconciled
+  (anchored text). (4) The claimed manifest gate did not exist (SHA
+  hardcoded; manifest never read). (5) "The report states nothing the
+  ledger does not carry" was FALSE (Harris frame, 24.8-day, §5 opens,
+  §6 task map, §7 status notes all unbacked) — back or explicitly
+  exempt. (6) Dependency/phrasing overreach: U-shape needs all seven
+  bands; churn's adverse-selection dependency replaced by an
+  inventory-risk-unmeasured claim; queues need a queue-position-open
+  dependency; eight phrasings tightened ("was there to be quoted",
+  "pays makers", "one-cent constant", "grows into expiry", "sub-cent
+  price competition" etc.). (7) The per-input tamper regression looped
+  over ONE source while claiming all.
+- Task-6 revision 2 BUILT to the #54 findings: verifier rewritten —
+  ledger schema implemented (basis + n_windows/n_observations wherever
+  the source provides them; kinds numeric/verbatim/qualitative/
+  synthesis); populations derived per (source, locator-prefix) rules
+  with cardinality reconciliation (2,363/468/468/489/368,937/478 each
+  gated against an explicit locator); statuses source-derived or
+  reconciled against claim-specific proximity witnesses; the wallet
+  ledger gated against the PARSED pinned v0.8 input-identity manifest;
+  synthesis populations derived from dependencies (U-shape now
+  MARCH_DEPTH_SOURCE_489 over all seven band claims). 55 claims (36
+  numeric, 13 qualitative, 4 synthesis, 2 verbatim; +7 new incl.
+  SESSION_WALL_DAYS, INVENTORY_RISK_UNMEASURED, QUEUE_POSITION_OPEN,
+  FEE_APPLICABILITY_OPEN, four depth bands; sources +input manifest
+  +AGENTS.md). Report: exemption classes declared (Harris framing, §6
+  navigation, §7 status notes); all eight phrasings corrected; §5 opens
+  ledger-backed. Tests: tamper loop over ALL twelve in-repo sources +
+  the wallet ledger; status-tamper (both routes), population-definition
+  tamper, no-population-rule, schema-field, and dependency assertions
+  (suite 48/48 both modes, exit codes direct). Submitted as QMS #55.
 
 
 ## Current checkpoint

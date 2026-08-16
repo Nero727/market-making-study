@@ -1068,7 +1068,10 @@ POLYBOT_ROOT = Path(os.environ.get("POLYBOT_ROOT",
 
 def test_feasibility_ledger_matches_committed():
     """The committed claim ledger is exactly what the pinned sources derive
-    to, and the load-bearing facts hold (QMS #52 Q3(a) PnL gates included)."""
+    to; the load-bearing facts hold; and the ledger implements its declared
+    schema (QMS #54 finding 1): basis + denominators on spread/depth
+    numerics, verbatim kind for formula/prose, derived synthesis
+    populations (finding 2)."""
     import json
     derived = feas.build_ledger(POLYBOT_ROOT)
     committed = json.loads((HERE.parent / "mm_feasibility" / "outputs"
@@ -1076,27 +1079,45 @@ def test_feasibility_ledger_matches_committed():
                             ).read_text(encoding="utf-8"))
     assert derived == committed
     by_id = {c["claim_id"]: c for c in derived["claims"]}
-    assert len(derived["claims"]) == 48
+    assert len(derived["claims"]) == 55
     assert by_id["WALLET_PNL"]["value"] == "79163.09"
     assert by_id["WALLET_PNL_ROWS"]["value"] == 478
     assert by_id["WALLET_PNL_POSITIVE"]["value"] == 287
     assert by_id["WALLET_MAKER_SHARE"]["population"] == \
         "MARCH_WALLET_ANALYTICAL_FILLS_368937"
     assert by_id["WALLET_MAKER_SHARE"]["n_windows"] is None
-    assert by_id["WHIPSAW_PCT_JULY"]["population"] == "JULY_FULL_SESSION_2363"
     assert by_id["SUBCENT_REVERSE_POOLED"]["value"] == 0.9374
-    for c in derived["claims"]:
-        if c["kind"] == "synthesis":
-            assert c["population"] == "CROSS_POPULATION_SYNTHESIS"
-            assert c["depends_on_claim_ids"]
-        else:
-            assert c["population"] in derived["population_vocabulary"]
-            assert c["population"] != "CROSS_POPULATION_SYNTHESIS"
+    # schema: spread/depth numerics carry basis AND both denominators
+    for cid in ("SPREAD_MEDIAN_POOLED", "SPREAD_TAIL_GT2C",
+                "DEPTH_WITHIN1C_MEDIAN", "DEPTH_BAND_P4060"):
+        e = by_id[cid]
+        assert e["basis"] in ("pooled", "equal_window_primary")
+        assert isinstance(e["n_windows"], int)
+        assert isinstance(e["n_observations"], int)
+    assert by_id["PARITY_WITHIN_1C"]["n_observations"] == 343682
+    assert by_id["WHIPSAW_PCT_JULY"]["n_windows"] == 2363
+    # formula/prose are verbatim, never numeric
+    assert by_id["FEE_MARCH_FORMULA"]["kind"] == "verbatim"
+    assert by_id["FEE_V2_MAKER_SENTENCE"]["kind"] == "verbatim"
+    # synthesis populations DERIVE from dependencies: same-population
+    # synthesis is NOT cross-population
+    assert by_id["SYN_DEPTH_U_SHAPE"]["population"] == "MARCH_DEPTH_SOURCE_489"
+    assert len(by_id["SYN_DEPTH_U_SHAPE"]["depends_on_claim_ids"]) == 7
+    assert by_id["SYN_CHURN_INVENTORY_RISK"]["population"] == \
+        "JULY_FULL_SESSION_2363"
+    assert "QUEUE_POSITION_OPEN" in \
+        by_id["SYN_QUEUES_AMBIGUOUS"]["depends_on_claim_ids"]
+    # the manifest gate is real: the emitted gate block carries the parsed
+    # manifest entry for the wallet ledger
+    ent = derived["wallet_ledger_gate"]["manifest_entry"]
+    assert ent["path"] == "data/overlap_data_complete/true_per_window_ledger.csv"
+    assert ent["bytes"] == 59412
 
 
 def test_feasibility_refuses_tampered_inputs(tmp_path):
-    """Any byte tamper refuses: the out-of-repo wallet ledger (raw manifest
-    pin) and each in-repo pinned source (canonical sha)."""
+    """EVERY pinned in-repo source (all twelve, the manifest included) and
+    the out-of-repo wallet ledger refuse on a single flipped byte
+    (QMS #54 finding 7: the loop covers every source, not one)."""
     import shutil
     # (a) wallet-ledger tamper via a fake root
     fake_root = tmp_path / "root"
@@ -1109,24 +1130,28 @@ def test_feasibility_refuses_tampered_inputs(tmp_path):
     (dst / "true_per_window_ledger.csv").write_bytes(bytes(b))
     with pytest.raises(feas.ClaimRefused, match="sha256|bytes"):
         feas.build_ledger(fake_root)
-    # (b) in-repo source tamper via a mirrored base_dir
-    mirror = tmp_path / "foundation"
-    for meta in feas.SOURCES.values():
-        p = mirror / meta["path"]
-        p.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy(HERE.parent / meta["path"], p)
-    f = mirror / feas.SOURCES["july_summary"]["path"]
-    bb = bytearray(f.read_bytes())
-    bb[len(bb) // 2] ^= 0xFF
-    f.write_bytes(bytes(bb))
-    with pytest.raises(feas.ClaimRefused, match="sha256"):
-        feas.build_ledger(POLYBOT_ROOT, base_dir=mirror)
+    # (b) EVERY in-repo source: mirror the repo subset, tamper ONE source
+    # per iteration, expect refusal each time
+    repo = HERE.parent.parent.parent
+    for tampered_name in feas.SOURCES:
+        mirror = tmp_path / f"repo_{tampered_name}"
+        for meta in feas.SOURCES.values():
+            p = mirror / meta["path"]
+            p.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(repo / meta["path"], p)
+        f = mirror / feas.SOURCES[tampered_name]["path"]
+        bb = bytearray(f.read_bytes())
+        bb[len(bb) // 2] ^= 0xFF
+        f.write_bytes(bytes(bb))
+        with pytest.raises(feas.ClaimRefused, match="sha256"):
+            feas.build_ledger(POLYBOT_ROOT, repo_dir=mirror)
 
 
 def test_feasibility_claim_structure_gates():
-    """The claim-structure gates refuse: duplicate ids, synthesis without
-    dependencies, unknown dependencies, empirical claims with dependencies,
-    and a value-expectation mismatch."""
+    """Structure gates refuse: duplicate ids, synthesis without/with-unknown
+    dependencies, non-atomic empirical claims, value mismatch, POPULATION
+    tamper (definition cardinality), and STATUS tamper (QMS #54 findings
+    2 and 3)."""
     import copy
     base = copy.deepcopy(feas.CLAIMS)
     bad = copy.deepcopy(base)
@@ -1151,6 +1176,32 @@ def test_feasibility_claim_structure_gates():
     bad = copy.deepcopy(base)
     next(c for c in bad if c["id"] == "WHIPSAW_PCT_JULY")["expect"] = 99.9
     with pytest.raises(feas.ClaimRefused, match="WHIPSAW_PCT_JULY"):
+        feas.build_ledger(POLYBOT_ROOT, claims=bad)
+    # STATUS tamper on an anchored claim refuses (reconciliation gate)
+    bad = copy.deepcopy(base)
+    next(c for c in bad if c["id"] == "STRUCT_CLOB")["status"] = "measured"
+    with pytest.raises(feas.ClaimRefused, match="STRUCT_CLOB"):
+        feas.build_ledger(POLYBOT_ROOT, claims=bad)
+    # STATUS tamper on a JSON-sourced claim refuses (source-derived gate)
+    bad = copy.deepcopy(base)
+    next(c for c in bad if c["id"] == "FEE_MARCH_PEAK")["status"] = "measured"
+    with pytest.raises(feas.ClaimRefused, match="FEE_MARCH_PEAK"):
+        feas.build_ledger(POLYBOT_ROOT, claims=bad)
+    # POPULATION-definition tamper refuses (cardinality reconciliation)
+    orig = feas.POPULATION_DEFINITIONS["JULY_FULL_SESSION_2363"]
+    try:
+        feas.POPULATION_DEFINITIONS["JULY_FULL_SESSION_2363"] = \
+            (orig[0], orig[1], 2362)
+        with pytest.raises(feas.ClaimRefused, match="JULY_FULL_SESSION_2363"):
+            feas.build_ledger(POLYBOT_ROOT)
+    finally:
+        feas.POPULATION_DEFINITIONS["JULY_FULL_SESSION_2363"] = orig
+    # a claim whose locator has no population rule refuses
+    bad = copy.deepcopy(base)
+    c = next(c for c in bad if c["id"] == "SESSION_FULL_WINDOWS")
+    c["source"], c["locator"] = "structure_summary", "book_venue_wide/m5/snapshots"
+    c["expect"] = 349320
+    with pytest.raises(feas.ClaimRefused, match="no population rule"):
         feas.build_ledger(POLYBOT_ROOT, claims=bad)
 
 
