@@ -685,6 +685,14 @@ Last updated: 2026-08-14
   available from tasks 1–5, later task outputs admitted only once
   certified. Row rewritten to Sol's compliant wording. Submitted as
   QMS #51.
+- 🏁 **QMS #51: APPROVE, no findings** — task 17 (MM-feasibility
+  assessment) is in the table at d7e9546, planned status, with the
+  ruled scope: study-certified outputs only with numeric claims
+  re-derived from underlying certified artifacts; historical findings
+  never "evidence"; not an EV or go/no-go verdict; initial checkpoint
+  from tasks 1–5's certified outputs, later tasks admitted once
+  certified, each substantive revision audited; the build itself
+  requires a separate design review. Pushed.
 
 
 ## Current checkpoint
