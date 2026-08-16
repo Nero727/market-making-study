@@ -32,6 +32,6 @@ in TASKS.md only.
   placeholder directories for planned modules.
 - Existing audited paths are never moved, renamed, or rewritten outside
   their own audited revision cycles.
-- Integration and forward-validation work (TASKS rows 15–16) will receive
+- Integration and forward-validation work (TASKS rows 16–17) will receive
   locations when those tasks begin — they are synthesis tasks, not
   paper-specific modules.

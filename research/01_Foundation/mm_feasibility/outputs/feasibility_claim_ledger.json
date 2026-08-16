@@ -1,0 +1,589 @@
+{
+  "claims": [
+    {
+      "claim_id": "STRUCT_CLOB",
+      "kind": "qualitative",
+      "population": "DOCUMENTED_SOURCE",
+      "source_artifact": "market_structure/MARKET_STRUCTURE_2026-08-05.md",
+      "source_locator": {
+        "anchor": "continuous-auction, order-driven market with a central limit order"
+      },
+      "status": "documented",
+      "text": "The venue is a continuous-auction, order-driven CLOB (hybrid-decentralized: signed orders, off-chain matching, on-chain settlement)."
+    },
+    {
+      "claim_id": "STRUCT_POST_ONLY",
+      "kind": "qualitative",
+      "population": "DOCUMENTED_SOURCE",
+      "source_artifact": "market_structure/MARKET_STRUCTURE_2026-08-05.md",
+      "source_locator": {
+        "anchor": "**post-only**"
+      },
+      "status": "documented",
+      "text": "Post-only orders exist; resting liquidity provision is supported."
+    },
+    {
+      "claim_id": "STRUCT_NO_DEALER",
+      "kind": "qualitative",
+      "population": "DOCUMENTED_SOURCE",
+      "source_artifact": "market_structure/MARKET_STRUCTURE_2026-08-05.md",
+      "source_locator": {
+        "anchor": "No designated dealer exists in the documentation"
+      },
+      "status": "documented",
+      "text": "No designated dealer; liquidity provision is voluntary and open."
+    },
+    {
+      "claim_id": "WALLET_MAKER_SHARE",
+      "kind": "numeric",
+      "n_windows": null,
+      "note": "the study wallet's own behavior, not venue-wide making",
+      "population": "MARCH_WALLET_ANALYTICAL_FILLS_368937",
+      "rounding": "4dp share",
+      "source_artifact": "market_structure/outputs/participants_summary.json",
+      "source_locator": "m15/wallet_maker_share_of_analytical",
+      "status": "measured",
+      "value": 0.9498
+    },
+    {
+      "claim_id": "WALLET_ANALYTICAL_ROWS",
+      "kind": "numeric",
+      "n_windows": null,
+      "population": "MARCH_WALLET_ANALYTICAL_FILLS_368937",
+      "rounding": "exact count",
+      "source_artifact": "market_structure/outputs/participants_summary.json",
+      "source_locator": "m15/analytical_rows",
+      "status": "measured",
+      "value": 368937
+    },
+    {
+      "claim_id": "WALLET_ANALYTICAL_USDC",
+      "kind": "numeric",
+      "n_windows": null,
+      "population": "MARCH_WALLET_ANALYTICAL_FILLS_368937",
+      "rounding": "as stored (Decimal string)",
+      "source_artifact": "market_structure/outputs/participants_summary.json",
+      "source_locator": "m15/analytical_usdc",
+      "status": "measured",
+      "value": "7071180.043456"
+    },
+    {
+      "claim_id": "SESSION_FULL_WINDOWS",
+      "kind": "numeric",
+      "population": "JULY_FULL_SESSION_2363",
+      "rounding": "exact count",
+      "source_artifact": "market_structure/outputs/session_continuity_summary.json",
+      "source_locator": "n_full_session_windows",
+      "status": "measured",
+      "value": 2363
+    },
+    {
+      "claim_id": "SESSION_MISSING",
+      "kind": "numeric",
+      "population": "JULY_FULL_SESSION_2363",
+      "rounding": "exact count",
+      "source_artifact": "market_structure/outputs/session_continuity_summary.json",
+      "source_locator": "n_missing_windows",
+      "status": "measured",
+      "value": 0
+    },
+    {
+      "claim_id": "SESSION_UNOBSERVED_SLOTS",
+      "kind": "numeric",
+      "population": "JULY_FULL_SESSION_2363",
+      "rounding": "exact count",
+      "source_artifact": "market_structure/outputs/session_continuity_summary.json",
+      "source_locator": "n_unobserved_full_slots",
+      "status": "measured",
+      "value": 8
+    },
+    {
+      "claim_id": "SESSION_SPAN_SHARE",
+      "kind": "numeric",
+      "population": "JULY_FULL_SESSION_2363",
+      "rounding": "4dp share",
+      "source_artifact": "market_structure/outputs/session_continuity_summary.json",
+      "source_locator": "session_span_share",
+      "status": "measured",
+      "value": 0.9956
+    },
+    {
+      "claim_id": "FEE_MARCH_FORMULA",
+      "kind": "numeric",
+      "population": "DOCUMENTED_SOURCE",
+      "rounding": "verbatim",
+      "source_artifact": "market_structure/outputs/march_fee_schedule.json",
+      "source_locator": "march_documented_schedule/formula",
+      "status": "documented",
+      "value": "fee = C × p × feeRate × (p × (1 - p))^exponent"
+    },
+    {
+      "claim_id": "FEE_MARCH_PEAK",
+      "kind": "numeric",
+      "note": "documented schedule parameter, not a measured cost",
+      "population": "DOCUMENTED_SOURCE",
+      "rounding": "exact Decimal, %",
+      "source_artifact": "market_structure/outputs/march_fee_schedule.json",
+      "source_locator": "march_documented_schedule/exact_peak_pct",
+      "status": "documented",
+      "value": "1.5625"
+    },
+    {
+      "claim_id": "FEE_REBATE_PARAM",
+      "kind": "numeric",
+      "note": "documented program parameter, not a verified per-trade receipt",
+      "population": "DOCUMENTED_SOURCE",
+      "rounding": "verbatim",
+      "source_artifact": "market_structure/outputs/march_fee_schedule.json",
+      "source_locator": "march_documented_schedule/parameters/crypto/maker_rebate",
+      "status": "documented",
+      "value": "20%"
+    },
+    {
+      "claim_id": "FEE_V2_MAKER_SENTENCE",
+      "kind": "numeric",
+      "note": "post-window (Apr 1) page",
+      "population": "DOCUMENTED_SOURCE",
+      "rounding": "verbatim",
+      "source_artifact": "market_structure/outputs/march_fee_schedule.json",
+      "source_locator": "v2_projection_20260401/maker_sentence",
+      "status": "documented",
+      "value": "Makers are never charged fees. Only takers pay fees."
+    },
+    {
+      "claim_id": "SPREAD_MEDIAN_POOLED",
+      "kind": "numeric",
+      "population": "MARCH_TAPE_SPREAD_468",
+      "rounding": "5dp",
+      "source_artifact": "spread_depth/outputs/spread_summary.json",
+      "source_locator": "m15/up_leg/overall/pooled/p50",
+      "status": "measured",
+      "value": 0.01
+    },
+    {
+      "claim_id": "SPREAD_MEDIAN_PRIMARY",
+      "kind": "numeric",
+      "population": "MARCH_TAPE_SPREAD_468",
+      "rounding": "5dp",
+      "source_artifact": "spread_depth/outputs/spread_summary.json",
+      "source_locator": "m15/up_leg/overall/primary/p50",
+      "status": "measured",
+      "value": 0.01
+    },
+    {
+      "claim_id": "SPREAD_EVERY_CUT",
+      "kind": "qualitative",
+      "population": "MARCH_TAPE_SPREAD_468",
+      "source_artifact": "spread_depth/SPREAD_DEPTH_2026-08-06.md",
+      "source_locator": {
+        "anchor": "The median quoted spread is **$0.01 in every cut** of the m15"
+      },
+      "status": "measured",
+      "text": "The median quoted spread is $0.01 in every certified cut of the m15 market (both legs, all TTR/probability/volatility/category groups, both bases)."
+    },
+    {
+      "claim_id": "SPREAD_TAIL_GT2C",
+      "kind": "numeric",
+      "population": "MARCH_TAPE_SPREAD_468",
+      "rounding": "4dp share",
+      "source_artifact": "spread_depth/outputs/spread_summary.json",
+      "source_locator": "m15/up_leg/share_spread_gt_0.020/pooled",
+      "status": "measured",
+      "value": 0.02
+    },
+    {
+      "claim_id": "DEPTH_WITHIN1C_MEDIAN",
+      "kind": "numeric",
+      "population": "MARCH_DEPTH_SOURCE_489",
+      "rounding": "5dp shares",
+      "source_artifact": "spread_depth/outputs/depth_summary.json",
+      "source_locator": "m15/both_valid/total_within_0.01/pooled/p50",
+      "status": "measured",
+      "value": 1797.01
+    },
+    {
+      "claim_id": "DEPTH_TTR_LATE",
+      "kind": "numeric",
+      "population": "MARCH_DEPTH_SOURCE_489",
+      "rounding": "5dp shares",
+      "source_artifact": "spread_depth/outputs/depth_summary.json",
+      "source_locator": "m15/both_valid/total_within_0.01_by_ttr/0_3/pooled_p50",
+      "status": "measured",
+      "value": 2364.96
+    },
+    {
+      "claim_id": "DEPTH_TTR_EARLYDIP",
+      "kind": "numeric",
+      "population": "MARCH_DEPTH_SOURCE_489",
+      "rounding": "5dp shares",
+      "source_artifact": "spread_depth/outputs/depth_summary.json",
+      "source_locator": "m15/both_valid/total_within_0.01_by_ttr/9_12/pooled_p50",
+      "status": "measured",
+      "value": 1640.01
+    },
+    {
+      "claim_id": "SUBCENT_REVERSE_POOLED",
+      "kind": "numeric",
+      "population": "MARCH_TAPE_SPREAD_468",
+      "rounding": "4dp share",
+      "source_artifact": "spread_depth/outputs/spread_summary.json",
+      "source_locator": "m15/offcent_by_prob_upmid/reverse_conditional_extreme_bands/offcent/pooled",
+      "status": "measured",
+      "value": 0.9374
+    },
+    {
+      "claim_id": "SUBCENT_REVERSE_PRIMARY",
+      "kind": "numeric",
+      "population": "MARCH_TAPE_SPREAD_468",
+      "rounding": "4dp share",
+      "source_artifact": "spread_depth/outputs/spread_summary.json",
+      "source_locator": "m15/offcent_by_prob_upmid/reverse_conditional_extreme_bands/offcent/primary",
+      "status": "measured",
+      "value": 0.9596
+    },
+    {
+      "claim_id": "PARITY_WITHIN_1C",
+      "kind": "numeric",
+      "population": "MARCH_TAPE_SPREAD_468",
+      "rounding": "4dp share",
+      "source_artifact": "market_structure/outputs/structure_summary.json",
+      "source_locator": "book_venue_wide/m15/parity_quote_centre/share_abs_le_0.01",
+      "status": "measured",
+      "value": 0.989
+    },
+    {
+      "claim_id": "PARITY_N",
+      "kind": "numeric",
+      "population": "MARCH_TAPE_SPREAD_468",
+      "rounding": "exact count",
+      "source_artifact": "market_structure/outputs/structure_summary.json",
+      "source_locator": "book_venue_wide/m15/parity_quote_centre/n",
+      "status": "measured",
+      "value": 343682
+    },
+    {
+      "claim_id": "PARITY_NOT_ARB",
+      "kind": "qualitative",
+      "population": "DOCUMENTED_SOURCE",
+      "source_artifact": "market_structure/MARKET_STRUCTURE_2026-08-05.md",
+      "source_locator": {
+        "anchor": "quote-centre complementarity, not arbitrage"
+      },
+      "status": "measured",
+      "text": "Complementarity is a quote-centre fact, not arbitrage or profitability evidence; executable pair sums straddle $1."
+    },
+    {
+      "claim_id": "WHIPSAW_PCT_JULY",
+      "kind": "numeric",
+      "population": "JULY_FULL_SESSION_2363",
+      "rounding": "1dp %",
+      "source_artifact": "market_categorisation/july2026_m15_refresh/outputs/summary_july_m15.json",
+      "source_locator": "category_pct/WHIPSAW",
+      "status": "measured",
+      "value": 62.1
+    },
+    {
+      "claim_id": "CROSSINGS_JULY",
+      "kind": "numeric",
+      "population": "JULY_FULL_SESSION_2363",
+      "rounding": "2dp",
+      "source_artifact": "market_categorisation/july2026_m15_refresh/outputs/summary_july_m15.json",
+      "source_locator": "mean_crossings_05",
+      "status": "measured",
+      "value": 6.71
+    },
+    {
+      "claim_id": "DECISION_MEDIAN_JULY",
+      "kind": "numeric",
+      "population": "JULY_FULL_SESSION_2363",
+      "rounding": "3dp fraction of window",
+      "source_artifact": "market_categorisation/july2026_m15_refresh/outputs/summary_july_m15.json",
+      "source_locator": "median_decision_frac",
+      "status": "measured",
+      "value": 0.596
+    },
+    {
+      "claim_id": "MIDDLE_TIME_JULY",
+      "kind": "numeric",
+      "population": "JULY_FULL_SESSION_2363",
+      "rounding": "1dp %",
+      "source_artifact": "market_categorisation/july2026_m15_refresh/outputs/summary_july_m15.json",
+      "source_locator": "time_share_means_pct/0.40-0.60",
+      "status": "measured",
+      "value": 24.4
+    },
+    {
+      "claim_id": "WHIPSAW_PCT_MARCH",
+      "kind": "numeric",
+      "population": "MARCH_CATEGORISED_468",
+      "rounding": "1dp %",
+      "source_artifact": "market_categorisation/outputs/summary.json",
+      "source_locator": "m15/category_pct/WHIPSAW",
+      "status": "measured",
+      "value": 63.5
+    },
+    {
+      "claim_id": "DEPTH_MIDDLE_P4060",
+      "kind": "numeric",
+      "population": "MARCH_DEPTH_SOURCE_489",
+      "rounding": "5dp shares",
+      "source_artifact": "spread_depth/outputs/depth_summary.json",
+      "source_locator": "m15/both_valid/total_within_0.01_by_prob_upmid/p40_60/pooled_p50",
+      "status": "measured",
+      "value": 1475.315
+    },
+    {
+      "claim_id": "DEPTH_TAIL_P0005",
+      "kind": "numeric",
+      "population": "MARCH_DEPTH_SOURCE_489",
+      "rounding": "5dp shares",
+      "source_artifact": "spread_depth/outputs/depth_summary.json",
+      "source_locator": "m15/both_valid/total_within_0.01_by_prob_upmid/p00_05/pooled_p50",
+      "status": "measured",
+      "value": 7513.185
+    },
+    {
+      "claim_id": "DEPTH_TAIL_P95100",
+      "kind": "numeric",
+      "population": "MARCH_DEPTH_SOURCE_489",
+      "rounding": "5dp shares",
+      "source_artifact": "spread_depth/outputs/depth_summary.json",
+      "source_locator": "m15/both_valid/total_within_0.01_by_prob_upmid/p95_100/pooled_p50",
+      "status": "measured",
+      "value": 7473.31
+    },
+    {
+      "claim_id": "IMBALANCE_P25",
+      "kind": "numeric",
+      "population": "MARCH_DEPTH_SOURCE_489",
+      "rounding": "5dp",
+      "source_artifact": "spread_depth/outputs/depth_summary.json",
+      "source_locator": "m15/both_valid/imbalance_at_best/pooled/p25",
+      "status": "measured",
+      "value": -0.63047
+    },
+    {
+      "claim_id": "IMBALANCE_P75",
+      "kind": "numeric",
+      "population": "MARCH_DEPTH_SOURCE_489",
+      "rounding": "5dp",
+      "source_artifact": "spread_depth/outputs/depth_summary.json",
+      "source_locator": "m15/both_valid/imbalance_at_best/pooled/p75",
+      "status": "measured",
+      "value": 0.64343
+    },
+    {
+      "claim_id": "ADVERSE_SELECTION_OPEN",
+      "depends_on_claim_ids": [],
+      "kind": "qualitative",
+      "population": "DOCUMENTED_SOURCE",
+      "source_artifact": "market_structure/MARKET_STRUCTURE_2026-08-05.md",
+      "source_locator": {
+        "anchor": "Unpriced: adverse selection"
+      },
+      "status": "open",
+      "text": "Adverse selection against faster BTC-feed readers is unpriced by any certified result."
+    },
+    {
+      "claim_id": "TERMINAL_RISK_OPEN",
+      "depends_on_claim_ids": [],
+      "kind": "qualitative",
+      "population": "DOCUMENTED_SOURCE",
+      "source_artifact": "market_structure/MARKET_STRUCTURE_2026-08-05.md",
+      "source_locator": {
+        "anchor": "terminal risk at expiry"
+      },
+      "status": "open",
+      "text": "Terminal risk at expiry is an open mechanism, not a measured historical negative."
+    },
+    {
+      "claim_id": "WALLET_PNL",
+      "kind": "numeric",
+      "note": "historical wallet ledger PnL, unattributed to spread capture versus direction; not MM EV",
+      "population": "WALLET_LEDGER_478",
+      "rounding": "exact Decimal sum, USD",
+      "source_artifact": "data/overlap_data_complete/true_per_window_ledger.csv",
+      "source_locator": "decimal_recompute",
+      "status": "measured",
+      "value": "79163.09"
+    },
+    {
+      "claim_id": "WALLET_PNL_ROWS",
+      "kind": "numeric",
+      "population": "WALLET_LEDGER_478",
+      "rounding": "exact count",
+      "source_artifact": "data/overlap_data_complete/true_per_window_ledger.csv",
+      "source_locator": "row_count",
+      "status": "measured",
+      "value": 478
+    },
+    {
+      "claim_id": "WALLET_PNL_POSITIVE",
+      "kind": "numeric",
+      "population": "WALLET_LEDGER_478",
+      "rounding": "exact count",
+      "source_artifact": "data/overlap_data_complete/true_per_window_ledger.csv",
+      "source_locator": "strictly_positive_windows",
+      "status": "measured",
+      "value": 287
+    },
+    {
+      "claim_id": "PNL_UNATTRIBUTED",
+      "depends_on_claim_ids": [],
+      "kind": "qualitative",
+      "population": "DOCUMENTED_SOURCE",
+      "source_artifact": "market_structure/MARKET_STRUCTURE_2026-08-05.md",
+      "source_locator": {
+        "anchor": "attributes that PnL to spread capture vs direction"
+      },
+      "status": "open",
+      "text": "Nothing certified attributes the wallet's ledger PnL to spread capture versus direction."
+    },
+    {
+      "claim_id": "ECON_NOT_ESTABLISHED",
+      "depends_on_claim_ids": [],
+      "kind": "qualitative",
+      "population": "DOCUMENTED_SOURCE",
+      "source_artifact": "market_structure/MARKET_STRUCTURE_2026-08-05.md",
+      "source_locator": {
+        "anchor": "Economically, for us: not established."
+      },
+      "status": "open",
+      "text": "Whether market making is economical for us is not established by any certified result."
+    },
+    {
+      "claim_id": "ENGINE_FEES_OPEN",
+      "depends_on_claim_ids": [],
+      "kind": "qualitative",
+      "population": "DOCUMENTED_SOURCE",
+      "source_artifact": "market_structure/MARKET_STRUCTURE_2026-08-05.md",
+      "source_locator": {
+        "anchor": "engine-applied"
+      },
+      "status": "open",
+      "text": "Engine-applied fees (any era) are open; the March schedule is documented, not measured."
+    },
+    {
+      "claim_id": "SYN_STRUCTURALLY_POSSIBLE",
+      "depends_on_claim_ids": [
+        "STRUCT_CLOB",
+        "STRUCT_POST_ONLY",
+        "STRUCT_NO_DEALER",
+        "WALLET_MAKER_SHARE",
+        "WALLET_ANALYTICAL_ROWS"
+      ],
+      "kind": "synthesis",
+      "population": "CROSS_POPULATION_SYNTHESIS",
+      "source_artifact": null,
+      "status": "measured",
+      "text": "Structurally, market making is possible on this venue and was practiced at scale by the study wallet (its own behavior only); nothing here establishes venue-wide making or its economics."
+    },
+    {
+      "claim_id": "SYN_DEPTH_U_SHAPE",
+      "depends_on_claim_ids": [
+        "DEPTH_TAIL_P0005",
+        "DEPTH_TAIL_P95100",
+        "DEPTH_MIDDLE_P4060"
+      ],
+      "kind": "synthesis",
+      "population": "CROSS_POPULATION_SYNTHESIS",
+      "source_artifact": null,
+      "status": "measured",
+      "text": "Within the March depth-source population, within-a-cent depth is U-shaped across the seven bands (tail medians ~5x the contested middle)."
+    },
+    {
+      "claim_id": "SYN_CHURN_INVENTORY_RISK",
+      "depends_on_claim_ids": [
+        "WHIPSAW_PCT_JULY",
+        "CROSSINGS_JULY",
+        "ADVERSE_SELECTION_OPEN"
+      ],
+      "kind": "synthesis",
+      "population": "CROSS_POPULATION_SYNTHESIS",
+      "source_artifact": null,
+      "status": "hypothesis",
+      "text": "Churning (side-changes) is a plausible Harris ch. 13-14 inventory-risk pressure on any resting quote; measured inventory loss does not exist in any certified result."
+    },
+    {
+      "claim_id": "SYN_QUEUES_AMBIGUOUS",
+      "depends_on_claim_ids": [
+        "DEPTH_TAIL_P0005",
+        "DEPTH_TAIL_P95100"
+      ],
+      "kind": "synthesis",
+      "population": "CROSS_POPULATION_SYNTHESIS",
+      "source_artifact": null,
+      "status": "hypothesis",
+      "text": "Deep tail queues are economically ambiguous without queue position and fill probability (task 13); they are not an established maker benefit."
+    }
+  ],
+  "population_rule": "every empirical claim is single-population; no co-occurrence or causal inference across populations; synthesis claims expose their dependencies and assert neither",
+  "population_vocabulary": [
+    "CROSS_POPULATION_SYNTHESIS",
+    "DOCUMENTED_SOURCE",
+    "JULY_FULL_SESSION_2363",
+    "MARCH_CATEGORISED_468",
+    "MARCH_DEPTH_SOURCE_489",
+    "MARCH_TAPE_SPREAD_468",
+    "MARCH_WALLET_ANALYTICAL_FILLS_368937",
+    "WALLET_LEDGER_478"
+  ],
+  "sources": {
+    "depth_summary": {
+      "path": "spread_depth/outputs/depth_summary.json",
+      "population": "MARCH_DEPTH_SOURCE_489",
+      "sha256": "9c115403b435c35abda12c394db3aab00b46ecb4fc61a286db3ca2d707fab328"
+    },
+    "july_summary": {
+      "path": "market_categorisation/july2026_m15_refresh/outputs/summary_july_m15.json",
+      "population": "JULY_FULL_SESSION_2363",
+      "sha256": "4c9feec280ef25d38d240e20954ee99632b81d1e787a00efbe85358b249188b2"
+    },
+    "march_fee_schedule": {
+      "path": "market_structure/outputs/march_fee_schedule.json",
+      "population": "DOCUMENTED_SOURCE",
+      "sha256": "ff4c67b08a0380f940fc18ddd893f95e9ceffa7896e897790f18aecc78e427e4"
+    },
+    "march_summary": {
+      "path": "market_categorisation/outputs/summary.json",
+      "population": "MARCH_CATEGORISED_468",
+      "sha256": "3cc34939706b660efd95c308a09d45ad5c3ea25c14b0b6bfeb6c4977a19cd609"
+    },
+    "participants_summary": {
+      "path": "market_structure/outputs/participants_summary.json",
+      "population": "MARCH_WALLET_ANALYTICAL_FILLS_368937",
+      "sha256": "0c06f522ec1bf5e02e5c3966ad67a6b8cd14409284bcd29584f0c0d4130eea39"
+    },
+    "session_continuity": {
+      "path": "market_structure/outputs/session_continuity_summary.json",
+      "population": "JULY_FULL_SESSION_2363",
+      "sha256": "fd6c43e66bd9a81a8dd547a2491456d68bfeb5b5f78617a8effb2063b0606d4a"
+    },
+    "spread_report": {
+      "path": "spread_depth/SPREAD_DEPTH_2026-08-06.md",
+      "population": "MARCH_TAPE_SPREAD_468",
+      "sha256": "21168bffa68d2dfd11472b2f2de5867e61c1efe93325434d9aa89611e4a351ac"
+    },
+    "spread_summary": {
+      "path": "spread_depth/outputs/spread_summary.json",
+      "population": "MARCH_TAPE_SPREAD_468",
+      "sha256": "86cf9c34aa18ac11e7c9e6b591dbc2540d8212893a48e904851926cd6a8f4025"
+    },
+    "structure_report": {
+      "path": "market_structure/MARKET_STRUCTURE_2026-08-05.md",
+      "population": "DOCUMENTED_SOURCE",
+      "sha256": "b71ca8ae1a22135666329edf24e0679e218dea0d92b86cbe2a7c8b8140581b20"
+    },
+    "structure_summary": {
+      "path": "market_structure/outputs/structure_summary.json",
+      "population": "MARCH_TAPE_SPREAD_468",
+      "sha256": "9a3b2d0c437d29a9dbe149685da2fc03e97253dca05ab36d89fccf0c7454f617"
+    },
+    "wallet_ledger": {
+      "bytes": 59412,
+      "population": "WALLET_LEDGER_478",
+      "root_relative_path": "data/overlap_data_complete/true_per_window_ledger.csv",
+      "sha256_raw": "ee46c2f95c932bf664e3a175baf0bcc26d1b7d4babbbab75dd41c836d34764a6"
+    }
+  }
+}

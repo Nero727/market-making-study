@@ -733,6 +733,37 @@ Last updated: 2026-08-14
   corroboration only; qualitative fallback REJECTED. Corrected
   renumbering + revised design resubmitted as QMS #53 (still no report
   text).
+- QMS #53: **split verdict** — (A) renumbering REVISE: ONE more stale
+  live reference (research/README.md rows 15–16 → 16–17; my "all
+  research READMEs swept" claim was therefore false); (B) **DESIGN
+  APPROVED WITH BINDING AMENDMENTS**, implementation authorized:
+  (1) new population MARCH_WALLET_ANALYTICAL_FILLS_368937 for the
+  ~95%-maker finding (wallet behavior only; n_windows null unless
+  independently established); (2) population labels assigned and
+  checked BY CODE from source locators, never hand-trusted;
+  (3) depends_on_claim_ids for synthesis/open/hypothesis claims,
+  empirical claims atomic and single-population; (4) anchoring
+  qualitative claims to certified text preserves — never upgrades —
+  their status; (5) 01_Foundation README → tasks 1–6 + the new module,
+  and the honesty box must state task 3 is methodological and task 4
+  has no completed certified outcome.
+- Task-6 BUILT to the amended design: research/01_Foundation/
+  mm_feasibility/ — MM_FEASIBILITY_2026-08-14.md (initial checkpoint;
+  §1 question + Harris frame; §2 structural feasibility; §3 potentially
+  favourable historical findings, each naming its missing economic
+  link; §4 potentially adverse or ambiguous considerations; §5 not
+  established incl. the option-(a) PnL re-derivation; §6 what would
+  settle it; §7 honesty box) + verify_feasibility_claims.py → 48-claim
+  ledger (34 numeric, 10 qualitative, 4 synthesis; 10 pinned in-repo
+  sources + the manifest-pinned wallet ledger; populations code-
+  assigned; anchor/value/dependency/PnL gates all refuse-on-mismatch;
+  two-run byte determinism verified). The PnL recompute reproduces
+  478 rows / exact Decimal sum $79,163.09 / 287 strictly positive
+  under the certified manifest pin. research/README.md rows corrected
+  to 16–17; 01_Foundation README → tasks 1–6 (+ the previously
+  unlisted task-5 report line, disclosed). 3 new regression tests
+  (suite 48/48 both modes, exit codes captured directly). Submitted as
+  QMS #54.
 
 
 ## Current checkpoint

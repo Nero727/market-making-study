@@ -16,6 +16,7 @@ from __future__ import annotations
 import csv
 import gzip
 import importlib.util
+import os
 import sys
 from pathlib import Path
 
@@ -1056,6 +1057,101 @@ def test_fee_docs_v2_projection_gates():
     del bad["categories"][-1]                            # Geopolitics
     with pytest.raises(fee.FeeDocsRefused, match="category table"):
         fee.gate_v2_projection(bad)
+
+
+# --- MM-feasibility claim ledger (task 6, QMS #52/#53 design) ---------------
+
+feas = _load("feas", "mm_feasibility/verify_feasibility_claims.py")
+POLYBOT_ROOT = Path(os.environ.get("POLYBOT_ROOT",
+                                   str(HERE.parent.parent.parent.parent)))
+
+
+def test_feasibility_ledger_matches_committed():
+    """The committed claim ledger is exactly what the pinned sources derive
+    to, and the load-bearing facts hold (QMS #52 Q3(a) PnL gates included)."""
+    import json
+    derived = feas.build_ledger(POLYBOT_ROOT)
+    committed = json.loads((HERE.parent / "mm_feasibility" / "outputs"
+                            / "feasibility_claim_ledger.json"
+                            ).read_text(encoding="utf-8"))
+    assert derived == committed
+    by_id = {c["claim_id"]: c for c in derived["claims"]}
+    assert len(derived["claims"]) == 48
+    assert by_id["WALLET_PNL"]["value"] == "79163.09"
+    assert by_id["WALLET_PNL_ROWS"]["value"] == 478
+    assert by_id["WALLET_PNL_POSITIVE"]["value"] == 287
+    assert by_id["WALLET_MAKER_SHARE"]["population"] == \
+        "MARCH_WALLET_ANALYTICAL_FILLS_368937"
+    assert by_id["WALLET_MAKER_SHARE"]["n_windows"] is None
+    assert by_id["WHIPSAW_PCT_JULY"]["population"] == "JULY_FULL_SESSION_2363"
+    assert by_id["SUBCENT_REVERSE_POOLED"]["value"] == 0.9374
+    for c in derived["claims"]:
+        if c["kind"] == "synthesis":
+            assert c["population"] == "CROSS_POPULATION_SYNTHESIS"
+            assert c["depends_on_claim_ids"]
+        else:
+            assert c["population"] in derived["population_vocabulary"]
+            assert c["population"] != "CROSS_POPULATION_SYNTHESIS"
+
+
+def test_feasibility_refuses_tampered_inputs(tmp_path):
+    """Any byte tamper refuses: the out-of-repo wallet ledger (raw manifest
+    pin) and each in-repo pinned source (canonical sha)."""
+    import shutil
+    # (a) wallet-ledger tamper via a fake root
+    fake_root = tmp_path / "root"
+    dst = fake_root / "data" / "overlap_data_complete"
+    dst.mkdir(parents=True)
+    real = POLYBOT_ROOT / "data" / "overlap_data_complete" / \
+        "true_per_window_ledger.csv"
+    b = bytearray(real.read_bytes())
+    b[len(b) // 2] ^= 0xFF
+    (dst / "true_per_window_ledger.csv").write_bytes(bytes(b))
+    with pytest.raises(feas.ClaimRefused, match="sha256|bytes"):
+        feas.build_ledger(fake_root)
+    # (b) in-repo source tamper via a mirrored base_dir
+    mirror = tmp_path / "foundation"
+    for meta in feas.SOURCES.values():
+        p = mirror / meta["path"]
+        p.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(HERE.parent / meta["path"], p)
+    f = mirror / feas.SOURCES["july_summary"]["path"]
+    bb = bytearray(f.read_bytes())
+    bb[len(bb) // 2] ^= 0xFF
+    f.write_bytes(bytes(bb))
+    with pytest.raises(feas.ClaimRefused, match="sha256"):
+        feas.build_ledger(POLYBOT_ROOT, base_dir=mirror)
+
+
+def test_feasibility_claim_structure_gates():
+    """The claim-structure gates refuse: duplicate ids, synthesis without
+    dependencies, unknown dependencies, empirical claims with dependencies,
+    and a value-expectation mismatch."""
+    import copy
+    base = copy.deepcopy(feas.CLAIMS)
+    bad = copy.deepcopy(base)
+    bad.append(dict(bad[0]))
+    with pytest.raises(feas.ClaimRefused, match="duplicate"):
+        feas.gate_claims(bad)
+    bad = copy.deepcopy(base)
+    syn = next(c for c in bad if c["kind"] == "synthesis")
+    syn["depends_on_claim_ids"] = []
+    with pytest.raises(feas.ClaimRefused, match="without dependencies"):
+        feas.gate_claims(bad)
+    bad = copy.deepcopy(base)
+    syn = next(c for c in bad if c["kind"] == "synthesis")
+    syn["depends_on_claim_ids"] = ["NO_SUCH_CLAIM"]
+    with pytest.raises(feas.ClaimRefused, match="unknown dependencies"):
+        feas.gate_claims(bad)
+    bad = copy.deepcopy(base)
+    num = next(c for c in bad if c["kind"] == "numeric")
+    num["depends_on_claim_ids"] = ["STRUCT_CLOB"]
+    with pytest.raises(feas.ClaimRefused, match="atomic"):
+        feas.gate_claims(bad)
+    bad = copy.deepcopy(base)
+    next(c for c in bad if c["id"] == "WHIPSAW_PCT_JULY")["expect"] = 99.9
+    with pytest.raises(feas.ClaimRefused, match="WHIPSAW_PCT_JULY"):
+        feas.build_ledger(POLYBOT_ROOT, claims=bad)
 
 
 if __name__ == "__main__":
