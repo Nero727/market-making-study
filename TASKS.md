@@ -29,6 +29,7 @@ package. Status: ✅ done & audited · 🔨 in progress · 🗓 planned.*
 | 14 | Prediction-market adverse-selection comparison | Bartlett–O'Hara (2026) | — | 🗓 |
 | 15 | Queue-aware backtester with P&L attribution | integration (plan Phase 6) | — | 🗓 |
 | 16 | Preregistered untouched-forward evaluation | plan Phase 7 | — | 🗓 |
+| 17 | **MM-feasibility assessment** — does market making make sense on the m15 BTC market at all? A synthesis of what the certified study results establish so far: structural feasibility, favourable vs unfavourable evidence, what remains unmeasured, and what would settle the economics. Explicitly *not* an EV verdict — historical results are hypotheses; evidence comes only from Phase-7 forward data | Harris chs. 13–14 (synthesis of tasks 1–5) | — | 🗓 *(operator-added 2026-08-14; a rolling checkpoint — revisit as later tasks land)* |
 
 ## Key results so far
 

@@ -662,6 +662,14 @@ Last updated: 2026-08-14
   answer to the operator's question: sub-cent quoting concentrates
   overwhelmingly in the extreme UP-mid price states (no decision-status
   inference). Banner off; TASKS row 5 restored to ✅; pushed.
+- Task-table update (operator-directed): new planned row 17,
+  **MM-feasibility assessment** — does market making make sense on the
+  m15 BTC market at all, synthesised from the certified study results
+  so far. Scoped as evidence assessment, explicitly NOT an EV verdict
+  (historical results are hypotheses; evidence only from Phase-7
+  forward data); inputs = study-certified artifacts only (no v10
+  conclusions imported, per AGENTS). Appended as row 17 to keep
+  existing task numbering stable. Submitted as QMS #50.
 
 
 ## Current checkpoint
