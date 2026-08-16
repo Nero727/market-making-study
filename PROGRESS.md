@@ -618,6 +618,38 @@ Last updated: 2026-08-14
   dbe9e683…); the unchanged script/outputs remain historically
   dual-market, disclosed in the report's metadata. Banner off; TASKS
   row 5 restored to ✅; pushed.
+- 2026-08-14 — QMS #48 (consultation; operator question: doesn't
+  sub-cent quoting concentrate where markets are basically decided?):
+  **ruling** — the certified §2 needs NO correction (its aggregate is
+  accurate within its bounded scope), but a conditional extension is
+  worthwhile and this consultation stands as its design approval. Sol
+  rejected my exploratory check's population outright (book-overlap
+  file, not the certified tape; 785,409 vs 343,703 rows is not minor;
+  "direction looks robust" is speculation, not a study finding).
+  Binding design: extend spread_depth_study.py (no second population
+  implementation); March m15 only; UP-leg-valid population and the
+  seven UP-mid bands; per-band counts + pooled/primary shares for the
+  off-cent and $0.001-spread indicators; the REVERSE conditional
+  (share of positives in p00_05 ∪ p95_100, pooled + equal-window
+  primary over windows with ≥1 positive); partition/count/aggregate
+  reconciliation gates; claim language "extreme UP-mid price states",
+  never "already decided markets" (extremity ≠ decision status).
+  Operator elected the extension.
+- 2026-08-14 — Task-5 report revision 5 BUILT to the #48 design: the
+  script's new m15-only conditional block (band populations partition
+  the 343,703 UP-valid rows exactly; per-band counts gated against the
+  existing by_prob_upmid populations; indicator counts sum to the
+  aggregates, which reproduce 4.89% / 1.99%). Certified-population
+  result: off-cent 32.8% / 33.4% pooled in the extreme bands (primary
+  16.0% / 14.1%) vs 0.07%–1.4% interior; $0.001 spreads 13.4% / 14.9%
+  (primary 7.1% / 6.3%) vs ≤0.19%; reverse conditional 93.7% pooled /
+  96.0% primary of off-cent positives (187 windows) and 98.0% / 96.9%
+  of $0.001-spread positives (173 windows) in the two extreme bands.
+  §2 extended with the ruled language; depth_summary.json byte-
+  identical (verified); m5 emits no new conditional; 1 new regression
+  test (band boundary, invalid-price, dedup, nominal-window, empty
+  bands, reverse-conditional primary, determinism, m5 absence; suite
+  45/45 both modes). Submitted as QMS #49.
 
 
 ## Current checkpoint

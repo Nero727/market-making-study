@@ -883,6 +883,63 @@ def test_continuity_refuses_tampered_census(tmp_path):
         cont.derive(broken)
 
 
+# --- offcent-by-band extension (task 5 rev. 5, QMS #48 ruling) --------------
+
+
+def m15_spread_row(ts, mins_left, ub, ua):
+    return dict(market="m15", window_ts=9000, etype="BOOK", ts_unix=ts,
+                mins_left=mins_left, up_bid=ub, up_ask=ua,
+                dn_bid="0.49", dn_ask="0.51")
+
+
+def test_offcent_by_band_extension(tmp_path):
+    """QMS #48 — the m15-only conditional block: band-boundary assignment,
+    invalid-price exclusion, dedup + nominal-window filtering, empty-band
+    emission, positive counts, the reverse conditional's equal-window
+    primary (distinct from pooled), determinism, and m5 absence."""
+    rows = [
+        m15_spread_row(9001, 10.0, "0.981", "0.982"),   # band 6; offcent; 1-mill spread
+        m15_spread_row(9001, 10.0, "0.981", "0.982"),   # duplicate ts -> deduped
+        m15_spread_row(9002, 10.0, "0.04", "0.06"),     # mid 0.05 -> band p05_20 (boundary)
+        m15_spread_row(9003, 10.0, "0.455", "0.465"),   # band 3; offcent; cent spread
+        m15_spread_row(9004, 10.0, "x", "0.5"),         # invalid price -> refused
+        m15_spread_row(9950, 0.1, "0.49", "0.51"),      # outside [9000, 9900] -> filtered
+        dict(market="m15", window_ts=9900, etype="BOOK", ts_unix=9901,
+             mins_left=14.0, up_bid="0.019", up_ask="0.02",
+             dn_bid="0.98", dn_ask="0.99"),             # band 0; offcent; 1-mill spread
+        spread_row(1000, mins_left=2.0),                # an m5 row too
+    ]
+    section = sd.spread_section(make_spread_root(tmp_path, rows))
+    assert "offcent_by_prob_upmid" not in section["m5"]
+    blk = section["m15"]["offcent_by_prob_upmid"]
+    b = blk["bands"]
+    # population: 4 valid rows (dedup, invalid, out-of-window all excluded)
+    assert sum(e["n_observations"] for e in b.values()) == 4
+    assert [e["n_observations"] for e in b.values()] == [1, 1, 0, 1, 0, 0, 1]
+    # boundary: mid exactly 0.05 lands in p05_20, not p00_05
+    assert b["p05_20"]["n_observations"] == 1 and b["p05_20"]["offcent"]["count"] == 0
+    # empty bands are emitted with zero counts
+    assert b["p20_40"] == {"n_windows": 0, "n_observations": 0,
+                           "offcent": {"count": 0, "pooled": None, "primary": None},
+                           "spread_eq_0.001": {"count": 0, "pooled": None,
+                                               "primary": None}}
+    assert b["p00_05"]["offcent"]["count"] == 1
+    assert b["p95_100"]["spread_eq_0.001"]["count"] == 1
+    rc = blk["reverse_conditional_extreme_bands"]
+    # offcent positives: band6 + band3 (window 9000) and band0 (window 9900)
+    # pooled = 2/3; primary = mean(window tail shares 1/2 and 1/1) = 0.75
+    assert rc["offcent"] == {"positives_total": 3,
+                             "positives_in_extreme_bands": 2,
+                             "windows_with_positive": 2,
+                             "pooled": 0.6667, "primary": 0.75}
+    assert rc["spread_eq_0.001"] == {"positives_total": 2,
+                                     "positives_in_extreme_bands": 2,
+                                     "windows_with_positive": 2,
+                                     "pooled": 1.0, "primary": 1.0}
+    # determinism: a second run over the same fixture is identical
+    assert sd.spread_section(make_spread_root(tmp_path / "again", rows)) == section
+
+
 # --- March fee-schedule amendment (task 2 rev. 4, QMS #41 design / #42) -----
 
 fee = _load("fee", "market_structure/parse_march_fee_docs.py")

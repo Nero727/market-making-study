@@ -415,6 +415,126 @@
         "windows_with_median_gt_0.010": 1,
         "max_window_median": 0.02
       }
+    },
+    "offcent_by_prob_upmid": {
+      "population": "UP-leg valid rows; bands on the UP-leg mid (contract rule); m15 only (QMS #48 ruling). Extreme bands are extreme UP-mid price states, not window decision statuses.",
+      "bands": {
+        "p00_05": {
+          "n_windows": 215,
+          "n_observations": 24156,
+          "offcent": {
+            "count": 7910,
+            "pooled": 0.3275,
+            "primary": 0.1598
+          },
+          "spread_eq_0.001": {
+            "count": 3226,
+            "pooled": 0.1335,
+            "primary": 0.0709
+          }
+        },
+        "p05_20": {
+          "n_windows": 269,
+          "n_observations": 38653,
+          "offcent": {
+            "count": 148,
+            "pooled": 0.0038,
+            "primary": 0.0052
+          },
+          "spread_eq_0.001": {
+            "count": 9,
+            "pooled": 0.0002,
+            "primary": 0.0002
+          }
+        },
+        "p20_40": {
+          "n_windows": 376,
+          "n_observations": 62905,
+          "offcent": {
+            "count": 50,
+            "pooled": 0.0008,
+            "primary": 0.0019
+          },
+          "spread_eq_0.001": {
+            "count": 2,
+            "pooled": 0.0,
+            "primary": 0.0001
+          }
+        },
+        "p40_60": {
+          "n_windows": 453,
+          "n_observations": 86425,
+          "offcent": {
+            "count": 62,
+            "pooled": 0.0007,
+            "primary": 0.0025
+          },
+          "spread_eq_0.001": {
+            "count": 8,
+            "pooled": 0.0001,
+            "primary": 0.0003
+          }
+        },
+        "p60_80": {
+          "n_windows": 375,
+          "n_observations": 66535,
+          "offcent": {
+            "count": 199,
+            "pooled": 0.003,
+            "primary": 0.0036
+          },
+          "spread_eq_0.001": {
+            "count": 40,
+            "pooled": 0.0006,
+            "primary": 0.0006
+          }
+        },
+        "p80_95": {
+          "n_windows": 282,
+          "n_observations": 41543,
+          "offcent": {
+            "count": 593,
+            "pooled": 0.0143,
+            "primary": 0.013
+          },
+          "spread_eq_0.001": {
+            "count": 78,
+            "pooled": 0.0019,
+            "primary": 0.0013
+          }
+        },
+        "p95_100": {
+          "n_windows": 223,
+          "n_observations": 23486,
+          "offcent": {
+            "count": 7844,
+            "pooled": 0.334,
+            "primary": 0.1406
+          },
+          "spread_eq_0.001": {
+            "count": 3493,
+            "pooled": 0.1487,
+            "primary": 0.0631
+          }
+        }
+      },
+      "reverse_conditional_extreme_bands": {
+        "definition": "share of positive observations lying in p00_05 or p95_100. pooled = positives-in-extreme / positives-total; primary = equal-weight mean of the per-window tail share over windows with >=1 positive observation",
+        "offcent": {
+          "positives_total": 16806,
+          "positives_in_extreme_bands": 15754,
+          "windows_with_positive": 187,
+          "pooled": 0.9374,
+          "primary": 0.9596
+        },
+        "spread_eq_0.001": {
+          "positives_total": 6856,
+          "positives_in_extreme_bands": 6719,
+          "windows_with_positive": 173,
+          "pooled": 0.98,
+          "primary": 0.9693
+        }
+      }
     }
   },
   "m5": {

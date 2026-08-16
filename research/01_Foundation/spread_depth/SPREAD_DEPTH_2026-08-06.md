@@ -1,5 +1,16 @@
 # The one-cent spread and where the size hides — spread & depth study
 
+> ⚠️ **REVISION 5 UNDER AUDIT (QMS #49)** — the sub-cent-by-band
+> extension is not yet certified; revision 4 (certified QMS #47 at
+> `6ebf29b`) remains the controlling text until approval. *(This banner
+> comes off in the post-approval commit.)*
+
+*Revision 5 (2026-08-14) — sub-cent conditional extension (QMS #48
+consultation = design approval): §2 gains the off-cent-quote and
+$0.001-spread indicators conditioned on the seven contract bands, plus
+the reverse conditional, computed by the extended script on the same
+certified UP-leg population; no other section changes.*
+
 *Revision 4 (2026-08-14) — m15-only, per operator directive (QMS #45
 design ruling): every m5 quantity and cross-market comparison removed;
 every retained m15 number is unchanged from the certified revision 3;
@@ -66,6 +77,24 @@ spread, while finer prices and finer spreads appear in a minority of
 observations** (off-cent quotes: pooled 4.89% / equal-window primary 4.98%
 of m15 leg-valid rows). Where competition "stops," and
 why, is not established here.
+
+**Where the fine grid lives (revision 5; QMS #48 ruling).** Conditioning
+the same UP-leg-valid population on the seven contract bands of the
+UP-leg mid: off-cent quotes appear in **32.8%** (p<0.05) and **33.4%**
+(p≥0.95) of band snapshots (pooled; equal-window primary 16.0% / 14.1%),
+versus **0.07%–1.4%** in every interior band; $0.001 spreads appear in
+13.4% / 14.9% at the extremes (primary 7.1% / 6.3%) versus ≤0.19%
+elsewhere. The reverse conditional: **93.7% of all off-cent
+observations** (pooled; primary 96.0% — equal-weight mean of the
+per-window tail share over the 187 windows with at least one such
+observation) **and 98.0% of all $0.001-spread observations** (primary
+96.9%; 173 windows) **lie in the two extreme bands.** Stated per the
+ruling's language: these are **extreme UP-mid price states**, not
+established "decided windows" — a snapshot at p<0.05 or p≥0.95 can
+reverse later, and no within-window decision status is claimed. Full
+per-band counts, both bases, and both denominators are in the output;
+the band populations partition the 343,703 UP-valid rows exactly and
+reproduce the aggregate shares above (script gates).
 
 ## 3. Depth: where the size actually is (m15, UP leg)
 

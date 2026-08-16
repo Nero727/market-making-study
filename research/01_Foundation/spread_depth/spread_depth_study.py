@@ -302,6 +302,96 @@ def spread_section(root: Path) -> dict:
                 "max_window_median": round(float(pw.max()), 5),
             }
             sec[f"{leg}_leg"] = leg_out
+
+        # -------------------------------------------------------------------
+        # QMS #48 ruling — m15-ONLY extension: the off-cent-quote and
+        # $0.001-spread indicators conditioned on the seven contract bands,
+        # plus the reverse conditional (share of positive observations in
+        # the two EXTREME UP-MID PRICE STATES, p00_05 and p95_100 — price
+        # extremity, NOT a window decision status). Population = UP-leg
+        # valid rows, identical to offcent_quote_share.up_leg_valid_rows
+        # and up_leg.share_spread_eq_0.001. No new m5 conditional results.
+        # -------------------------------------------------------------------
+        if mkt == "m15":
+            ok = valid["up"]
+            wids_ok = all_wids[ok]
+            pb_ok = prob_band7(up_mid[ok])
+            off_ok = offcent["up"][ok]
+            sp1_ok = (askv_d["up"] - bidv_d["up"])[ok] == 1
+            bands_out = {}
+            for i, lab_ in enumerate(PROB7_LABELS):
+                in_b = pb_ok == i
+                entry = {"n_windows": int(len(np.unique(wids_ok[in_b]))),
+                         "n_observations": int(in_b.sum())}
+                for key, mask in (("offcent", off_ok),
+                                  ("spread_eq_0.001", sp1_ok)):
+                    st = share_stat(mask[in_b], wids_ok[in_b])
+                    entry[key] = {"count": int((mask & in_b).sum()),
+                                  "pooled": st.get("pooled"),
+                                  "primary": st.get("primary")}
+                bands_out[lab_] = entry
+            extreme = (pb_ok == 0) | (pb_ok == 6)
+
+            def reverse_conditional(mask):
+                """Pooled = positives-in-extreme / positives-total; primary =
+                equal-weight mean of the per-window tail share over windows
+                with >=1 positive observation (contract convention on the
+                positive-event subset, QMS #48)."""
+                if not mask.any():
+                    return {"positives_total": 0,
+                            "positives_in_extreme_bands": 0,
+                            "windows_with_positive": 0}
+                per_w = (pd.Series(extreme[mask].astype(float))
+                         .groupby(wids_ok[mask]).mean())
+                return {"positives_total": int(mask.sum()),
+                        "positives_in_extreme_bands": int((mask & extreme).sum()),
+                        "windows_with_positive": int(len(per_w)),
+                        "pooled": round(float((mask & extreme).sum()
+                                              / mask.sum()), 4),
+                        "primary": round(float(per_w.mean()), 4)}
+
+            # reconciliation gates (QMS #48): refuse rather than emit an
+            # inconsistent conditional
+            if sum(e["n_observations"] for e in bands_out.values()) != int(ok.sum()):
+                raise SystemExit("offcent-by-band: band populations do not "
+                                 "partition the UP-valid rows — refusing")
+            up_bands = sec.get("up_leg", {}).get("by_prob_upmid", {})
+            for lab_ in PROB7_LABELS:
+                expected = up_bands.get(lab_, {}).get("n_observations", 0)
+                if bands_out[lab_]["n_observations"] != expected:
+                    raise SystemExit(
+                        f"offcent-by-band: {lab_} population "
+                        f"{bands_out[lab_]['n_observations']} != existing "
+                        f"by_prob_upmid population {expected} — refusing")
+            for key, mask in (("offcent", off_ok), ("spread_eq_0.001", sp1_ok)):
+                if sum(bands_out[l][key]["count"] for l in PROB7_LABELS) \
+                        != int(mask.sum()):
+                    raise SystemExit(f"offcent-by-band: {key} band counts do "
+                                     "not sum to the overall count — refusing")
+            agg_off = sec["offcent_quote_share"]["up_leg_valid_rows"]
+            agg_sp1 = sec.get("up_leg", {}).get("share_spread_eq_0.001", {})
+            if ok.any() and (
+                    round(float(off_ok.mean()), 4) != agg_off.get("pooled")
+                    or round(float(sp1_ok.mean()), 4) != agg_sp1.get("pooled")):
+                raise SystemExit("offcent-by-band: pooled totals do not "
+                                 "reproduce the aggregate shares — refusing")
+            sec["offcent_by_prob_upmid"] = {
+                "population": "UP-leg valid rows; bands on the UP-leg mid "
+                              "(contract rule); m15 only (QMS #48 ruling). "
+                              "Extreme bands are extreme UP-mid price "
+                              "states, not window decision statuses.",
+                "bands": bands_out,
+                "reverse_conditional_extreme_bands": {
+                    "definition": "share of positive observations lying in "
+                                  "p00_05 or p95_100. pooled = "
+                                  "positives-in-extreme / positives-total; "
+                                  "primary = equal-weight mean of the "
+                                  "per-window tail share over windows with "
+                                  ">=1 positive observation",
+                    "offcent": reverse_conditional(off_ok),
+                    "spread_eq_0.001": reverse_conditional(sp1_ok),
+                },
+            }
         out[mkt] = sec
     return out
 
