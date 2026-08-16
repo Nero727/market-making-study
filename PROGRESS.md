@@ -609,6 +609,15 @@ Last updated: 2026-08-14
   statistics are (UP leg, snapshot shares):", add no replacement
   interpretation. Applied; audit labels advanced to #46–#47. Submitted
   as QMS #47.
+- 2026-08-14 — 🏁 **QMS #47: APPROVE, no findings** — task-5 report
+  revision 4 (m15-only) is certified at 6ebf29b (arc: #45 design →
+  #46 → #47). The report now presents m15 exclusively; every retained
+  m15 number is byte-faithful to certified revision 3; §§3–4
+  byte-untouched; the m5 results and cross-market comparisons of
+  revisions ≤3 are preserved in git history at 7c54dc4 (blob
+  dbe9e683…); the unchanged script/outputs remain historically
+  dual-market, disclosed in the report's metadata. Banner off; TASKS
+  row 5 restored to ✅; pushed.
 
 
 ## Current checkpoint

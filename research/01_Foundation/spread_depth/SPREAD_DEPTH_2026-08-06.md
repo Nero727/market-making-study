@@ -1,10 +1,5 @@
 # The one-cent spread and where the size hides — spread & depth study
 
-> ⚠️ **REVISION 4 UNDER AUDIT (QMS #46–#47 arc)** — the 2026-08-14 m15-only
-> revision is not yet certified; revision 3 (certified QMS #27 at
-> `7c54dc4`) remains the controlling text until approval. *(This banner
-> comes off in the post-approval commit.)*
-
 *Revision 4 (2026-08-14) — m15-only, per operator directive (QMS #45
 design ruling): every m5 quantity and cross-market comparison removed;
 every retained m15 number is unchanged from the certified revision 3;
