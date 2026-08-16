@@ -703,6 +703,36 @@ Last updated: 2026-08-14
   BUILD with the framing: "is it possible; what are the current
   obvious benefits; what are the negatives; keep Harris in mind" —
   design review requested in the same dispatch. Submitted as QMS #52.
+- QMS #52: **split REVISE** (renumbering + design; pins/diff/suite all
+  verified). (A) The table transformation was correct but my reference
+  sweep was incomplete: four live navigation READMEs
+  (02_Microstructure, 03_Market_Making, 04_Empirical_LOB,
+  05_Prediction_Markets) retained the old task numbers — all four now
+  retargeted (7–8, 9–11, 12–13, 14–15); historical PROGRESS bullets
+  deliberately not rewritten. (B) Design revisions mandated before any
+  report text: a deterministic CLAIM LEDGER covering qualitative claims
+  too (claim ID, value/text, status documented/measured/open/
+  hypothesis, source artifact + path, population/window, basis,
+  rounding); strict population separation (July 2,363 / March
+  categorisation-spread 468 / March depth 489 / wallet ledger 478 —
+  no cross-population co-occurrence or causal inference); ten framing
+  corrections (union-of-observed-spans session wording; "overwhelmingly
+  concentrated" not "confined"; gross quoted spread ≠ realized capture;
+  deep queues economically ambiguous; churn = plausible inventory-risk
+  pressure, not measured loss; thin middle ≠ competition/risk-peak
+  claim; terminal risk = open mechanism; 1.5625% = documented schedule
+  parameter, not measured cost; complementarity ≠ arbitrage/profit;
+  imbalance dispersion stated neutrally); conditional headings
+  ("potentially favourable historical findings" / "potentially adverse
+  or ambiguous considerations", each item naming its missing economic
+  link). Q3 ruled option (a) narrowly: PnL re-derived from
+  data/overlap_data_complete/true_per_window_ledger.csv gated against
+  the v0.8 manifest pin (ee46c2f9…, 59,412 bytes; re-verified locally:
+  exact match), Decimal recompute of 478 rows / $79,163.09 / 287
+  strictly positive with schema + span_min==15 gates; DATA_AUDIT is
+  corroboration only; qualitative fallback REJECTED. Corrected
+  renumbering + revised design resubmitted as QMS #53 (still no report
+  text).
 
 
 ## Current checkpoint
