@@ -21,11 +21,17 @@ contract is at v0.8 (m15-only, controlling); factsheet implementation
 is unblocked and is the outstanding Phase-1 work.
 
 Supporting files: [READING_AND_PROJECT_PLAN.md](READING_AND_PROJECT_PLAN.md)
-(the curriculum) and [PROGRESS.md](PROGRESS.md) (the working log).
+(the market-microstructure curriculum),
+[00_Math_Fundamentals/README.md](00_Math_Fundamentals/README.md) (the
+stochastic-processes preparation track), and [PROGRESS.md](PROGRESS.md) (the
+working log).
 
 ## Repository contents
 
 - `TASKS.md` — the authoritative task → reading → outcome → status table.
+- `00_Math_Fundamentals/` — an eight-week prerequisite plan for probability,
+  stochastic processes, and simulation; it supports the tasks but does not
+  track their status.
 - `READING_AND_PROJECT_PLAN.md` — 20-week reading and implementation plan.
 - `PAPERS.md` — bibliography, official sources, and local filenames.
 - `PROGRESS.md` — reading and project milestones.

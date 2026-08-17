@@ -294,6 +294,13 @@ Use the existing design-lock template in `../v10/analysis/specs/` as the startin
 
 ## Mathematics track
 
+Use the prerequisite plan in
+[`00_Math_Fundamentals/README.md`](00_Math_Fundamentals/README.md) before and
+alongside the university stochastic-processes lecture. It covers probability,
+Poisson processes, Markov chains, martingales, Brownian motion, SDE intuition,
+and simulation through exercises and small Python labs. It supports the
+research tasks but does not add a second task or status system.
+
 Read [`06_Mathematics/11_Boyd_Vandenberghe_Convex_Optimization.pdf`](06_Mathematics/11_Boyd_Vandenberghe_Convex_Optimization.pdf) selectively alongside the projects. Prioritize:
 
 - convex sets and functions;

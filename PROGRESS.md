@@ -1,6 +1,6 @@
 # Progress
 
-Last updated: 2026-08-14
+Last updated: 2026-08-17
 
 ## Phase 1 research log
 
@@ -887,6 +887,11 @@ Last updated: 2026-08-14
   each naming their missing economic link, the economics explicitly
   NOT established, and every empirical claim backed by the 56-entry
   gated claim ledger. Banner off; TASKS row 6 ✅; pushed.
+- **2026-08-17:** Added `00_Math_Fundamentals/` as a prerequisite learning track for the
+  university stochastic-processes lecture and later market-making work. Its
+  eight-week plan covers probability, Poisson processes, Markov chains,
+  martingales, Brownian motion, SDE intuition, and simulation. It is explicitly
+  supporting curriculum; `TASKS.md` remains the only deliverable/status table.
 
 
 ## Current checkpoint
