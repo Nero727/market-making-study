@@ -892,6 +892,18 @@ Last updated: 2026-08-17
   eight-week plan covers probability, Poisson processes, Markov chains,
   martingales, Brownian motion, SDE intuition, and simulation. It is explicitly
   supporting curriculum; `TASKS.md` remains the only deliverable/status table.
+- 2026-08-17 — Task-6 definitional amendment (operator-directed): §2 now
+  spells out what a central limit order book is — one shared,
+  price-ordered book of every participant's resting limit orders,
+  visible to all, with incoming orders executing against the
+  best-priced resting orders — marked in-text as a definitional
+  statement, not a ledger claim. No claim, number, pin, or ledger
+  change (builder re-run: ledger byte-identical `2a12f53f…`; suite
+  48/48 both modes). The frozen tree also contains the operator's own
+  commit f4433ba (00_Math_Fundamentals supporting-curriculum track),
+  disclosed to Sol as operator-authored content outside audit scope.
+  Banner up; TASKS row 6 in-progress until approval. Submitted as
+  QMS #58.
 
 
 ## Current checkpoint
