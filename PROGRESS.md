@@ -1013,6 +1013,20 @@ Last updated: 2026-08-19
   CLI print; "no disk output" in a section heading) while the docstring
   had been fixed — both now read "no project output artifact". No
   substantive code change. Resubmitted as QMS #65.
+- 🏁 **QMS #65: APPROVE S1** — slice S1 of the task-4 factsheet is
+  certified at b2f4484 (arc: #61 design REVISE → #62 design APPROVE →
+  #63 REVISE 5 → #64 documentation → #65). Certified S1 machinery:
+  v0_8 manifest loader with full schema gates; the 8,116-tuple
+  closed-identity expander; the 11-path input completeness + identity
+  gate (hash-all-before-parse); D1 ingestion with last-wins dedup,
+  exact integral keys, and every v0.8 gate; the m15-scoped F8 record
+  (m15 tape population 976,481) with whole-tape counts as nonnormative
+  ingestion diagnostics; D2 as a re-derived equality gate. One #65
+  note: my "repository-wide grep returns zero hits" claim was
+  mis-framed — PROGRESS legitimately quotes the corrected phrases as
+  history; the builder grep is what returns zero. S2 (D3–D7, f07
+  first, then f01/f02/f05/f06) is authorized against the #62 design.
+  Pushed.
 
 
 ## Current checkpoint
