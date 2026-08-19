@@ -892,18 +892,29 @@ Last updated: 2026-08-17
   eight-week plan covers probability, Poisson processes, Markov chains,
   martingales, Brownian motion, SDE intuition, and simulation. It is explicitly
   supporting curriculum; `TASKS.md` remains the only deliverable/status table.
-- 2026-08-17 — Task-6 definitional amendment (operator-directed): §2 now
-  spells out what a central limit order book is — one shared,
-  price-ordered book of every participant's resting limit orders,
-  visible to all, with incoming orders executing against the
-  best-priced resting orders — marked in-text as a definitional
-  statement, not a ledger claim. No claim, number, pin, or ledger
-  change (builder re-run: ledger byte-identical `2a12f53f…`; suite
-  48/48 both modes). The frozen tree also contains the operator's own
-  commit f4433ba (00_Math_Fundamentals supporting-curriculum track),
-  disclosed to Sol as operator-authored content outside audit scope.
-  Banner up; TASKS row 6 in-progress until approval. Submitted as
-  QMS #58.
+- 2026-08-19 — Task-6 definitional amendment (operator-directed): §2
+  spells out what a central limit order book is, marked in-text as a
+  definitional statement, not a ledger claim. No claim, number, pin, or
+  ledger change (builder re-run: ledger byte-identical `2a12f53f…`;
+  suite 48/48 both modes). The frozen tree also contains the operator's
+  own commit f4433ba (00_Math_Fundamentals supporting-curriculum
+  track), disclosed to Sol; Sol acknowledged it with no standing-rule
+  collision and noted it was already on origin. Banner up; TASKS row 6
+  in-progress until approval. Submitted as QMS #58.
+- QMS #58: **REVISE, four findings** (pins, ledger byte-identity, and
+  suite verified; no separate design round required). (1) "visible to
+  all" is a TRANSPARENCY property, not entailed by the CLOB definition
+  (hidden/reserve orders exist elsewhere) — struck rather than backed.
+  (2) "execute against the best-priced resting orders" asserted price
+  priority, silently narrowing the task-2 report's broadly-[open]
+  priority rule — replaced with Sol's safe form (orders organized by
+  price; marketable orders interact with resting liquidity; visibility
+  and matching/tie-breaking priority explicitly not established).
+  (3) The exemption catalogue was stale: the definition is a FOURTH
+  exempt class, now declared ("marked definitional statements").
+  (4) Dates were inconsistent (report 08-14 / PROGRESS 08-17 / commits
+  08-19) — the amendment is consistently dated 2026-08-19. Corrected
+  revision submitted as QMS #59.
 
 
 ## Current checkpoint

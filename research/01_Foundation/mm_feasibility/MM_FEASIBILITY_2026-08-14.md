@@ -1,6 +1,6 @@
 # Does market making make sense here? — the MM-feasibility checkpoint
 
-> ⚠️ **DEFINITIONAL AMENDMENT UNDER AUDIT (QMS #58)** — the certified
+> ⚠️ **DEFINITIONAL AMENDMENT UNDER AUDIT (QMS #58–#59 arc)** — the certified
 > initial checkpoint (QMS #57 at `c9730e5`) remains controlling until
 > approval. *(This banner comes off in the post-approval commit.)*
 
@@ -9,7 +9,7 @@ checkpoint (QMS #52/#53 approved design; the #54, #55, and #56 audit findings ap
 checkpoint, 2026-08-14, over the certified outputs currently available
 from tasks 1–5; later task outputs are admitted only once certified, and
 each substantive revision of this one in-place report is audited.
-Definitional amendment 2026-08-14 (operator-directed): §2 now spells out
+Definitional amendment 2026-08-19 (operator-directed): §2 now spells out
 what a CLOB is; no claim, number, or ledger change.*
 
 *Claim discipline: every **empirical claim about the market** below
@@ -17,10 +17,10 @@ carries a bracketed claim ID and is present in
 [`outputs/feasibility_claim_ledger.json`](outputs/feasibility_claim_ledger.json),
 built and gated by
 [`verify_feasibility_claims.py`](verify_feasibility_claims.py) from
-pinned certified artifacts. Three statement classes are **declared
+pinned certified artifacts. Four statement classes are **declared
 exempt** from ledger backing because they assert no market fact: the
-Harris framing (§1), task-table navigation (§6), and study-status notes
-(§7, marked). Statuses: **documented** (an official source states it),
+Harris framing (§1), marked definitional statements (§2), task-table
+navigation (§6), and study-status notes (§7, marked). Statuses: **documented** (an official source states it),
 **measured** (a certified computation established it), **open** (no
 certified result), **hypothesis** (interpretation only). Populations are
 named per claim and never mixed: no co-occurrence or causal inference is
@@ -44,12 +44,14 @@ untouched-forward evaluation (task 17).
 Structurally, yes — and it was practiced:
 
 - The venue is a continuous-auction, order-driven **central limit
-  order book (CLOB)** — the standard exchange design in which every
-  participant's resting limit orders are collected into one shared,
-  price-ordered book, visible to all, and incoming orders execute
-  against the best-priced resting orders (a definitional statement, not
-  a ledger claim) — here with signed orders, off-chain matching, and
-  on-chain settlement [STRUCT_CLOB, documented]; post-only orders exist
+  order book (CLOB)** — the exchange design in which participants'
+  resting limit orders are collected into one shared book organized by
+  price, and incoming marketable orders execute against that resting
+  liquidity (a marked definitional statement, not a ledger claim; it
+  establishes neither order visibility nor matching/tie-breaking
+  priority, which the task-2 report leaves open) — here with signed
+  orders, off-chain matching, and on-chain settlement [STRUCT_CLOB,
+  documented]; post-only orders exist
   [STRUCT_POST_ONLY, documented];
   there is no designated dealer — liquidity provision is voluntary and
   open [STRUCT_NO_DEALER, documented].
