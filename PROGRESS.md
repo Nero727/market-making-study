@@ -933,6 +933,47 @@ Last updated: 2026-08-19
   remains open), declared under the new fourth exemption class (marked
   definitional statements). Banner off; TASKS row 6 restored to ✅;
   pushed.
+- 2026-08-19 — TASK-4 FACTSHEET ARC OPENED (operator-elected; the
+  "continue with task 5" directive clarified to task 4 via the
+  renumbered table). QMS #61 (design review): **REVISE** — slice
+  boundaries were dependency-invalid (f01/f05 consume vol_tercile from
+  f07; f07 must complete first); the authority chain must run
+  v0.8 > v0.7 > v0.6 > v0.5 > v0.4 (F9/F10 detail and OUTPUT PACKAGING
+  inherit from v0.4 — my consolidated factsheet.csv was
+  non-contract-compliant; the frozen packaging is per-family
+  outputs/csv/f{NN}_m15.csv + outputs/factsheet_m15.md + the frozen
+  CLI); DOWN-leg ladders approved under exact-Decimal constraints with
+  new DOWN-side counts as metrics never gates; B=2,000 frozen;
+  acceptance criteria to be enumerated (D2 list, F6 sum-to-one, F7
+  regime gates, F9 rational-price gates, F10 $79,163.09 / 287-of-478,
+  RFC-4180/sorting/rendering).
+- 2026-08-19 — QMS #62 (revised design): **APPROVE** with six binding
+  clarifications — hash all 11 inputs before parsing any; D2 as a
+  RE-DERIVED equality gate against the frozen ten-window set; preserve
+  every inherited F8 distinction (headline/D1 runtime gates vs full-D1
+  ingestion diagnostics vs analytical invalid-driver gates, never
+  cross-compared); new depth diagnostics stay metrics; pooled quantiles
+  = the same Hazen operator with uniform weights (never NumPy default);
+  the final report quotes only certified family-CSV rows. Slices:
+  S1 loader/expander + input verification + D1 + D2 + computable f08;
+  S2 D3–D7 with f07 before any vol_tercile expansion, then
+  f01/f02/f05/f06; S3 f03/f04 both legs; S4 f09/f10; S5 D8 + expansion
+  + serialization + report + certification. Each slice approved before
+  the next; no partial outputs before S5.
+- 2026-08-19 — SLICE S1 BUILT (research/01_Foundation/market_factsheet/
+  build_factsheet.py): manifest loader (v0_8 gates) + closed-identity
+  expander (gate: exactly the QMS #37-verified 8,116 unique m15
+  tuples); verify_inputs hashes all 11 pins before any parse (collects
+  all mismatches, refuses on any); D1 single-pass ingestion with
+  last-wins dedup and every v0.8 gate enforced; D2 derived
+  zero-BOOK-window set gated for exact equality with the frozen ten;
+  tape headline gates enforced; --market m5 refuses. S1 writes NOTHING
+  to disk. Real-data run: ALL gates green first run (379,050 /
+  177,667 / 450,008 / 0 / 6,054 / 428 / 30 / 372,996; headline
+  2,078,931 rows; 10 excluded windows; 8,116 identities; 11 inputs).
+  3 new fixture tests (expander, pin refusals, D1/D2 semantics incl.
+  dup-key-vs-excess distinction and both gate refusals); suite 51/51
+  both modes, exit codes direct. Submitted as QMS #63.
 
 
 ## Current checkpoint

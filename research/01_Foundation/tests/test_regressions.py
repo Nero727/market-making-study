@@ -1257,5 +1257,110 @@ def test_feasibility_claim_structure_gates():
         feas.ANCHORED_POPULATIONS["FEE_MARCH_TAKER_ONLY"] = "DOCUMENTED_SOURCE"
 
 
+# --- factsheet builder, slice S1 (task 4; QMS #62 approved design) ----------
+
+bf = _load("bf", "market_factsheet/build_factsheet.py")
+
+
+def test_factsheet_s1_manifest_expander():
+    """The closed-identity expansion of the REAL v0.8 manifest reproduces
+    the QMS #37-verified 8,116-tuple set, unique, m15-only."""
+    out_manifest, _ = bf.load_manifests()
+    ids = bf.expand_closed_identities(out_manifest)
+    assert len(ids) == 8116 == len(set(ids))
+    assert all(t[1] == "m15" for t in ids)
+    assert ("f01", "m15", "spread", "all", "all", "p50",
+            "primary", "none", "up", "none") in set(ids)
+
+
+def test_factsheet_s1_input_verification(tmp_path):
+    """All pins are checked before any parse; a byte tamper and a missing
+    file both refuse, with the failing path named."""
+    a, b = tmp_path / "a.csv", tmp_path / "b.csv"
+    a.write_bytes(b"alpha,1\n")
+    b.write_bytes(b"beta,2\n")
+    import hashlib as h
+    man = {"inputs": [
+        {"path": "a.csv", "bytes": 8,
+         "sha256": h.sha256(a.read_bytes()).hexdigest()},
+        {"path": "b.csv", "bytes": 7,
+         "sha256": h.sha256(b.read_bytes()).hexdigest()},
+    ]}
+    assert bf.verify_inputs(man, tmp_path) == 2
+    b.write_bytes(b"beta,3\n")
+    with pytest.raises(bf.FactsheetRefused, match="b.csv"):
+        bf.verify_inputs(man, tmp_path)
+    b.unlink()
+    with pytest.raises(bf.FactsheetRefused, match="missing"):
+        bf.verify_inputs(man, tmp_path)
+
+
+def _factsheet_root(tmp_path):
+    """A synthetic root with a tiny tape + roster for D1/D2 fixtures."""
+    root = tmp_path / "root"
+    (root / "data" / "overlap_data_complete").mkdir(parents=True)
+    cols = ["market", "window_ts", "etype", "ts_unix", "up_bid", "up_ask",
+            "dn_bid", "dn_ask", "btc"]
+    rows = [
+        dict(market="m15", window_ts=9000, etype="BOOK", ts_unix=9001),
+        dict(market="m15", window_ts=9000, etype="BOOK", ts_unix=9001),
+        dict(market="m15", window_ts=9000, etype="BOOK", ts_unix=8999),
+        dict(market="m15", window_ts=9000, etype="BOOK", ts_unix=9931),
+        dict(market="m15", window_ts=9000, etype="BOOK", ts_unix=9002),
+        dict(market="m5", window_ts=5000, etype="BOOK", ts_unix=5001),
+        dict(market="m15", window_ts=9000, etype="BUY", ts_unix=9003),
+        dict(market="m15", window_ts=9000, etype="SELL", ts_unix=9004),
+        dict(market="m15", window_ts=9000, etype="WINDOW", ts_unix=9900),
+        dict(market="m15", window_ts=9900, etype="WINDOW", ts_unix=10800),
+        dict(market="m5", window_ts=5000, etype="WINDOW", ts_unix=5300),
+    ]
+    with gzip.open(root / "data" / "overlap_data_complete"
+                   / "event_tape_full.csv.gz", "wt", encoding="utf-8",
+                   newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=cols)
+        w.writeheader()
+        for r in rows:
+            w.writerow({c: r.get(c, "") for c in cols})
+    with open(root / "data" / "overlap_data_complete" / "window_index.csv",
+              "w", encoding="utf-8", newline="") as fh:
+        fh.write("market,window_ts\nm15,9000\nm15,9900\nm5,5000\n")
+    return root
+
+
+FIXTURE_HEADLINE = {"data_rows": 11, "book_rows": 6, "buy_rows": 1,
+                    "sell_rows": 1, "window_rows": 3, "m15_windows": 2,
+                    "m5_windows": 1}
+FIXTURE_D1 = {"full_dedup_snapshots": 4, "duplicate_keys": 1,
+              "excess_rows": 1, "pre_start_rows": 1, "post_end_rows": 1,
+              "post_end_windows": 1, "post_end_max_lateness_s": 31,
+              "analytical_snapshots": 2}
+
+
+def test_factsheet_s1_d1_d2_fixture(tmp_path):
+    """D1 dedup/population semantics and the D2 re-derived equality gate,
+    on a synthetic root: last-wins dedup, duplicate-key vs excess-row
+    distinction, pre/post classification, and the zero-BOOK derivation."""
+    root = _factsheet_root(tmp_path)
+    d1 = bf.d1_ingest(root, headline_gates=FIXTURE_HEADLINE,
+                      d1_gates=FIXTURE_D1)
+    assert d1["d1"] == FIXTURE_D1
+    # D2: window 9900 has no BOOK rows -> derived {9900}
+    derived = bf.d2_exclusion(root, d1["m15_book_window_set"],
+                              frozen=frozenset({9900}))
+    assert derived == frozenset({9900})
+    # a wrong frozen set refuses (equality, not subset)
+    with pytest.raises(bf.FactsheetRefused, match="D2 equality gate"):
+        bf.d2_exclusion(root, d1["m15_book_window_set"],
+                        frozen=frozenset({9900, 9901}))
+    # a wrong D1 gate refuses
+    bad = dict(FIXTURE_D1, analytical_snapshots=3)
+    with pytest.raises(bf.FactsheetRefused, match="analytical_snapshots"):
+        bf.d1_ingest(root, headline_gates=FIXTURE_HEADLINE, d1_gates=bad)
+    # a wrong headline gate refuses
+    badh = dict(FIXTURE_HEADLINE, book_rows=7)
+    with pytest.raises(bf.FactsheetRefused, match="book_rows"):
+        bf.d1_ingest(root, headline_gates=badh, d1_gates=FIXTURE_D1)
+
+
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__, "-q"]))
