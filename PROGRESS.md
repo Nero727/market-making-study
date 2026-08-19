@@ -924,6 +924,15 @@ Last updated: 2026-08-19
   open. (2) This file's Last-updated header still said 2026-08-17 —
   advanced to 2026-08-19, so the prior "consistently dated" claim was
   false as submitted; corrected. Resubmitted as QMS #60.
+- 🏁 **QMS #60: APPROVE, no findings** — the task-6 CLOB-definition
+  amendment is certified at 9abab0e (arc #58 → #59 → #60): §2 now
+  defines the central limit order book in the ruled safe form (one
+  shared book organized by price; marketable orders interact with
+  resting liquidity; no visibility claim — the public book is task 2's
+  separately documented fact — and matching/tie-breaking priority
+  remains open), declared under the new fourth exemption class (marked
+  definitional statements). Banner off; TASKS row 6 restored to ✅;
+  pushed.
 
 
 ## Current checkpoint

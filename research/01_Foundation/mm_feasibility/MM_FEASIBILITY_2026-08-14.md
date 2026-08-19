@@ -1,9 +1,5 @@
 # Does market making make sense here? — the MM-feasibility checkpoint
 
-> ⚠️ **DEFINITIONAL AMENDMENT UNDER AUDIT (QMS #58–#60 arc)** — the certified
-> initial checkpoint (QMS #57 at `c9730e5`) remains controlling until
-> approval. *(This banner comes off in the post-approval commit.)*
-
 *Task 6 in [TASKS.md](../../../TASKS.md) — the rolling MM-feasibility
 checkpoint (QMS #52/#53 approved design; the #54, #55, and #56 audit findings applied). Initial
 checkpoint, 2026-08-14, over the certified outputs currently available
