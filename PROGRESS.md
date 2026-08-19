@@ -1127,6 +1127,22 @@ Last updated: 2026-08-19
   domain gate refuses nothing on the real regime file — all 415 rows
   are in-domain). Suite 59/59 both modes, exit codes direct, zero
   warnings. No output artifact. Resubmitted as QMS #68.
+- 🏁 **QMS #68: APPROVE S2** — slice S2 of the task-4 factsheet is
+  certified at cfca97e (arc: #66 REVISE 7 → #67 REVISE 3 narrow →
+  #68; both regime acceptance attacks re-executed and refused at
+  ingestion; the F2 0.25-vs-0.5 and F6 7/12-vs-0.75 unequal-window
+  discriminations independently reproduced; test declaration
+  verified correct). Certified S2 machinery: exact-Decimal D5 with
+  the full per-leg partition under manifest metric names; D4
+  probability in integer mills; v0.4-verbatim D7 with the legless
+  d7_out_of_range_count; f07 with binding Hazen-uniform tercile cuts
+  (R1), full-population btc integrity (R2), ingestion-wide
+  domain-gated regime reconciliation and three separate cross-tab
+  axes; f01/f02 with per-(window, TTR) grid-indicator preservation;
+  f05 per v0.5/v0.6 formulas; f06 with per-window/per-cap/
+  per-dimension preservation and exact-integer sum-to-one gates.
+  "No discrepancy remains. S2 is certified; S3 — f03/f04 for both
+  legs — may proceed against the QMS #62-approved design." Pushed.
 
 
 ## Current checkpoint
