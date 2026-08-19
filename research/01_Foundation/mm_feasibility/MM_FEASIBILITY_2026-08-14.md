@@ -1,6 +1,6 @@
 # Does market making make sense here? — the MM-feasibility checkpoint
 
-> ⚠️ **DEFINITIONAL AMENDMENT UNDER AUDIT (QMS #58–#59 arc)** — the certified
+> ⚠️ **DEFINITIONAL AMENDMENT UNDER AUDIT (QMS #58–#60 arc)** — the certified
 > initial checkpoint (QMS #57 at `c9730e5`) remains controlling until
 > approval. *(This banner comes off in the post-approval commit.)*
 
@@ -47,9 +47,10 @@ Structurally, yes — and it was practiced:
   order book (CLOB)** — the exchange design in which participants'
   resting limit orders are collected into one shared book organized by
   price, and incoming marketable orders execute against that resting
-  liquidity (a marked definitional statement, not a ledger claim; it
-  establishes neither order visibility nor matching/tie-breaking
-  priority, which the task-2 report leaves open) — here with signed
+  liquidity (a marked definitional statement, not a ledger claim: the
+  definition itself establishes no visibility claim — the venue's
+  public book is separately documented in the task-2 report's
+  Transparency row — and matching/tie-breaking priority remains open) — here with signed
   orders, off-chain matching, and on-chain settlement [STRUCT_CLOB,
   documented]; post-only orders exist
   [STRUCT_POST_ONLY, documented];

@@ -1,6 +1,6 @@
 # Progress
 
-Last updated: 2026-08-17
+Last updated: 2026-08-19
 
 ## Phase 1 research log
 
@@ -915,6 +915,15 @@ Last updated: 2026-08-17
   (4) Dates were inconsistent (report 08-14 / PROGRESS 08-17 / commits
   08-19) — the amendment is consistently dated 2026-08-19. Corrected
   revision submitted as QMS #59.
+- QMS #59: **REVISE, documentation-only, two findings** (pins, ledger
+  byte-identity, suite, the four-class exemption catalogue, and the
+  safer core definition all verified). (1) The parenthetical blurred
+  the boundary — now unambiguous: the definition itself establishes no
+  visibility claim; the venue's public book is separately documented in
+  task 2's Transparency row; matching/tie-breaking priority remains
+  open. (2) This file's Last-updated header still said 2026-08-17 —
+  advanced to 2026-08-19, so the prior "consistently dated" claim was
+  false as submitted; corrected. Resubmitted as QMS #60.
 
 
 ## Current checkpoint
