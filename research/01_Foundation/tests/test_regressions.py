@@ -1443,5 +1443,121 @@ def test_factsheet_s1_completeness_and_schema_gates(tmp_path):
     assert bf._exact_int("9001.0", "ts_unix") == 9001
 
 
+# --- factsheet slice S2: D5 / f07 / f01-f02 / f05 / f06 ---------------------
+
+
+def test_factsheet_s2_d5_and_f06_fixture():
+    """D5 precedence on all five classes; F6 interval attribution,
+    exact-integer sum-to-one, and transition counting on hand-computed
+    values (window 9000: ts 9001,9002,9004,9010; caps incl. primary 5)."""
+    mk = lambda ts, ub, ua, db, da: {
+        "window_ts": "9000", "ts_unix": str(ts), "up_bid": ub, "up_ask": ua,
+        "dn_bid": db, "dn_ask": da, "btc": "", "mins_left": "10"}
+    rows = [
+        mk(9001, "0.49", "0.51", "0.49", "0.51"),   # both valid
+        mk(9002, "0.49", "0.50", "", ""),           # dn missing
+        mk(9004, "0.98", "0.985", "0.02", "0.01"),  # dn crossed
+        mk(9010, "x", "0.5", "0.0", "0.5"),         # up refused, dn boundary
+    ]
+    d5 = bf.d5_classify(rows)
+    assert d5["counts"] == {"up_invalid": 1, "dn_invalid": 3,
+                            "neither_leg_valid_count": 1,
+                            "not_both_legs_valid_count": 3}
+    classes = [(u, d) for _, u, _, _, d, _, _ in d5["states"]]
+    assert classes == [("valid", "valid"), ("valid", "missing"),
+                       ("valid", "crossed"),
+                       ("integrity_refused", "boundary")]
+    f06 = bf.f06_compute(d5["states"], gates=d5["counts"])
+    # cap 5: prob p40_60 = 1+2 = 3 s; p95_100 = 5 s; stale = 1 s;
+    # dn-spread invalid = 2+5 = 7 s; exactly one prob transition
+    assert f06["time_in_state"][5]["prob"] == {"p40_60": 3, "p95_100": 5}
+    assert f06["invalid_time"][5]["dn_spread"] == 7
+    assert f06["stale_time"][5] == 1
+    assert f06["total_observed_span_s"] == 9
+    assert f06["prob_transition_counts"] == {"p40_60->p95_100": 1}
+    # cap 1: every interval head is 1 s; stale = (1-1)+(2-1)+(6-1) = 6
+    assert f06["stale_time"][1] == 6
+    # a wrong invalid-driver gate refuses
+    bad = dict(d5["counts"], up_invalid=2)
+    with pytest.raises(bf.FactsheetRefused, match="up_invalid"):
+        bf.f06_compute(d5["states"], gates=bad)
+
+
+def test_factsheet_s2_f05_fixture():
+    """F5 per-window arithmetic on hand-computed values: updates/min,
+    coverage (incl. post-end overrun from the raw stream), gap exceedance
+    and stale share at thr5; the undefined-count gate."""
+    rows = [{"window_ts": "9000", "ts_unix": str(t)} for t in
+            (9001, 9002, 9004, 9010)]
+    f05 = bf.f05_compute({9000: rows}, {9000: 9905}, undefined_gate=0)
+    w = f05["per_window"][9000]
+    assert w["n_snapshots"] == 4 and w["observed_span_s"] == 9
+    assert w["gaps"] == [1, 2, 6]
+    assert w["updates_per_min"] == 20.0            # 3 / (9/60)
+    assert w["coverage_first_gap_s"] == 1
+    assert w["coverage_last_gap_s"] == 890         # (9000+900) - 9010
+    assert w["coverage_post_end_overrun_s"] == 5   # 9905 - 9900
+    assert w["gap_exceed_count_thr5"] == 1
+    assert abs(w["gap_exceed_fraction_thr5"] - 1 / 3) < 1e-12
+    assert abs(w["stale_time_share_thr5"] - 1 / 9) < 1e-12
+    # a single-snapshot window is undefined and gated
+    with pytest.raises(bf.FactsheetRefused, match="undefined"):
+        bf.f05_compute({9000: rows[:1]}, {}, undefined_gate=0)
+    f05b = bf.f05_compute({9000: rows[:1]}, {}, undefined_gate=1)
+    assert f05b["updates_per_min_undefined_window_count"] == 1
+
+
+def test_factsheet_s2_f07_and_f0102_fixture(tmp_path):
+    """F7 retention (>=30 one-second returns), Hazen-uniform tercile cuts
+    with boundaries->lower, regime reconciliation gates; f01/f02 shares,
+    sub-grid share, and TTR tagging on the same synthetic root."""
+    root = tmp_path / "root"
+    (root / "data" / "overlap_data_complete").mkdir(parents=True)
+    (root / "v10").mkdir()
+    with open(root / "data" / "overlap_data_complete" / "window_index.csv",
+              "w", encoding="utf-8", newline="") as fh:
+        fh.write("market,window_ts,question\nm15,9000,Q1\nm15,9900,Q2\n")
+    with open(root / "v10" / "window_regime9_2026-06-21.csv", "w",
+              encoding="utf-8", newline="") as fh:
+        fh.write("window_ts,question,early,late,bracket\n"
+                 "9900,Q2,Trend,Range,Trend->Range\n"
+                 "7777,QX,Trend,Trend,Trend->Trend\n")
+    w2 = [{"window_ts": "9900", "ts_unix": str(9901 + i),
+           "up_bid": "0.49", "up_ask": "0.51", "dn_bid": "0.49",
+           "dn_ask": "0.51", "btc": str(100.0 + i * 0.01),
+           "mins_left": "14"} for i in range(31)]
+    by_window = {9900: w2}
+    f07 = bf.f07_compute(by_window, root, retention_gate=1)
+    assert f07["tercile_window_counts"] == {"ter1": 1}
+    assert f07["tercile_lo"] == f07["tercile_hi"] == \
+        list(f07["rv_by_window"].values())[0]
+    assert f07["regime_recon"] == {
+        "regime_rows_not_in_roster_count": 1,
+        "roster_windows_without_regime_count": 1}
+    # retention gate refuses when wrong
+    with pytest.raises(bf.FactsheetRefused, match="retention"):
+        bf.f07_compute(by_window, root, retention_gate=2)
+    # non-positive non-empty btc refuses (declared integrity reading)
+    corrupt = [dict(r) for r in w2]
+    corrupt[5]["btc"] = "0"
+    with pytest.raises(bf.FactsheetRefused, match="btc integrity"):
+        bf.f07_compute({9900: corrupt}, root, retention_gate=1)
+    # f01/f02 over window 9900's valid rows plus one off-grid row
+    extra = {"window_ts": "9900", "ts_unix": "9950", "up_bid": "0.981",
+             "up_ask": "0.982", "dn_bid": "", "dn_ask": "",
+             "btc": "", "mins_left": "16"}      # ttr out of range -> refused
+    d5 = bf.d5_classify(w2 + [extra])
+    f = bf.f0102_observations(d5["states"], f07["tercile_by_window"])
+    assert f["shares"]["up"]["n_valid_rows"] == 32
+    assert f["shares"]["up"]["spread_eq_0p010_share"] == 0
+    assert abs(f["shares"]["up"]["spread_eq_0p001_share"] - 1 / 32) < 1e-12
+    assert f["shares"]["dn"]["n_valid_rows"] == 31
+    assert f["both_valid_rows"] == 31 and f["subgrid_rows"] == 31
+    assert f["ttr_refused"]["up"] == 1             # mins_left 16 > 15
+    assert f["spread_hist"]["up"] == {20: 31, 1: 1}
+    # every 9900 observation carries its tercile tag
+    assert all(o[4] == "ter1" for o in f["obs"]["dn"])
+
+
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__, "-q"]))

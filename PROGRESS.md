@@ -1027,6 +1027,27 @@ Last updated: 2026-08-19
   history; the builder grep is what returns zero. S2 (D3–D7, f07
   first, then f01/f02/f05/f06) is authorized against the #62 design.
   Pushed.
+- **2026-08-19:** Task-4 slice S2 built (D3–D7 state machinery + the
+  four S2 families) per the #62 boundaries: exact-Decimal D5 leg
+  classification with the frozen precedence; D4 probability from the
+  up mid; D7 segmentation (v0.4 TTR buckets and probability bands
+  verbatim; out-of-range TTR refused and counted); f07 FIRST
+  (1-second log returns ddof=1, ≥30 gate, retention 465 gated,
+  Hazen-uniform tercile cuts with boundaries→lower — declared
+  reading, flagged; regime-file reconciliation with uniqueness +
+  question gates); then f01/f02 (per-leg spread observations,
+  threshold shares, spread-value histogram, 0.01-sub-grid share),
+  f05 (updates/min with gated undefined count, gap distribution and
+  thresholds, v0.5 coverage formulas, raw-stream post-end overrun),
+  f06 (v0.5 interval attribution at caps 1/5/10/60, exact-integer
+  sum-to-one gates per window × dimension × cap, adjacent-both-valid
+  change-only transitions). Full-D1 D5 four-way counts are gated as
+  ingestion diagnostics (35,344/35,336/35,315/35,365), analytical
+  invalid-drivers as F6 runtime gates (29,293/29,285/29,264/29,314) —
+  never cross-compared. Real-data run: ALL GATES GREEN first run;
+  terciles 155/155/155; F5 undefined 0; TTR refused 0/0. Suite 55/55
+  both modes, exit codes direct, zero warnings. No output artifact.
+  Submitted as QMS #66.
 
 
 ## Current checkpoint

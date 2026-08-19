@@ -349,6 +349,7 @@ def d1_ingest(root: Path, tape_relpath: str = TAPE_RELPATH,
             raise FactsheetRefused(f"D1 gate {k}: {observed[k]} != {expect}")
     return {"headline": observed_headline, "m15_tape": observed_m15,
             "d1": observed, "analytical_rows": analytical,
+            "full_dedup_rows": list(last_by_key.values()),
             "m15_book_window_set": {k[0] for k in last_by_key}}
 
 
@@ -410,19 +411,484 @@ def s1_run(root: Path, contract_dir: Path = CONTRACT_DIR) -> dict:
     }
 
 
+# ===========================================================================
+# SLICE S2 — D3–D7 state machinery; f07 FIRST (terciles feed vol_tercile),
+# then f01/f02/f05/f06 (QMS #62 approved boundaries). No output artifact.
+# ===========================================================================
+
+# F6 invalid-driver gates on the ANALYTICAL population (v0.8 table) — runtime
+# gates, never compared against the full-D1 diagnostics below.
+F6_ANALYTICAL_GATES_M15 = {
+    "up_invalid": 29_293, "dn_invalid": 29_285,
+    "neither_leg_valid_count": 29_264, "not_both_legs_valid_count": 29_314,
+}
+# Full-D1 four-way D5 counts (v0.8 table) — labeled INGESTION DIAGNOSTICS.
+FULL_D1_D5_DIAGNOSTICS_M15 = {
+    "up_invalid": 35_344, "dn_invalid": 35_336,
+    "neither_leg_valid_count": 35_315, "not_both_legs_valid_count": 35_365,
+}
+F7_RETENTION_GATE_M15 = 465          # of the 468 book-bearing windows
+F5_UPDATES_UNDEFINED_GATE = 0
+F7_MIN_RETURNS = 30
+
+TTR_EDGES_M15 = (12.0, 9.0, 6.0, 3.0)
+TTR_SEGMENTS_M15 = ("12_15", "9_12", "6_9", "3_6", "0_3")
+PROB_SEGMENTS = ("p00_05", "p05_20", "p20_40", "p40_60",
+                 "p60_80", "p80_95", "p95_100")
+F6_CAPS = (1, 5, 10, 60)             # seconds; primary 5
+GAP_THRESHOLDS = (5, 10, 30, 60)     # seconds
+
+
+def _price_milli(value: str):
+    """Exact D5 price parse: a NON-EMPTY string must be a finite Decimal in
+    [0, 1] on the 0.001 grid -> integer thousandths; '' -> None (missing);
+    anything else -> 'refused'."""
+    if value is None or value == "":
+        return None
+    from decimal import Decimal, InvalidOperation
+    try:
+        d = Decimal(value.strip())
+    except InvalidOperation:
+        return "refused"
+    if not d.is_finite() or d < 0 or d > 1:
+        return "refused"
+    m = d * 1000
+    if m != int(m):
+        return "refused"
+    return int(m)
+
+
+def classify_leg(bid_str: str, ask_str: str):
+    """D5 (frozen precedence): integrity_refused -> missing -> boundary ->
+    crossed -> valid. Returns (class, bid_milli_or_None, ask_milli_or_None);
+    mills are returned only for class 'valid'."""
+    b, a = _price_milli(bid_str), _price_milli(ask_str)
+    if b == "refused" or a == "refused":
+        return "integrity_refused", None, None
+    if b is None or a is None:
+        return "missing", None, None
+    if b == 0 or a == 1000:
+        return "boundary", None, None
+    if b > a:
+        return "crossed", None, None
+    return "valid", b, a
+
+
+def d5_classify(rows: list) -> dict:
+    """Classify both legs of every row. Returns per-row states plus the
+    four-way counts (invalid = any class other than 'valid')."""
+    states = []
+    up_invalid = dn_invalid = neither = not_both = 0
+    for row in rows:
+        u_cls, ub, ua = classify_leg(row["up_bid"], row["up_ask"])
+        d_cls, db, da = classify_leg(row["dn_bid"], row["dn_ask"])
+        u_ok, d_ok = u_cls == "valid", d_cls == "valid"
+        up_invalid += not u_ok
+        dn_invalid += not d_ok
+        neither += (not u_ok) and (not d_ok)
+        not_both += not (u_ok and d_ok)
+        states.append((row, u_cls, ub, ua, d_cls, db, da))
+    return {"states": states,
+            "counts": {"up_invalid": up_invalid, "dn_invalid": dn_invalid,
+                       "neither_leg_valid_count": neither,
+                       "not_both_legs_valid_count": not_both}}
+
+
+def _ttr_segment(mins_left_str: str):
+    """D7 time-to-resolution quintile; out-of-range -> None (refused,
+    counted by the caller)."""
+    import math
+    try:
+        m = float(mins_left_str)
+    except (TypeError, ValueError):
+        return None
+    if not math.isfinite(m) or m < 0 or m > DURATION_M15 / 60:
+        return None
+    e = TTR_EDGES_M15
+    if m > e[0]:
+        return TTR_SEGMENTS_M15[0]
+    if m > e[1]:
+        return TTR_SEGMENTS_M15[1]
+    if m > e[2]:
+        return TTR_SEGMENTS_M15[2]
+    if m > e[3]:
+        return TTR_SEGMENTS_M15[3]
+    return TTR_SEGMENTS_M15[4]
+
+
+def _prob_segment(mid_milli_x2: int) -> str:
+    """Probability band from 2*mid in mills (avoids fractions): band edges
+    100/400/800/1200/1600/1900 correspond to 0.05/0.20/0.40/0.60/0.80/0.95."""
+    m2 = mid_milli_x2
+    if m2 < 100:
+        return "p00_05"
+    if m2 < 400:
+        return "p05_20"
+    if m2 < 800:
+        return "p20_40"
+    if m2 < 1200:
+        return "p40_60"
+    if m2 < 1600:
+        return "p60_80"
+    if m2 < 1900:
+        return "p80_95"
+    return "p95_100"
+
+
+def _hazen_quantile_uniform(sorted_vals: list, q: float) -> float:
+    """Hazen quantile with uniform weights (QMS #62 clarification 5): plot
+    positions (i - 0.5)/n, linear interpolation, clamped."""
+    n = len(sorted_vals)
+    if n == 0:
+        raise FactsheetRefused("Hazen quantile of an empty set")
+    pos = [(i + 0.5) / n for i in range(n)]
+    if q <= pos[0]:
+        return float(sorted_vals[0])
+    if q >= pos[-1]:
+        return float(sorted_vals[-1])
+    for i in range(1, n):
+        if q <= pos[i]:
+            frac = (q - pos[i - 1]) / (pos[i] - pos[i - 1])
+            return float(sorted_vals[i - 1]
+                         + frac * (sorted_vals[i] - sorted_vals[i - 1]))
+    return float(sorted_vals[-1])
+
+
+def f07_compute(analytical_by_window: dict, root: Path,
+                roster_relpath: str = ROSTER_RELPATH,
+                regime_relpath: str = "v10/window_regime9_2026-06-21.csv",
+                retention_gate: int = F7_RETENTION_GATE_M15) -> dict:
+    """F7: per-window 1-second BTC realized volatility, tercile cuts over
+    retained windows (DECLARED READING, flagged for audit: the cut points
+    use the D8 Hazen operator with uniform weights at q=1/3, 2/3;
+    'boundaries -> lower' assigns rv == cut to the lower tercile), and the
+    regime-file reconciliation gates (v0.5 F7)."""
+    import math
+    rv_by_window = {}
+    for wts, rows in analytical_by_window.items():
+        rows_sorted = sorted(rows, key=lambda r: _exact_int(r["ts_unix"], "ts"))
+        rets = []
+        for a, b in zip(rows_sorted, rows_sorted[1:]):
+            ta = _exact_int(a["ts_unix"], "ts")
+            tb = _exact_int(b["ts_unix"], "ts")
+            if tb - ta == 1 and a["btc"] and b["btc"]:
+                try:
+                    pa, pb = float(a["btc"]), float(b["btc"])
+                except ValueError:
+                    raise FactsheetRefused(
+                        f"F7 btc integrity: unparseable non-empty btc in "
+                        f"window {wts}")
+                if not (math.isfinite(pa) and math.isfinite(pb)
+                        and pa > 0 and pb > 0):
+                    raise FactsheetRefused(
+                        f"F7 btc integrity: non-positive or non-finite btc "
+                        f"in window {wts}")
+                rets.append(math.log(pb / pa))
+        if len(rets) >= F7_MIN_RETURNS:
+            mean = sum(rets) / len(rets)
+            var = sum((r - mean) ** 2 for r in rets) / (len(rets) - 1)
+            rv_by_window[wts] = math.sqrt(var)
+    if len(rv_by_window) != retention_gate:
+        raise FactsheetRefused(
+            f"F7 retention gate: {len(rv_by_window)} retained windows != "
+            f"{retention_gate}")
+    vals = sorted(rv_by_window.values())
+    lo = _hazen_quantile_uniform(vals, 1 / 3)
+    hi = _hazen_quantile_uniform(vals, 2 / 3)
+    tercile = {w: ("ter1" if rv <= lo else "ter2" if rv <= hi else "ter3")
+               for w, rv in rv_by_window.items()}
+
+    # regime reconciliation (v0.5 F7 gates)
+    roster_q = {}
+    with open(root / roster_relpath, newline="", encoding="utf-8") as fh:
+        for row in csv.DictReader(fh):
+            if row["market"] != "m15":
+                continue
+            w = _exact_int(row["window_ts"], "roster window_ts")
+            if w in roster_q:
+                raise FactsheetRefused(f"F7 roster uniqueness: {w} duplicated")
+            roster_q[w] = row["question"]
+    regime = {}
+    with open(root / regime_relpath, newline="", encoding="utf-8") as fh:
+        for row in csv.DictReader(fh):
+            w = _exact_int(row["window_ts"], "regime window_ts")
+            if w in regime:
+                raise FactsheetRefused(f"F7 regime uniqueness: {w} duplicated")
+            regime[w] = row
+    joined = {w: r for w, r in regime.items() if w in roster_q}
+    for w, r in joined.items():
+        if r["question"] != roster_q[w]:
+            raise FactsheetRefused(
+                f"F7 question gate: window {w} regime question != roster")
+    recon = {
+        "regime_rows_not_in_roster_count": len(regime) - len(joined),
+        "roster_windows_without_regime_count":
+            len(roster_q) - len(joined),
+    }
+    cross = Counter()
+    for w, ter in tercile.items():
+        if w in joined:
+            r = joined[w]
+            cross[(ter, r["early"], r["late"], r["bracket"])] += 1
+    return {"rv_by_window": rv_by_window, "tercile_lo": lo, "tercile_hi": hi,
+            "tercile_by_window": tercile,
+            "tercile_window_counts": dict(Counter(tercile.values())),
+            "regime_recon": recon,
+            "regime_cross_counts": {" | ".join(k): v
+                                    for k, v in sorted(cross.items())}}
+
+
+def f0102_observations(d5_states: list, tercile_by_window: dict) -> dict:
+    """f01/f02 per-leg spread observations over two-sided-valid analytical
+    rows, with D7 segment tags; f02 shares and the spread-value histogram
+    (rule-axis data, emitted at S5); the 0.01-sub-grid share over rows with
+    BOTH legs valid."""
+    obs = {"up": [], "dn": []}
+    ttr_refused = {"up": 0, "dn": 0}
+    hist = {"up": Counter(), "dn": Counter()}
+    shares = {}
+    both_valid_rows = 0
+    subgrid_rows = 0
+    for row, u_cls, ub, ua, d_cls, db, da in d5_states:
+        wts = _exact_int(row["window_ts"], "window_ts")
+        prob_seg = None
+        if u_cls == "valid":
+            prob_seg = _prob_segment(ub + ua)      # 2*mid in mills
+        for leg, cls, b, a in (("up", u_cls, ub, ua), ("dn", d_cls, db, da)):
+            if cls != "valid":
+                continue
+            sp = a - b
+            ttr = _ttr_segment(row["mins_left"])
+            if ttr is None:
+                ttr_refused[leg] += 1
+            obs[leg].append((wts, sp, ttr, prob_seg,
+                             tercile_by_window.get(wts)))
+            hist[leg][sp] += 1
+        if u_cls == "valid" and d_cls == "valid":
+            both_valid_rows += 1
+            if ub % 10 == 0 and ua % 10 == 0 and db % 10 == 0 and da % 10 == 0:
+                subgrid_rows += 1
+    for leg in ("up", "dn"):
+        n = len(obs[leg])
+        shares[leg] = {
+            "n_valid_rows": n,
+            "spread_eq_0p001_share": (sum(1 for o in obs[leg] if o[1] == 1) / n) if n else None,
+            "spread_eq_0p010_share": (sum(1 for o in obs[leg] if o[1] == 10) / n) if n else None,
+            "spread_le_0p010_share": (sum(1 for o in obs[leg] if o[1] <= 10) / n) if n else None,
+            "spread_le_0p020_share": (sum(1 for o in obs[leg] if o[1] <= 20) / n) if n else None,
+        }
+    return {"obs": obs, "ttr_refused": ttr_refused,
+            "spread_hist": {leg: dict(h) for leg, h in hist.items()},
+            "shares": shares, "both_valid_rows": both_valid_rows,
+            "subgrid_rows": subgrid_rows}
+
+
+def f05_compute(analytical_by_window: dict, raw_last_ts_by_window: dict,
+                undefined_gate: int = F5_UPDATES_UNDEFINED_GATE) -> dict:
+    """F5 per window: updates/min (undefined if < 2 snapshots — gated),
+    gaps, coverage (v0.6 semantics incl. post-end overrun from the raw
+    dedup stream), per-threshold exceedance and stale time share."""
+    per_window = {}
+    undefined = 0
+    for wts, rows in analytical_by_window.items():
+        ts = sorted(_exact_int(r["ts_unix"], "ts") for r in rows)
+        n = len(ts)
+        span = ts[-1] - ts[0]
+        gaps = [b - a for a, b in zip(ts, ts[1:])]
+        if n < 2:
+            undefined += 1
+            upm = None
+        else:
+            # dedup keys are distinct integer seconds, so n >= 2 => span >= 1
+            upm = (n - 1) / (span / 60)
+        w = {"n_snapshots": n, "observed_span_s": span, "gaps": gaps,
+             "updates_per_min": upm,
+             "coverage_first_gap_s": ts[0] - wts,
+             "coverage_last_gap_s": (wts + DURATION_M15) - ts[-1],
+             "coverage_post_end_overrun_s":
+                 max(0, raw_last_ts_by_window.get(wts, ts[-1])
+                     - (wts + DURATION_M15))}
+        for t in GAP_THRESHOLDS:
+            exceed = sum(1 for g in gaps if g > t)
+            w[f"gap_exceed_count_thr{t}"] = exceed
+            w[f"gap_exceed_fraction_thr{t}"] = (exceed / len(gaps)) if gaps else None
+            w[f"gap_exceed_rate_per_min_thr{t}"] = (exceed / (span / 60)) if span > 0 else None
+            w[f"stale_time_share_thr{t}"] = (sum(max(0, g - t) for g in gaps) / span) if span > 0 else None
+        per_window[wts] = w
+    if undefined != undefined_gate:
+        raise FactsheetRefused(
+            f"F5 updates_per_min undefined windows {undefined} != "
+            f"{undefined_gate}")
+    return {"per_window": per_window,
+            "updates_per_min_undefined_window_count": undefined}
+
+
+def f06_compute(d5_states: list,
+                gates: dict = F6_ANALYTICAL_GATES_M15) -> dict:
+    """F6 time-in-state over inter-snapshot intervals (v0.5 frozen text):
+    three dimensions (probability, up-spread, dn-spread); the first
+    min(gap, cap) seconds enter the prior snapshot's state if it exists,
+    else that dimension's UNOBSERVED_INVALID; the remainder is
+    UNOBSERVED_STALE; caps 1/5/10/60 (primary 5). Exact-integer sum-to-one
+    gates per window and dimension at every cap. Transitions: adjacent
+    both-valid snapshots, state changes only."""
+    counts = {"up_invalid": 0, "dn_invalid": 0,
+              "neither_leg_valid_count": 0, "not_both_legs_valid_count": 0}
+    by_window: dict = {}
+    for row, u_cls, ub, ua, d_cls, db, da in d5_states:
+        u_ok, d_ok = u_cls == "valid", d_cls == "valid"
+        counts["up_invalid"] += not u_ok
+        counts["dn_invalid"] += not d_ok
+        counts["neither_leg_valid_count"] += (not u_ok) and (not d_ok)
+        counts["not_both_legs_valid_count"] += not (u_ok and d_ok)
+        wts = _exact_int(row["window_ts"], "window_ts")
+        ts = _exact_int(row["ts_unix"], "ts")
+        prob = _prob_segment(ub + ua) if u_ok else None
+        up_sp = (ua - ub) if u_ok else None
+        dn_sp = (da - db) if d_ok else None
+        by_window.setdefault(wts, []).append((ts, prob, up_sp, dn_sp))
+    for k, expect in gates.items():
+        if counts[k] != expect:
+            raise FactsheetRefused(
+                f"F6 invalid-driver gate {k}: {counts[k]} != {expect}")
+
+    dims = ("prob", "up_spread", "dn_spread")
+    time_in_state: dict = {cap: {d: Counter() for d in dims} for cap in F6_CAPS}
+    invalid_time = {cap: {d: 0 for d in dims} for cap in F6_CAPS}
+    stale_time = {cap: 0 for cap in F6_CAPS}
+    transitions = {d: Counter() for d in dims}
+    total_span = 0
+    for wts, snaps in by_window.items():
+        snaps.sort()
+        w_span = snaps[-1][0] - snaps[0][0] if len(snaps) > 1 else 0
+        total_span += w_span
+        w_attr = {cap: {d: 0 for d in dims} for cap in F6_CAPS}
+        w_stale = {cap: 0 for cap in F6_CAPS}
+        for a, b in zip(snaps, snaps[1:]):
+            gap = b[0] - a[0]
+            states = {"prob": a[1], "up_spread": a[2], "dn_spread": a[3]}
+            nxt = {"prob": b[1], "up_spread": b[2], "dn_spread": b[3]}
+            for cap in F6_CAPS:
+                head = min(gap, cap)
+                for d in dims:
+                    if states[d] is not None:
+                        time_in_state[cap][d][states[d]] += head
+                    else:
+                        invalid_time[cap][d] += head
+                    w_attr[cap][d] += head
+                stale_time[cap] += gap - head
+                w_stale[cap] += gap - head
+            for d in dims:
+                if states[d] is not None and nxt[d] is not None \
+                        and states[d] != nxt[d]:
+                    transitions[d][(states[d], nxt[d])] += 1
+        # exact-integer sum-to-one gate, per window, dimension, and cap
+        for cap in F6_CAPS:
+            for d in dims:
+                if w_attr[cap][d] + w_stale[cap] != w_span:
+                    raise FactsheetRefused(
+                        f"F6 sum-to-one gate: window {wts} cap {cap} dim "
+                        f"{d}: {w_attr[cap][d]} + {w_stale[cap]} != {w_span}")
+    return {"invalid_driver_counts": counts,
+            "time_in_state": {cap: {d: dict(c) for d, c in v.items()}
+                              for cap, v in time_in_state.items()},
+            "invalid_time": invalid_time, "stale_time": stale_time,
+            "total_observed_span_s": total_span,
+            "prob_transition_counts":
+                {f"{a}->{b}": n
+                 for (a, b), n in sorted(transitions["prob"].items())}}
+
+
+def s2_run(root: Path, contract_dir: Path = CONTRACT_DIR) -> dict:
+    """S2 orchestration: S1 first (unchanged gates), then D5 on both
+    populations (full-D1 = ingestion diagnostics; analytical = runtime
+    gates), f07 before any vol_tercile consumer, then f01/f02/f05/f06.
+    No project output artifact is written."""
+    out_manifest, inp_manifest = load_manifests(contract_dir)
+    identities = expand_closed_identities(out_manifest)
+    n_inputs = verify_inputs(inp_manifest, root)
+    d1 = d1_ingest(root)
+    d2 = d2_exclusion(root, d1["m15_book_window_set"])
+
+    # full-D1 D5 counts: labeled ingestion diagnostics, gated against their
+    # OWN frozen values, never compared with the analytical gates
+    full_d5 = d5_classify(d1["full_dedup_rows"])
+    for k, expect in FULL_D1_D5_DIAGNOSTICS_M15.items():
+        if full_d5["counts"][k] != expect:
+            raise FactsheetRefused(
+                f"full-D1 D5 ingestion diagnostic {k}: "
+                f"{full_d5['counts'][k]} != {expect}")
+
+    ana_d5 = d5_classify(d1["analytical_rows"])
+    by_window: dict = {}
+    for row in d1["analytical_rows"]:
+        by_window.setdefault(_exact_int(row["window_ts"], "wts"),
+                             []).append(row)
+    raw_last_ts: dict = {}
+    for row in d1["full_dedup_rows"]:
+        w = _exact_int(row["window_ts"], "wts")
+        t = _exact_int(row["ts_unix"], "ts")
+        raw_last_ts[w] = max(raw_last_ts.get(w, t), t)
+
+    f07 = f07_compute(by_window, root)
+    f0102 = f0102_observations(ana_d5["states"], f07["tercile_by_window"])
+    f05 = f05_compute(by_window, raw_last_ts)
+    f06 = f06_compute(ana_d5["states"])
+
+    return {
+        "s1": {
+            "closed_identity_count": len(identities),
+            "input_files_present_count": n_inputs,
+            "d1_gates": d1["d1"], "m15_tape_population": d1["m15_tape"],
+            "d2_excluded_window_count": len(d2),
+        },
+        "full_d1_d5_ingestion_diagnostics": full_d5["counts"],
+        "f06_invalid_driver_gates": f06["invalid_driver_counts"],
+        "f07": {
+            "retained_windows": len(f07["rv_by_window"]),
+            "tercile_lo": f07["tercile_lo"], "tercile_hi": f07["tercile_hi"],
+            "tercile_window_counts": f07["tercile_window_counts"],
+            "regime_recon": f07["regime_recon"],
+        },
+        "f01_f02": {
+            "valid_rows": {leg: f0102["shares"][leg]["n_valid_rows"]
+                           for leg in ("up", "dn")},
+            "shares": f0102["shares"],
+            "ttr_refused": f0102["ttr_refused"],
+            "both_valid_rows": f0102["both_valid_rows"],
+            "subgrid_share": (f0102["subgrid_rows"] / f0102["both_valid_rows"]
+                              if f0102["both_valid_rows"] else None),
+            "distinct_spread_values":
+                {leg: len(f0102["spread_hist"][leg]) for leg in ("up", "dn")},
+        },
+        "f05": {
+            "updates_per_min_undefined_window_count":
+                f05["updates_per_min_undefined_window_count"],
+            "windows": len(f05["per_window"]),
+        },
+        "f06_summary": {
+            "total_observed_span_s": f06["total_observed_span_s"],
+            "prob_transition_pairs": len(f06["prob_transition_counts"]),
+            "stale_time_cap5_s": f06["stale_time"][5],
+        },
+    }
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default=os.environ.get("POLYBOT_ROOT"))
     ap.add_argument("--market", default="m15")
+    ap.add_argument("--stage", default="s2", choices=["s1", "s2"])
     args = ap.parse_args()
     if args.market != "m15":
         raise SystemExit(
             f"--market {args.market} is out of scope under the v0.8 "
             "m15-only override — refusing")
-    record = s1_run(Path(args.root))
+    runner = s1_run if args.stage == "s1" else s2_run
+    record = runner(Path(args.root))
     print(json.dumps(record, indent=2, sort_keys=True))
-    print("\nS1 verification record only — no project output artifact "
-          "was written (no partial outputs before S5).")
+    print(f"\n{args.stage.upper()} verification record only — no project "
+          "output artifact was written (no partial outputs before S5).")
 
 
 if __name__ == "__main__":
