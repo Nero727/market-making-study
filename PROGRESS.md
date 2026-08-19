@@ -974,6 +974,36 @@ Last updated: 2026-08-19
   3 new fixture tests (expander, pin refusals, D1/D2 semantics incl.
   dup-key-vs-excess distinction and both gate refusals); suite 51/51
   both modes, exit codes direct. Submitted as QMS #63.
+- QMS #63: **REVISE S1, five findings + a parsing correction** (pins,
+  the 8,116 expansion, all declared D1 values, the exact D2 set, and
+  both suite modes verified; no output artifact exists). (1) F8 was
+  mis-scoped across both markets — under v0.8 the normative tape
+  population is the M15 row set (829,058 BOOK + 80,239 BUY + 66,706
+  SELL + 478 WINDOW = 976,481); whole-tape and m5 values are ingestion
+  diagnostics only. (2) The input gate lacked completeness — Sol's
+  one-entry and same-path-eleven-times manifests were ACCEPTED; and the
+  elif suppressed the hash check after a size mismatch. (3) The
+  normative manifest schema was unenforced — wrong artifact,
+  normative=false, reversed primary key, and a missing column were all
+  ACCEPTED. (4) snapshot_count and excess_row_count were missing from
+  the f08 record. (5) The D2 fixture covered only one equality
+  direction, and "S1 writes nothing to disk" was literally false
+  (__pycache__). Plus: int(float(ts)) silently floors — exact integral
+  parsing required.
+- 2026-08-19 — S1 revision 2 BUILT: f08 record m15-scoped
+  (tape_row_count 976,481; snapshot_count 379,050; excess_row_count
+  450,008 added) with a new frozen M15_TAPE_GATES family and the
+  whole-tape counts relabelled ingestion diagnostics; input
+  completeness gate (exactly the 11 frozen distinct paths; duplicates
+  and short manifests refuse) with size and hash checked independently;
+  manifest schema gates (artifact identities, normative flags, ordered
+  18-column schema, ordered 10-column primary key — all four of Sol's
+  tampers now refuse, regression-tested); _exact_int refuses
+  fractional/nonfinite keys; D2 fixture covers both equality
+  directions; the no-partial-output claim corrected to "creates no
+  project output artifact". Real-data rerun: all gates green including
+  the new m15 population gates. Suite 52/52 both modes, exit codes
+  direct, zero warnings. Submitted as QMS #64.
 
 
 ## Current checkpoint

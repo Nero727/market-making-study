@@ -21,9 +21,10 @@ full-D1 D5 counts are S2 ingestion diagnostics; analytical-population
 invalid-driver counts are S2 runtime gates — S1 never compares full-D1
 counts against analytical gates.
 
-S1 EMITS NOTHING TO DISK (no partial CSVs, no partial gate outputs — the
-no-partial-output convention). Run as a script it prints the S1
-verification record. Outputs, report, and navigation updates arrive only
+S1 CREATES NO PROJECT OUTPUT ARTIFACT (no partial CSVs, no partial gate
+outputs — the no-partial-output convention; the Python interpreter's own
+ignored __pycache__ is the only disk side effect). Run as a script it
+prints the S1 verification record. Outputs, report, and navigation updates arrive only
 at S5 per the frozen packaging (outputs/csv/f{NN}_m15.csv,
 outputs/factsheet_m15.md, CLI --root/--market, RFC 4180 rules).
 
@@ -61,7 +62,44 @@ D1_GATES_M15 = {
     "analytical_snapshots": 372_996,
 }
 
-# --- frozen tape headline gates (DATA_AUDIT §2, carried by v0.4 F8) ---------
+# --- the 11 frozen input paths (completeness gate: exactly these,
+# distinct — QMS #63 finding 2) ---------------------------------------------
+EXPECTED_INPUT_PATHS = frozenset({
+    "data/overlap_data_complete/event_tape_full.csv.gz",
+    "data/overlap_data_complete/window_index.csv",
+    "data/overlap_data_complete/his_token_usdc_ledger_overlap_q7690216.csv",
+    "data/overlap_data_complete/true_per_window_ledger.csv",
+    "data/overlap_data/outcomes.csv",
+    "data/overlap_data/ctf_per_condition.csv",
+    "data/overlap_data/ctf_redeem.csv",
+    "data/dune_0x8dxd_15min_backfill.csv",
+    "data/overlap_data/m15_book_overlap.csv.gz",
+    "data/overlap_data_complete/completeness_audit_all_overlap_windows.csv",
+    "v10/window_regime9_2026-06-21.csv",
+})
+
+# --- frozen normative manifest schema (QMS #63 finding 3) -------------------
+EXPECTED_CSV_COLUMNS = ["family", "market", "metric", "segment_axis",
+                        "segment", "statistic", "basis", "variant", "leg",
+                        "side", "unit", "status", "value", "n_windows",
+                        "n_observations", "undefined_replicates",
+                        "ci_lo", "ci_hi"]
+EXPECTED_PRIMARY_KEY = ["family", "market", "metric", "segment_axis",
+                        "segment", "statistic", "basis", "variant", "leg",
+                        "side"]
+
+# --- frozen m15 per-market tape population (F8 semantics under v0.8;
+# QMS #63 finding 1) ---------------------------------------------------------
+M15_TAPE_GATES = {
+    "m15_book_rows": 829_058,
+    "m15_buy_rows": 80_239,
+    "m15_sell_rows": 66_706,
+    "m15_window_rows": 478,
+    "m15_tape_rows": 976_481,
+}
+
+# --- frozen whole-tape INGESTION diagnostics (DATA_AUDIT §2; input-file
+# integrity checks, NEVER normative F8 outputs under v0.8) -------------------
 TAPE_HEADLINE_GATES = {
     "data_rows": 2_078_931,
     "book_rows": 1_631_536,
@@ -90,6 +128,25 @@ class FactsheetRefused(RuntimeError):
     """A contract, pin, or gate check failed; the build stops."""
 
 
+def _exact_int(value: str, what: str) -> int:
+    """Exact integral parse — fractional, nonfinite, or malformed values
+    refuse (silent flooring is incompatible with an exact last-wins
+    identity; QMS #63)."""
+    v = value.strip()
+    try:
+        return int(v)
+    except ValueError:
+        pass
+    try:
+        from decimal import Decimal
+        d = Decimal(v)
+        if d.is_finite() and d == int(d):
+            return int(d)
+    except Exception:
+        pass
+    raise FactsheetRefused(f"{what}: non-integral value {value!r}")
+
+
 # ---------------------------------------------------------------------------
 # Contract loading and closed-identity expansion
 # ---------------------------------------------------------------------------
@@ -99,10 +156,22 @@ def load_manifests(contract_dir: Path = CONTRACT_DIR) -> tuple[dict, dict]:
                      .read_text(encoding="utf-8"))
     inp = json.loads((contract_dir / "input_identity_manifest.json")
                      .read_text(encoding="utf-8"))
-    for name, m in (("output", out), ("input", inp)):
+    for name, m, artifact in (("output", out, "output_identifier_manifest"),
+                              ("input", inp, "input_identity_manifest")):
         if m.get("spec_version") != "v0_8":
             raise FactsheetRefused(
                 f"{name} manifest spec_version {m.get('spec_version')!r} != v0_8")
+        if m.get("artifact") != artifact:
+            raise FactsheetRefused(
+                f"{name} manifest artifact {m.get('artifact')!r} != {artifact!r}")
+        if m.get("normative") is not True:
+            raise FactsheetRefused(f"{name} manifest is not marked normative")
+    if out["csv_columns"] != EXPECTED_CSV_COLUMNS:
+        raise FactsheetRefused("output manifest csv_columns != the frozen "
+                               "18-column schema (order-sensitive)")
+    if out["primary_key"] != EXPECTED_PRIMARY_KEY:
+        raise FactsheetRefused("output manifest primary_key != the frozen "
+                               "ordered 10-column key")
     if out["vocabularies"]["market"] != ["m15"]:
         raise FactsheetRefused("output manifest market vocabulary != ['m15']")
     return out, inp
@@ -158,10 +227,21 @@ def expand_closed_identities(out_manifest: dict) -> list[tuple]:
 
 def verify_inputs(inp_manifest: dict, root: Path) -> int:
     """Every pinned file is byte-counted and sha256-hashed here, before any
-    input is parsed or ingested anywhere in the build. All mismatches are
+    input is parsed or ingested anywhere in the build. The manifest must
+    carry EXACTLY the 11 frozen distinct paths (QMS #63 finding 2); size
+    and hash are checked independently on every file; all mismatches are
     collected and reported together; any failure refuses the build."""
     entries = inp_manifest if isinstance(inp_manifest, list) \
         else inp_manifest["inputs"]
+    paths = [ent["path"] for ent in entries]
+    if sorted(set(paths)) != sorted(EXPECTED_INPUT_PATHS) or \
+            len(paths) != len(EXPECTED_INPUT_PATHS):
+        raise FactsheetRefused(
+            "input manifest completeness gate: expected exactly the 11 "
+            f"frozen distinct paths; missing "
+            f"{sorted(EXPECTED_INPUT_PATHS - set(paths))}, unexpected "
+            f"{sorted(set(paths) - EXPECTED_INPUT_PATHS)}, "
+            f"{len(paths)} entries")
     failures = []
     for ent in entries:
         p = root / ent["path"]
@@ -172,7 +252,7 @@ def verify_inputs(inp_manifest: dict, root: Path) -> int:
         if len(raw) != ent["bytes"]:
             failures.append(
                 f"{ent['path']}: {len(raw)} bytes != {ent['bytes']}")
-        elif hashlib.sha256(raw).hexdigest() != ent["sha256"]:
+        if hashlib.sha256(raw).hexdigest() != ent["sha256"]:
             failures.append(f"{ent['path']}: sha256 mismatch")
     if failures:
         raise FactsheetRefused("input identity gate: " + "; ".join(failures))
@@ -185,7 +265,8 @@ def verify_inputs(inp_manifest: dict, root: Path) -> int:
 
 def d1_ingest(root: Path, tape_relpath: str = TAPE_RELPATH,
               headline_gates: dict = TAPE_HEADLINE_GATES,
-              d1_gates: dict = D1_GATES_M15) -> dict:
+              d1_gates: dict = D1_GATES_M15,
+              m15_gates: dict = M15_TAPE_GATES) -> dict:
     """Single streaming pass over the tape. Headline counts cover the whole
     tape (all markets — ingestion gates); dedup and the analytical
     population are m15-only under the v0.8 override. Every gate defaults
@@ -193,8 +274,9 @@ def d1_ingest(root: Path, tape_relpath: str = TAPE_RELPATH,
     expected values, but a gate always runs."""
     counts = {"data_rows": 0, "book_rows": 0, "buy_rows": 0,
               "sell_rows": 0, "window_rows": 0}
+    m15 = {"m15_book_rows": 0, "m15_buy_rows": 0, "m15_sell_rows": 0,
+           "m15_window_rows": 0}
     m15_window_rows, m5_window_rows = set(), set()
-    m15_book_rows = 0
     key_counts: Counter = Counter()
     last_by_key: dict[tuple[int, int], dict] = {}
     with gzip.open(root / tape_relpath, "rt", encoding="utf-8",
@@ -202,31 +284,45 @@ def d1_ingest(root: Path, tape_relpath: str = TAPE_RELPATH,
         for row in csv.DictReader(fh):
             counts["data_rows"] += 1
             et = row["etype"]
+            is_m15 = row["market"] == "m15"
             if et == "BOOK":
                 counts["book_rows"] += 1
-                if row["market"] == "m15":
-                    m15_book_rows += 1
-                    key = (int(row["window_ts"]), int(float(row["ts_unix"])))
+                if is_m15:
+                    m15["m15_book_rows"] += 1
+                    key = (_exact_int(row["window_ts"], "window_ts"),
+                           _exact_int(row["ts_unix"], "ts_unix"))
                     key_counts[key] += 1
                     last_by_key[key] = row     # last row in file order wins
             elif et == "BUY":
                 counts["buy_rows"] += 1
+                if is_m15:
+                    m15["m15_buy_rows"] += 1
             elif et == "SELL":
                 counts["sell_rows"] += 1
+                if is_m15:
+                    m15["m15_sell_rows"] += 1
             elif et == "WINDOW":
                 counts["window_rows"] += 1
-                (m15_window_rows if row["market"] == "m15"
-                 else m5_window_rows).add(int(row["window_ts"]))
+                if is_m15:
+                    m15["m15_window_rows"] += 1
+                (m15_window_rows if is_m15
+                 else m5_window_rows).add(_exact_int(row["window_ts"],
+                                                     "window_ts"))
     observed_headline = {**counts, "m15_windows": len(m15_window_rows),
                          "m5_windows": len(m5_window_rows)}
     for k, expect in headline_gates.items():
         if observed_headline[k] != expect:
             raise FactsheetRefused(
                 f"tape headline gate {k}: {observed_headline[k]} != {expect}")
+    observed_m15 = {**m15, "m15_tape_rows": sum(m15.values())}
+    for k, expect in m15_gates.items():
+        if observed_m15[k] != expect:
+            raise FactsheetRefused(
+                f"m15 tape gate {k}: {observed_m15[k]} != {expect}")
 
     full_dedup = len(last_by_key)
     duplicate_keys = sum(1 for c in key_counts.values() if c > 1)
-    excess_rows = m15_book_rows - full_dedup
+    excess_rows = m15["m15_book_rows"] - full_dedup
     pre_start, post_end, post_end_windows, max_late = 0, 0, set(), 0
     analytical = []
     for (wts, ts), row in last_by_key.items():
@@ -251,8 +347,8 @@ def d1_ingest(root: Path, tape_relpath: str = TAPE_RELPATH,
     for k, expect in d1_gates.items():
         if observed[k] != expect:
             raise FactsheetRefused(f"D1 gate {k}: {observed[k]} != {expect}")
-    return {"headline": observed_headline, "d1": observed,
-            "analytical_rows": analytical,
+    return {"headline": observed_headline, "m15_tape": observed_m15,
+            "d1": observed, "analytical_rows": analytical,
             "m15_book_window_set": {k[0] for k in last_by_key}}
 
 
@@ -293,16 +389,22 @@ def s1_run(root: Path, contract_dir: Path = CONTRACT_DIR) -> dict:
     d2 = d2_exclusion(root, d1["m15_book_window_set"])
     return {
         "closed_identity_count": len(identities),
+        # F8 identities are m15-scoped under the v0.8 override (QMS #63
+        # finding 1): the tape population is the m15 row set, never the
+        # whole file or m5 values.
         "f08_computable_now": {
             "input_files_present_count": n_inputs,
-            "tape_row_count": d1["headline"]["data_rows"],
+            "tape_row_count": d1["m15_tape"]["m15_tape_rows"],
+            "snapshot_count": d1["d1"]["full_dedup_snapshots"],
             "dup_key_count": d1["d1"]["duplicate_keys"],
+            "excess_row_count": d1["d1"]["excess_rows"],
             "analytical_snapshot_count": d1["d1"]["analytical_snapshots"],
             "pre_start_row_count": d1["d1"]["pre_start_rows"],
             "post_end_row_count": d1["d1"]["post_end_rows"],
             "post_end_window_count": d1["d1"]["post_end_windows"],
         },
-        "tape_headline": d1["headline"],
+        "m15_tape_population": d1["m15_tape"],
+        "whole_tape_ingestion_diagnostics": d1["headline"],
         "d1_gates": d1["d1"],
         "d2_excluded_window_count": len(d2),
     }

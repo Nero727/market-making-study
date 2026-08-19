@@ -1274,25 +1274,29 @@ def test_factsheet_s1_manifest_expander():
 
 
 def test_factsheet_s1_input_verification(tmp_path):
-    """All pins are checked before any parse; a byte tamper and a missing
-    file both refuse, with the failing path named."""
-    a, b = tmp_path / "a.csv", tmp_path / "b.csv"
-    a.write_bytes(b"alpha,1\n")
-    b.write_bytes(b"beta,2\n")
+    """All 11 pins are checked before any parse; a byte tamper and a
+    missing file both refuse with the failing path named; the manifest
+    must carry exactly the 11 frozen distinct paths."""
     import hashlib as h
-    man = {"inputs": [
-        {"path": "a.csv", "bytes": 8,
-         "sha256": h.sha256(a.read_bytes()).hexdigest()},
-        {"path": "b.csv", "bytes": 7,
-         "sha256": h.sha256(b.read_bytes()).hexdigest()},
-    ]}
-    assert bf.verify_inputs(man, tmp_path) == 2
-    b.write_bytes(b"beta,3\n")
-    with pytest.raises(bf.FactsheetRefused, match="b.csv"):
-        bf.verify_inputs(man, tmp_path)
-    b.unlink()
+    root = tmp_path / "root"
+    ents = []
+    for i, rel in enumerate(sorted(bf.EXPECTED_INPUT_PATHS)):
+        f = root / rel
+        f.parent.mkdir(parents=True, exist_ok=True)
+        body = f"file{i}\n".encode()
+        f.write_bytes(body)
+        ents.append({"path": rel, "bytes": len(body),
+                     "sha256": h.sha256(body).hexdigest()})
+    man = {"inputs": ents}
+    assert bf.verify_inputs(man, root) == 11
+    victim = root / ents[3]["path"]
+    victim.write_bytes(b"tampered!\n")
+    with pytest.raises(bf.FactsheetRefused,
+                       match=ents[3]["path"].split("/")[-1]):
+        bf.verify_inputs(man, root)
+    victim.unlink()
     with pytest.raises(bf.FactsheetRefused, match="missing"):
-        bf.verify_inputs(man, tmp_path)
+        bf.verify_inputs(man, root)
 
 
 def _factsheet_root(tmp_path):
@@ -1330,6 +1334,8 @@ def _factsheet_root(tmp_path):
 FIXTURE_HEADLINE = {"data_rows": 11, "book_rows": 6, "buy_rows": 1,
                     "sell_rows": 1, "window_rows": 3, "m15_windows": 2,
                     "m5_windows": 1}
+FIXTURE_M15 = {"m15_book_rows": 5, "m15_buy_rows": 1, "m15_sell_rows": 1,
+               "m15_window_rows": 2, "m15_tape_rows": 9}
 FIXTURE_D1 = {"full_dedup_snapshots": 4, "duplicate_keys": 1,
               "excess_rows": 1, "pre_start_rows": 1, "post_end_rows": 1,
               "post_end_windows": 1, "post_end_max_lateness_s": 31,
@@ -1342,24 +1348,99 @@ def test_factsheet_s1_d1_d2_fixture(tmp_path):
     distinction, pre/post classification, and the zero-BOOK derivation."""
     root = _factsheet_root(tmp_path)
     d1 = bf.d1_ingest(root, headline_gates=FIXTURE_HEADLINE,
-                      d1_gates=FIXTURE_D1)
+                      d1_gates=FIXTURE_D1, m15_gates=FIXTURE_M15)
     assert d1["d1"] == FIXTURE_D1
     # D2: window 9900 has no BOOK rows -> derived {9900}
     derived = bf.d2_exclusion(root, d1["m15_book_window_set"],
                               frozen=frozenset({9900}))
     assert derived == frozenset({9900})
-    # a wrong frozen set refuses (equality, not subset)
-    with pytest.raises(bf.FactsheetRefused, match="D2 equality gate"):
+    # equality both directions: frozen-has-extra (derived missing it)…
+    with pytest.raises(bf.FactsheetRefused, match=r"missing \[9901\]"):
         bf.d2_exclusion(root, d1["m15_book_window_set"],
                         frozen=frozenset({9900, 9901}))
+    # …and derived-has-extra (frozen missing it) — QMS #63 finding 5a
+    with pytest.raises(bf.FactsheetRefused, match=r"extra \[9900\]"):
+        bf.d2_exclusion(root, d1["m15_book_window_set"],
+                        frozen=frozenset())
     # a wrong D1 gate refuses
     bad = dict(FIXTURE_D1, analytical_snapshots=3)
     with pytest.raises(bf.FactsheetRefused, match="analytical_snapshots"):
-        bf.d1_ingest(root, headline_gates=FIXTURE_HEADLINE, d1_gates=bad)
+        bf.d1_ingest(root, headline_gates=FIXTURE_HEADLINE, d1_gates=bad,
+                     m15_gates=FIXTURE_M15)
     # a wrong headline gate refuses
     badh = dict(FIXTURE_HEADLINE, book_rows=7)
     with pytest.raises(bf.FactsheetRefused, match="book_rows"):
-        bf.d1_ingest(root, headline_gates=badh, d1_gates=FIXTURE_D1)
+        bf.d1_ingest(root, headline_gates=badh, d1_gates=FIXTURE_D1,
+                     m15_gates=FIXTURE_M15)
+    # a wrong per-market m15 gate refuses (QMS #63 finding 1)
+    badm = dict(FIXTURE_M15, m15_tape_rows=10)
+    with pytest.raises(bf.FactsheetRefused, match="m15_tape_rows"):
+        bf.d1_ingest(root, headline_gates=FIXTURE_HEADLINE,
+                     d1_gates=FIXTURE_D1, m15_gates=badm)
+
+
+def test_factsheet_s1_completeness_and_schema_gates(tmp_path):
+    """QMS #63 findings 2 and 3: the input manifest must carry exactly the
+    11 frozen distinct paths (a same-path-repeated manifest refuses; a
+    one-entry manifest refuses); size and hash are checked independently;
+    the normative manifest schema (artifact, normative flag, ordered
+    columns and primary key) is gated."""
+    import copy
+    import json
+    # completeness: eleven duplicates of one real path refuse
+    real_path = "data/overlap_data_complete/window_index.csv"
+    dup = {"inputs": [{"path": real_path, "bytes": 1, "sha256": "0" * 64}
+                      for _ in range(11)]}
+    with pytest.raises(bf.FactsheetRefused, match="completeness"):
+        bf.verify_inputs(dup, tmp_path)
+    one = {"inputs": [{"path": real_path, "bytes": 1, "sha256": "0" * 64}]}
+    with pytest.raises(bf.FactsheetRefused, match="completeness"):
+        bf.verify_inputs(one, tmp_path)
+    # size AND hash reported independently on the same file
+    import hashlib as h
+    root = tmp_path / "r"
+    for rel in bf.EXPECTED_INPUT_PATHS:
+        f = root / rel
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_bytes(b"x")
+    man = {"inputs": [{"path": rel, "bytes": 2, "sha256": "0" * 64}
+                      for rel in sorted(bf.EXPECTED_INPUT_PATHS)]}
+    try:
+        bf.verify_inputs(man, root)
+        assert False, "should have refused"
+    except bf.FactsheetRefused as e:
+        msg = str(e)
+        assert "bytes != 2" in msg and "sha256 mismatch" in msg
+    # manifest schema gates on tampered copies of the real manifests
+    out_m, inp_m = bf.load_manifests()
+    cdir = tmp_path / "contract"
+    cdir.mkdir()
+    def write_pair(o, i):
+        (cdir / "output_identifier_manifest.json").write_text(
+            json.dumps(o), encoding="utf-8")
+        (cdir / "input_identity_manifest.json").write_text(
+            json.dumps(i), encoding="utf-8")
+    bad = copy.deepcopy(out_m); bad["artifact"] = "wrong"
+    write_pair(bad, inp_m)
+    with pytest.raises(bf.FactsheetRefused, match="artifact"):
+        bf.load_manifests(cdir)
+    bad = copy.deepcopy(out_m); bad["normative"] = False
+    write_pair(bad, inp_m)
+    with pytest.raises(bf.FactsheetRefused, match="normative"):
+        bf.load_manifests(cdir)
+    bad = copy.deepcopy(out_m); bad["primary_key"] =         list(reversed(bad["primary_key"]))
+    write_pair(bad, inp_m)
+    with pytest.raises(bf.FactsheetRefused, match="primary_key"):
+        bf.load_manifests(cdir)
+    bad = copy.deepcopy(out_m); bad["csv_columns"] = bad["csv_columns"][:-1]
+    write_pair(bad, inp_m)
+    with pytest.raises(bf.FactsheetRefused, match="csv_columns"):
+        bf.load_manifests(cdir)
+    # exact integral parsing: fractional ts refuses
+    with pytest.raises(bf.FactsheetRefused, match="non-integral"):
+        bf._exact_int("9001.5", "ts_unix")
+    assert bf._exact_int("9001", "ts_unix") == 9001
+    assert bf._exact_int("9001.0", "ts_unix") == 9001
 
 
 if __name__ == "__main__":
