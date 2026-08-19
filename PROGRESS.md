@@ -1004,6 +1004,15 @@ Last updated: 2026-08-19
   project output artifact". Real-data rerun: all gates green including
   the new m15 population gates. Suite 52/52 both modes, exit codes
   direct, zero warnings. Submitted as QMS #64.
+- QMS #64: **REVISE S1, documentation only** (all substantive #63
+  findings verified closed; production run, both suites, all attack
+  re-executions green; whole-tape figures accepted solely as
+  nonnormative ingestion diagnostics — never S5 output identities or
+  claims). One finding: two runtime strings still carried the exact
+  false wording #63 required corrected ("no files were written" in the
+  CLI print; "no disk output" in a section heading) while the docstring
+  had been fixed — both now read "no project output artifact". No
+  substantive code change. Resubmitted as QMS #65.
 
 
 ## Current checkpoint

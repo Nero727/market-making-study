@@ -378,7 +378,7 @@ def d2_exclusion(root: Path, m15_book_window_set: set,
 
 
 # ---------------------------------------------------------------------------
-# S1 orchestration (no disk output; returns the verification record)
+# S1 orchestration (no project output artifact; returns the record)
 # ---------------------------------------------------------------------------
 
 def s1_run(root: Path, contract_dir: Path = CONTRACT_DIR) -> dict:
@@ -421,8 +421,8 @@ def main() -> None:
             "m15-only override — refusing")
     record = s1_run(Path(args.root))
     print(json.dumps(record, indent=2, sort_keys=True))
-    print("\nS1 verification record only — no files were written "
-          "(no partial outputs before S5).")
+    print("\nS1 verification record only — no project output artifact "
+          "was written (no partial outputs before S5).")
 
 
 if __name__ == "__main__":
