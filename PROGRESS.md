@@ -1094,6 +1094,39 @@ Last updated: 2026-08-19
   per-window preservation assertions. Real-data rerun: all prior
   gates unchanged-green. Suite 58/58 both modes, exit codes direct,
   zero warnings. No output artifact. Resubmitted as QMS #67.
+- QMS #67: **REVISE S2, narrow** (pins, production rerun, both suite
+  modes verified; D5/D7/isolated-btc/Hazen/grid/F6-preservation
+  repairs confirmed working; all other #66 findings and rulings
+  closed). Three findings: (1) the regime-domain gate was
+  population-dependent — Sol's attacks showed unknown values
+  ACCEPTED on out-of-roster regime rows and on joined rows without
+  retained volatility, contradicting my "each field independently
+  domain-gated; unknown values refuse" — validate every regime row
+  at ingestion before contribution filtering; (2) the #66
+  primary-vs-pooled test requirement remained open — single-window
+  fixtures cannot discriminate pooled from equal-window statistics;
+  add unequal-window fixtures, the untested roster-duplicate
+  refusal, and independent late/bracket attacks; (3) my dispatch's
+  test-function count was FALSE — I declared "2 new + 3 extended"
+  when the revision added 3 new functions and extended 2 (the
+  refuted claim stands verbatim in the #67 dispatch archive).
+- **2026-08-19:** S2 revision 2 — all three #67 findings closed:
+  (1) all three regime fields are normalized and domain-gated for
+  EVERY regime row at ingestion, before uniqueness-join filtering;
+  Sol's two acceptance attacks (out-of-roster row, joined row
+  without retained rv) are now refusing fixture tests, plus
+  independent early/late/bracket single-field attacks and the
+  roster-duplicate refusal; (2) new unequal-window discrimination
+  test: F2 grid indicator pooled 0.25 vs equal-window 0.5 and F6
+  prob state-share pooled 7/12 vs equal-window 0.75, both derived
+  from the preserved S2 structures, with pooled totals asserted
+  equal to the per-window sums; (3) the correct count for revision 1
+  was 3 new test functions + 2 extended; this revision adds 1 new
+  function and extends 1 (suite 58 -> 59). Real-data rerun:
+  verification record IDENTICAL to revision 1 (the ingestion-wide
+  domain gate refuses nothing on the real regime file — all 415 rows
+  are in-domain). Suite 59/59 both modes, exit codes direct, zero
+  warnings. No output artifact. Resubmitted as QMS #68.
 
 
 ## Current checkpoint

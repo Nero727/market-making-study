@@ -661,7 +661,15 @@ def f07_compute(analytical_by_window: dict, root: Path,
             w = _exact_int(row["window_ts"], "regime window_ts")
             if w in regime:
                 raise FactsheetRefused(f"F7 regime uniqueness: {w} duplicated")
-            regime[w] = row
+            # domain-gate ALL THREE fields for EVERY regime row at
+            # ingestion, before any contribution filtering (QMS #67
+            # finding 1) — out-of-roster and non-retained rows included
+            regime[w] = {
+                "question": row["question"],
+                "early": _regime_segment("regime_early", row["early"]),
+                "late": _regime_segment("regime_late", row["late"]),
+                "bracket": _regime_segment("regime_bracket", row["bracket"]),
+            }
     joined = {w: r for w, r in regime.items() if w in roster_q}
     for w, r in joined.items():
         if r["question"] != roster_q[w]:
@@ -676,13 +684,10 @@ def f07_compute(analytical_by_window: dict, root: Path,
              "regime_bracket": Counter()}
     for w, ter in tercile.items():
         if w in joined:
-            r = joined[w]
-            cross["regime_early"][(ter, _regime_segment(
-                "regime_early", r["early"]))] += 1
-            cross["regime_late"][(ter, _regime_segment(
-                "regime_late", r["late"]))] += 1
-            cross["regime_bracket"][(ter, _regime_segment(
-                "regime_bracket", r["bracket"]))] += 1
+            r = joined[w]      # fields already normalized + domain-gated
+            cross["regime_early"][(ter, r["early"])] += 1
+            cross["regime_late"][(ter, r["late"])] += 1
+            cross["regime_bracket"][(ter, r["bracket"])] += 1
     return {"rv_by_window": rv_by_window, "tercile_lo": lo, "tercile_hi": hi,
             "tercile_by_window": tercile,
             "tercile_window_counts": dict(Counter(tercile.values())),

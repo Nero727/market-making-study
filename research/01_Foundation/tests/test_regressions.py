@@ -1610,7 +1610,7 @@ def test_factsheet_s2_regime_gates(tmp_path):
     and out-of-domain regime values all refuse."""
     roots = []
 
-    def build_root(regime_body):
+    def build_root(regime_body, roster_body="m15,9900,Q2\n"):
         root = tmp_path / f"root{len(roots)}"
         roots.append(root)
         (root / "data" / "overlap_data_complete").mkdir(parents=True)
@@ -1618,7 +1618,7 @@ def test_factsheet_s2_regime_gates(tmp_path):
         with open(root / "data" / "overlap_data_complete"
                   / "window_index.csv", "w", encoding="utf-8",
                   newline="") as fh:
-            fh.write("market,window_ts,question\nm15,9900,Q2\n")
+            fh.write("market,window_ts,question\n" + roster_body)
         with open(root / "v10" / "window_regime9_2026-06-21.csv", "w",
                   encoding="utf-8", newline="") as fh:
             fh.write("window_ts,question,early,late,bracket\n" + regime_body)
@@ -1634,14 +1634,40 @@ def test_factsheet_s2_regime_gates(tmp_path):
         {"ter1|whip__trend": 1}
     with pytest.raises(bf.FactsheetRefused, match="regime uniqueness"):
         bf.f07_compute({9900: w2}, build_root(ok + ok), retention_gate=1)
+    with pytest.raises(bf.FactsheetRefused, match="roster uniqueness"):
+        bf.f07_compute({9900: w2},
+                       build_root(ok, roster_body="m15,9900,Q2\nm15,9900,Q2\n"),
+                       retention_gate=1)
     with pytest.raises(bf.FactsheetRefused, match="question gate"):
         bf.f07_compute({9900: w2},
                        build_root("9900,QX,Whip,Trend,Whip->Trend\n"),
                        retention_gate=1)
-    with pytest.raises(bf.FactsheetRefused, match="domain gate"):
+    # each regime field independently domain-gated on a contributing row
+    with pytest.raises(bf.FactsheetRefused, match="regime_early"):
         bf.f07_compute({9900: w2},
-                       build_root("9900,Q2,Chop,Trend,Chop->Trend\n"),
+                       build_root("9900,Q2,Chop,Trend,Whip->Trend\n"),
                        retention_gate=1)
+    with pytest.raises(bf.FactsheetRefused, match="regime_late"):
+        bf.f07_compute({9900: w2},
+                       build_root("9900,Q2,Whip,Chop,Whip->Trend\n"),
+                       retention_gate=1)
+    with pytest.raises(bf.FactsheetRefused, match="regime_bracket"):
+        bf.f07_compute({9900: w2},
+                       build_root("9900,Q2,Whip,Trend,Whip->Chop\n"),
+                       retention_gate=1)
+    # QMS #67 finding 1: the gate is population-independent — an unknown
+    # value refuses on an OUT-OF-ROSTER regime row ...
+    with pytest.raises(bf.FactsheetRefused, match="regime_early"):
+        bf.f07_compute({9900: w2},
+                       build_root(ok + "7777,QX,Chop,Trend,Chop->Trend\n"),
+                       retention_gate=1)
+    # ... and on a JOINED row whose window has no retained volatility
+    with pytest.raises(bf.FactsheetRefused, match="regime_bracket"):
+        bf.f07_compute(
+            {9900: w2},
+            build_root(ok + "9000,Q1,Trend,Trend,Trend->Chop\n",
+                       roster_body="m15,9000,Q1\nm15,9900,Q2\n"),
+            retention_gate=1)
 
 
 def test_factsheet_s2_d7_boundary_conventions():
@@ -1662,6 +1688,58 @@ def test_factsheet_s2_d7_boundary_conventions():
     assert p(1599) == "p60_80" and p(1600) == "p80_95"
     assert p(1899) == "p80_95" and p(1900) == "p95_100"
     assert p(2000) == "p95_100"
+
+
+def test_factsheet_s2_primary_vs_pooled_preservation():
+    """The preserved S2 structures must support pooled AND equal-window
+    primary statistics that actually DIFFER on unequal windows
+    (QMS #66/#67 requirement): F2 grid indicator pooled 0.25 vs
+    equal-window 0.5; F6 prob state-time share pooled 7/12 vs
+    equal-window 0.75."""
+    def mk(wts, ts, ub, ua, db, da):
+        return {"window_ts": str(wts), "ts_unix": str(ts), "up_bid": ub,
+                "up_ask": ua, "dn_bid": db, "dn_ask": da, "btc": "",
+                "mins_left": "14"}
+    # F2: window 9000 = 1 both-valid row ON the 0.01 grid; window 9100 =
+    # 3 both-valid rows OFF it
+    rows_f2 = [mk(9000, 9001, "0.49", "0.51", "0.49", "0.51")] + [
+        mk(9100, 9101 + i, "0.491", "0.511", "0.489", "0.509")
+        for i in range(3)]
+    f = bf.f0102_observations(bf.d5_classify(rows_f2)["states"], {})
+    assert f["grid_counts"] == {(9000, "12_15"): [1, 1],
+                                (9100, "12_15"): [3, 0]}
+    pooled = f["on_grid_rows"] / f["both_valid_rows"]
+    by_w = {}
+    for (wts, _), (n, on) in f["grid_counts"].items():
+        c = by_w.setdefault(wts, [0, 0])
+        c[0] += n
+        c[1] += on
+    equal_window = sum(on / n for n, on in by_w.values()) / len(by_w)
+    assert pooled == 0.25 and equal_window == 0.5
+
+    # F6: window 9000 = span 2, fully in-state; window 9100 = span 10,
+    # 5 s in-state at cap 5 and 5 s stale
+    rows_f6 = [mk(9000, 9001, "0.49", "0.51", "", ""),
+               mk(9000, 9003, "0.49", "0.51", "", ""),
+               mk(9100, 9101, "0.97", "0.99", "", ""),
+               mk(9100, 9111, "0.97", "0.99", "", "")]
+    d5 = bf.d5_classify(rows_f6)
+    f06 = bf.f06_compute(d5["states"], gates=d5["counts"])
+    pw = f06["per_window"]
+    assert pw[9000]["span_s"] == 2 and pw[9100]["span_s"] == 10
+    assert pw[9000]["state_time"][5]["prob"] == {"p40_60": 2}
+    assert pw[9100]["state_time"][5]["prob"] == {"p95_100": 5}
+    assert pw[9000]["stale_time"][5] == 0 and pw[9100]["stale_time"][5] == 5
+    pooled_share = (sum(sum(w["state_time"][5]["prob"].values())
+                        for w in pw.values())
+                    / sum(w["span_s"] for w in pw.values()))
+    ew_share = sum(sum(w["state_time"][5]["prob"].values()) / w["span_s"]
+                   for w in pw.values()) / len(pw)
+    assert abs(pooled_share - 7 / 12) < 1e-12
+    assert ew_share == 0.75 and pooled_share != ew_share
+    # pooled totals must equal the sum of the preserved per-window values
+    assert f06["time_in_state"][5]["prob"] == {"p40_60": 2, "p95_100": 5}
+    assert f06["stale_time"][5] == 5
 
 
 if __name__ == "__main__":
