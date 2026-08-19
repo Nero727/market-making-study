@@ -475,23 +475,40 @@ def classify_leg(bid_str: str, ask_str: str):
 
 
 def d5_classify(rows: list) -> dict:
-    """Classify both legs of every row. Returns per-row states plus the
-    four-way counts (invalid = any class other than 'valid')."""
+    """Classify both legs of every row. Returns per-row states, the
+    four-way counts (invalid = any class other than 'valid'), and the
+    full per-leg class partition, gated to sum to the row count."""
     states = []
     up_invalid = dn_invalid = neither = not_both = 0
+    class_counts = {"up": Counter(), "dn": Counter()}
     for row in rows:
         u_cls, ub, ua = classify_leg(row["up_bid"], row["up_ask"])
         d_cls, db, da = classify_leg(row["dn_bid"], row["dn_ask"])
+        class_counts["up"][u_cls] += 1
+        class_counts["dn"][d_cls] += 1
         u_ok, d_ok = u_cls == "valid", d_cls == "valid"
         up_invalid += not u_ok
         dn_invalid += not d_ok
         neither += (not u_ok) and (not d_ok)
         not_both += not (u_ok and d_ok)
         states.append((row, u_cls, ub, ua, d_cls, db, da))
+    for leg in ("up", "dn"):
+        if sum(class_counts[leg].values()) != len(rows):
+            raise FactsheetRefused(
+                f"D5 partition gate: {leg} class counts do not sum to "
+                f"{len(rows)}")
     return {"states": states,
             "counts": {"up_invalid": up_invalid, "dn_invalid": dn_invalid,
                        "neither_leg_valid_count": neither,
-                       "not_both_legs_valid_count": not_both}}
+                       "not_both_legs_valid_count": not_both},
+            "class_counts": {
+                leg: {"d5_integrity_refused_count": cc["integrity_refused"],
+                      "d5_missing_count": cc["missing"],
+                      "d5_boundary_count": cc["boundary"],
+                      "d5_crossed_count": cc["crossed"],
+                      "d5_two_sided_valid_count": cc["valid"],
+                      "leg_invalid_count": len(rows) - cc["valid"]}
+                for leg, cc in class_counts.items()}}
 
 
 def _ttr_segment(mins_left_str: str):
@@ -554,36 +571,66 @@ def _hazen_quantile_uniform(sorted_vals: list, q: float) -> float:
     return float(sorted_vals[-1])
 
 
+# Frozen regime segment encodings — mirror the v0_8 output manifest's
+# closed segment_axes; s2_run cross-checks these against the loaded
+# manifest so the constants cannot drift from the contract.
+REGIME_AXIS_SEGMENTS = {
+    "regime_early": ("range", "trend", "whip"),
+    "regime_late": ("range", "trend", "whip"),
+    "regime_bracket": ("range__range", "range__trend", "range__whip",
+                       "trend__range", "trend__trend", "trend__whip",
+                       "whip__range", "whip__trend", "whip__whip"),
+}
+
+
+def _regime_segment(axis: str, raw: str) -> str:
+    """Normalize a regime-file value to the manifest encoding (lowercase,
+    '->' -> '__') and domain-gate it against the closed axis."""
+    seg = raw.strip().lower().replace("->", "__")
+    if seg not in REGIME_AXIS_SEGMENTS[axis]:
+        raise FactsheetRefused(
+            f"F7 regime domain gate: {axis} value {raw!r} normalizes to "
+            f"{seg!r}, not in the closed segment set")
+    return seg
+
+
 def f07_compute(analytical_by_window: dict, root: Path,
                 roster_relpath: str = ROSTER_RELPATH,
                 regime_relpath: str = "v10/window_regime9_2026-06-21.csv",
                 retention_gate: int = F7_RETENTION_GATE_M15) -> dict:
     """F7: per-window 1-second BTC realized volatility, tercile cuts over
-    retained windows (DECLARED READING, flagged for audit: the cut points
-    use the D8 Hazen operator with uniform weights at q=1/3, 2/3;
-    'boundaries -> lower' assigns rv == cut to the lower tercile), and the
-    regime-file reconciliation gates (v0.5 F7)."""
+    retained windows (QMS #66 R1 ratified: the cut points use the Hazen
+    operator with uniform weights at q=1/3, 2/3; 'boundaries -> lower'
+    assigns rv == cut to the lower tercile), and the regime-file
+    reconciliation gates (v0.5 F7). Every non-empty btc in the analytical
+    population is validated BEFORE return construction (QMS #66 R2)."""
     import math
     rv_by_window = {}
     for wts, rows in analytical_by_window.items():
         rows_sorted = sorted(rows, key=lambda r: _exact_int(r["ts_unix"], "ts"))
+        btc_val = []
+        for r in rows_sorted:
+            if not r["btc"]:
+                btc_val.append(None)
+                continue
+            try:
+                p = float(r["btc"])
+            except ValueError:
+                raise FactsheetRefused(
+                    f"F7 btc integrity: unparseable non-empty btc in "
+                    f"window {wts}")
+            if not (math.isfinite(p) and p > 0):
+                raise FactsheetRefused(
+                    f"F7 btc integrity: non-positive or non-finite btc "
+                    f"in window {wts}")
+            btc_val.append(p)
         rets = []
-        for a, b in zip(rows_sorted, rows_sorted[1:]):
-            ta = _exact_int(a["ts_unix"], "ts")
-            tb = _exact_int(b["ts_unix"], "ts")
-            if tb - ta == 1 and a["btc"] and b["btc"]:
-                try:
-                    pa, pb = float(a["btc"]), float(b["btc"])
-                except ValueError:
-                    raise FactsheetRefused(
-                        f"F7 btc integrity: unparseable non-empty btc in "
-                        f"window {wts}")
-                if not (math.isfinite(pa) and math.isfinite(pb)
-                        and pa > 0 and pb > 0):
-                    raise FactsheetRefused(
-                        f"F7 btc integrity: non-positive or non-finite btc "
-                        f"in window {wts}")
-                rets.append(math.log(pb / pa))
+        for i in range(len(rows_sorted) - 1):
+            ta = _exact_int(rows_sorted[i]["ts_unix"], "ts")
+            tb = _exact_int(rows_sorted[i + 1]["ts_unix"], "ts")
+            if tb - ta == 1 and btc_val[i] is not None \
+                    and btc_val[i + 1] is not None:
+                rets.append(math.log(btc_val[i + 1] / btc_val[i]))
         if len(rets) >= F7_MIN_RETURNS:
             mean = sum(rets) / len(rets)
             var = sum((r - mean) ** 2 for r in rets) / (len(rets) - 1)
@@ -625,32 +672,44 @@ def f07_compute(analytical_by_window: dict, root: Path,
         "roster_windows_without_regime_count":
             len(roster_q) - len(joined),
     }
-    cross = Counter()
+    cross = {"regime_early": Counter(), "regime_late": Counter(),
+             "regime_bracket": Counter()}
     for w, ter in tercile.items():
         if w in joined:
             r = joined[w]
-            cross[(ter, r["early"], r["late"], r["bracket"])] += 1
+            cross["regime_early"][(ter, _regime_segment(
+                "regime_early", r["early"]))] += 1
+            cross["regime_late"][(ter, _regime_segment(
+                "regime_late", r["late"]))] += 1
+            cross["regime_bracket"][(ter, _regime_segment(
+                "regime_bracket", r["bracket"]))] += 1
     return {"rv_by_window": rv_by_window, "tercile_lo": lo, "tercile_hi": hi,
             "tercile_by_window": tercile,
             "tercile_window_counts": dict(Counter(tercile.values())),
             "regime_recon": recon,
-            "regime_cross_counts": {" | ".join(k): v
-                                    for k, v in sorted(cross.items())}}
+            "regime_cross_counts": {
+                axis: {f"{t}|{s}": n for (t, s), n in sorted(c.items())}
+                for axis, c in cross.items()}}
 
 
 def f0102_observations(d5_states: list, tercile_by_window: dict) -> dict:
     """f01/f02 per-leg spread observations over two-sided-valid analytical
     rows, with D7 segment tags; f02 shares and the spread-value histogram
-    (rule-axis data, emitted at S5); the 0.01-sub-grid share over rows with
-    BOTH legs valid."""
+    (rule-axis data, emitted at S5); the f02 all_prices_on_0p01_grid
+    indicator over rows with BOTH legs valid, retained per (window, TTR)
+    so S5 can produce both the pooled and the equal-window primary rows;
+    the single legless d7_out_of_range_count (one per analytical row,
+    regardless of leg validity — QMS #66 finding 2)."""
     obs = {"up": [], "dn": []}
-    ttr_refused = {"up": 0, "dn": 0}
+    d7_out_of_range_count = 0
     hist = {"up": Counter(), "dn": Counter()}
     shares = {}
-    both_valid_rows = 0
-    subgrid_rows = 0
+    grid_counts: dict = {}       # (window_ts, ttr_segment) -> [n_rows, n_on]
     for row, u_cls, ub, ua, d_cls, db, da in d5_states:
         wts = _exact_int(row["window_ts"], "window_ts")
+        ttr = _ttr_segment(row["mins_left"])
+        if ttr is None:
+            d7_out_of_range_count += 1
         prob_seg = None
         if u_cls == "valid":
             prob_seg = _prob_segment(ub + ua)      # 2*mid in mills
@@ -658,16 +717,14 @@ def f0102_observations(d5_states: list, tercile_by_window: dict) -> dict:
             if cls != "valid":
                 continue
             sp = a - b
-            ttr = _ttr_segment(row["mins_left"])
-            if ttr is None:
-                ttr_refused[leg] += 1
             obs[leg].append((wts, sp, ttr, prob_seg,
                              tercile_by_window.get(wts)))
             hist[leg][sp] += 1
         if u_cls == "valid" and d_cls == "valid":
-            both_valid_rows += 1
+            cell = grid_counts.setdefault((wts, ttr), [0, 0])
+            cell[0] += 1
             if ub % 10 == 0 and ua % 10 == 0 and db % 10 == 0 and da % 10 == 0:
-                subgrid_rows += 1
+                cell[1] += 1
     for leg in ("up", "dn"):
         n = len(obs[leg])
         shares[leg] = {
@@ -677,10 +734,12 @@ def f0102_observations(d5_states: list, tercile_by_window: dict) -> dict:
             "spread_le_0p010_share": (sum(1 for o in obs[leg] if o[1] <= 10) / n) if n else None,
             "spread_le_0p020_share": (sum(1 for o in obs[leg] if o[1] <= 20) / n) if n else None,
         }
-    return {"obs": obs, "ttr_refused": ttr_refused,
+    both_valid_rows = sum(c[0] for c in grid_counts.values())
+    on_grid_rows = sum(c[1] for c in grid_counts.values())
+    return {"obs": obs, "d7_out_of_range_count": d7_out_of_range_count,
             "spread_hist": {leg: dict(h) for leg, h in hist.items()},
             "shares": shares, "both_valid_rows": both_valid_rows,
-            "subgrid_rows": subgrid_rows}
+            "on_grid_rows": on_grid_rows, "grid_counts": grid_counts}
 
 
 def f05_compute(analytical_by_window: dict, raw_last_ts_by_window: dict,
@@ -753,16 +812,17 @@ def f06_compute(d5_states: list,
                 f"F6 invalid-driver gate {k}: {counts[k]} != {expect}")
 
     dims = ("prob", "up_spread", "dn_spread")
-    time_in_state: dict = {cap: {d: Counter() for d in dims} for cap in F6_CAPS}
-    invalid_time = {cap: {d: 0 for d in dims} for cap in F6_CAPS}
-    stale_time = {cap: 0 for cap in F6_CAPS}
+    # per-window preservation (QMS #66 finding 5): S5's equal-window
+    # primary basis needs per-window state/invalid/stale/span at every cap
+    per_window: dict = {}
     transitions = {d: Counter() for d in dims}
     total_span = 0
     for wts, snaps in by_window.items():
         snaps.sort()
         w_span = snaps[-1][0] - snaps[0][0] if len(snaps) > 1 else 0
         total_span += w_span
-        w_attr = {cap: {d: 0 for d in dims} for cap in F6_CAPS}
+        w_state = {cap: {d: Counter() for d in dims} for cap in F6_CAPS}
+        w_invalid = {cap: {d: 0 for d in dims} for cap in F6_CAPS}
         w_stale = {cap: 0 for cap in F6_CAPS}
         for a, b in zip(snaps, snaps[1:]):
             gap = b[0] - a[0]
@@ -772,11 +832,9 @@ def f06_compute(d5_states: list,
                 head = min(gap, cap)
                 for d in dims:
                     if states[d] is not None:
-                        time_in_state[cap][d][states[d]] += head
+                        w_state[cap][d][states[d]] += head
                     else:
-                        invalid_time[cap][d] += head
-                    w_attr[cap][d] += head
-                stale_time[cap] += gap - head
+                        w_invalid[cap][d] += head
                 w_stale[cap] += gap - head
             for d in dims:
                 if states[d] is not None and nxt[d] is not None \
@@ -785,11 +843,29 @@ def f06_compute(d5_states: list,
         # exact-integer sum-to-one gate, per window, dimension, and cap
         for cap in F6_CAPS:
             for d in dims:
-                if w_attr[cap][d] + w_stale[cap] != w_span:
+                attributed = sum(w_state[cap][d].values()) + w_invalid[cap][d]
+                if attributed + w_stale[cap] != w_span:
                     raise FactsheetRefused(
                         f"F6 sum-to-one gate: window {wts} cap {cap} dim "
-                        f"{d}: {w_attr[cap][d]} + {w_stale[cap]} != {w_span}")
+                        f"{d}: {attributed} + {w_stale[cap]} != {w_span}")
+        per_window[wts] = {
+            "span_s": w_span,
+            "state_time": {cap: {d: dict(c) for d, c in v.items()}
+                           for cap, v in w_state.items()},
+            "invalid_time": w_invalid, "stale_time": w_stale}
+    # pooled totals derived from the preserved per-window values
+    time_in_state: dict = {cap: {d: Counter() for d in dims}
+                           for cap in F6_CAPS}
+    invalid_time = {cap: {d: 0 for d in dims} for cap in F6_CAPS}
+    stale_time = {cap: 0 for cap in F6_CAPS}
+    for w in per_window.values():
+        for cap in F6_CAPS:
+            for d in dims:
+                time_in_state[cap][d].update(w["state_time"][cap][d])
+                invalid_time[cap][d] += w["invalid_time"][cap][d]
+            stale_time[cap] += w["stale_time"][cap]
     return {"invalid_driver_counts": counts,
+            "per_window": per_window,
             "time_in_state": {cap: {d: dict(c) for d, c in v.items()}
                               for cap, v in time_in_state.items()},
             "invalid_time": invalid_time, "stale_time": stale_time,
@@ -806,6 +882,14 @@ def s2_run(root: Path, contract_dir: Path = CONTRACT_DIR) -> dict:
     No project output artifact is written."""
     out_manifest, inp_manifest = load_manifests(contract_dir)
     identities = expand_closed_identities(out_manifest)
+    # bind the frozen regime encodings to the contract: the manifest's
+    # closed segment_axes must equal the in-code constants exactly
+    for axis, segs in REGIME_AXIS_SEGMENTS.items():
+        manifest_segs = tuple(out_manifest["segment_axes"][axis]["segments"])
+        if manifest_segs != segs:
+            raise FactsheetRefused(
+                f"regime encoding drift: manifest {axis} segments "
+                f"{manifest_segs} != frozen {segs}")
     n_inputs = verify_inputs(inp_manifest, root)
     d1 = d1_ingest(root)
     d2 = d2_exclusion(root, d1["m15_book_window_set"])
@@ -843,21 +927,25 @@ def s2_run(root: Path, contract_dir: Path = CONTRACT_DIR) -> dict:
             "d2_excluded_window_count": len(d2),
         },
         "full_d1_d5_ingestion_diagnostics": full_d5["counts"],
+        "d5_analytical_class_counts": ana_d5["class_counts"],
+        "d7_out_of_range_count": f0102["d7_out_of_range_count"],
         "f06_invalid_driver_gates": f06["invalid_driver_counts"],
         "f07": {
             "retained_windows": len(f07["rv_by_window"]),
             "tercile_lo": f07["tercile_lo"], "tercile_hi": f07["tercile_hi"],
             "tercile_window_counts": f07["tercile_window_counts"],
             "regime_recon": f07["regime_recon"],
+            "regime_cross_counts": f07["regime_cross_counts"],
         },
         "f01_f02": {
             "valid_rows": {leg: f0102["shares"][leg]["n_valid_rows"]
                            for leg in ("up", "dn")},
             "shares": f0102["shares"],
-            "ttr_refused": f0102["ttr_refused"],
             "both_valid_rows": f0102["both_valid_rows"],
-            "subgrid_share": (f0102["subgrid_rows"] / f0102["both_valid_rows"]
-                              if f0102["both_valid_rows"] else None),
+            "all_prices_on_0p01_grid_share":
+                (f0102["on_grid_rows"] / f0102["both_valid_rows"]
+                 if f0102["both_valid_rows"] else None),
+            "grid_cells_preserved": len(f0102["grid_counts"]),
             "distinct_spread_values":
                 {leg: len(f0102["spread_hist"][leg]) for leg in ("up", "dn")},
         },
@@ -870,6 +958,7 @@ def s2_run(root: Path, contract_dir: Path = CONTRACT_DIR) -> dict:
             "total_observed_span_s": f06["total_observed_span_s"],
             "prob_transition_pairs": len(f06["prob_transition_counts"]),
             "stale_time_cap5_s": f06["stale_time"][5],
+            "per_window_preserved": len(f06["per_window"]),
         },
     }
 

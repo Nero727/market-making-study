@@ -1467,6 +1467,17 @@ def test_factsheet_s2_d5_and_f06_fixture():
     assert classes == [("valid", "valid"), ("valid", "missing"),
                        ("valid", "crossed"),
                        ("integrity_refused", "boundary")]
+    # full per-leg class partition (QMS #66 finding 1)
+    assert d5["class_counts"]["up"] == {
+        "d5_integrity_refused_count": 1, "d5_missing_count": 0,
+        "d5_boundary_count": 0, "d5_crossed_count": 0,
+        "d5_two_sided_valid_count": 3, "leg_invalid_count": 1}
+    assert d5["class_counts"]["dn"] == {
+        "d5_integrity_refused_count": 0, "d5_missing_count": 1,
+        "d5_boundary_count": 1, "d5_crossed_count": 1,
+        "d5_two_sided_valid_count": 1, "leg_invalid_count": 3}
+    # bid = ask is valid at spread 0 (v0.5 D5 class 5)
+    assert bf.classify_leg("0.5", "0.5") == ("valid", 500, 500)
     f06 = bf.f06_compute(d5["states"], gates=d5["counts"])
     # cap 5: prob p40_60 = 1+2 = 3 s; p95_100 = 5 s; stale = 1 s;
     # dn-spread invalid = 2+5 = 7 s; exactly one prob transition
@@ -1477,6 +1488,13 @@ def test_factsheet_s2_d5_and_f06_fixture():
     assert f06["prob_transition_counts"] == {"p40_60->p95_100": 1}
     # cap 1: every interval head is 1 s; stale = (1-1)+(2-1)+(6-1) = 6
     assert f06["stale_time"][1] == 6
+    # per-window preservation for the S5 primary basis (QMS #66 finding 5)
+    w = f06["per_window"][9000]
+    assert w["span_s"] == 9
+    assert w["state_time"][5]["prob"] == {"p40_60": 3, "p95_100": 5}
+    assert w["state_time"][5]["up_spread"] == {20: 1, 10: 2, 5: 5}
+    assert w["invalid_time"][5]["dn_spread"] == 7
+    assert w["stale_time"][5] == 1 and w["stale_time"][1] == 6
     # a wrong invalid-driver gate refuses
     bad = dict(d5["counts"], up_invalid=2)
     with pytest.raises(bf.FactsheetRefused, match="up_invalid"):
@@ -1534,14 +1552,26 @@ def test_factsheet_s2_f07_and_f0102_fixture(tmp_path):
     assert f07["regime_recon"] == {
         "regime_rows_not_in_roster_count": 1,
         "roster_windows_without_regime_count": 1}
+    # three SEPARATE cross-tabs with manifest encodings (QMS #66 finding 3)
+    assert f07["regime_cross_counts"] == {
+        "regime_early": {"ter1|trend": 1},
+        "regime_late": {"ter1|range": 1},
+        "regime_bracket": {"ter1|trend__range": 1}}
     # retention gate refuses when wrong
     with pytest.raises(bf.FactsheetRefused, match="retention"):
         bf.f07_compute(by_window, root, retention_gate=2)
-    # non-positive non-empty btc refuses (declared integrity reading)
+    # non-positive non-empty btc refuses (QMS #66 R2)
     corrupt = [dict(r) for r in w2]
     corrupt[5]["btc"] = "0"
     with pytest.raises(bf.FactsheetRefused, match="btc integrity"):
         bf.f07_compute({9900: corrupt}, root, retention_gate=1)
+    # an ISOLATED malformed btc (no 1 s neighbor) also refuses (finding 4)
+    isolated = [dict(r) for r in w2] + [{
+        "window_ts": "9900", "ts_unix": "9950", "up_bid": "0.49",
+        "up_ask": "0.51", "dn_bid": "0.49", "dn_ask": "0.51",
+        "btc": "abc", "mins_left": "14"}]
+    with pytest.raises(bf.FactsheetRefused, match="btc integrity"):
+        bf.f07_compute({9900: isolated}, root, retention_gate=1)
     # f01/f02 over window 9900's valid rows plus one off-grid row
     extra = {"window_ts": "9900", "ts_unix": "9950", "up_bid": "0.981",
              "up_ask": "0.982", "dn_bid": "", "dn_ask": "",
@@ -1552,11 +1582,86 @@ def test_factsheet_s2_f07_and_f0102_fixture(tmp_path):
     assert f["shares"]["up"]["spread_eq_0p010_share"] == 0
     assert abs(f["shares"]["up"]["spread_eq_0p001_share"] - 1 / 32) < 1e-12
     assert f["shares"]["dn"]["n_valid_rows"] == 31
-    assert f["both_valid_rows"] == 31 and f["subgrid_rows"] == 31
-    assert f["ttr_refused"]["up"] == 1             # mins_left 16 > 15
+    assert f["both_valid_rows"] == 31 and f["on_grid_rows"] == 31
+    # legless D7 diagnostic: the mins_left=16 row counts ONCE (finding 2)
+    assert f["d7_out_of_range_count"] == 1
+    # the grid indicator keeps window + TTR identity (finding 6)
+    assert f["grid_counts"] == {(9900, "12_15"): [31, 31]}
     assert f["spread_hist"]["up"] == {20: 31, 1: 1}
     # every 9900 observation carries its tercile tag
     assert all(o[4] == "ter1" for o in f["obs"]["dn"])
+
+
+def test_factsheet_s2_hazen_discriminates():
+    """The ratified Hazen operator (plot positions (i-0.5)/n) on [1,2,3,4]
+    gives 11/6 and 19/6 at q = 1/3, 2/3 — values NumPy's default type-7
+    operator ((n-1)q interpolation) would report as exactly 2 and 3."""
+    lo = bf._hazen_quantile_uniform([1, 2, 3, 4], 1 / 3)
+    hi = bf._hazen_quantile_uniform([1, 2, 3, 4], 2 / 3)
+    assert abs(lo - 11 / 6) < 1e-12 and lo != 2.0
+    assert abs(hi - 19 / 6) < 1e-12 and hi != 3.0
+    # clamping at the extreme plot positions
+    assert bf._hazen_quantile_uniform([1, 2, 3, 4], 0.0) == 1.0
+    assert bf._hazen_quantile_uniform([1, 2, 3, 4], 1.0) == 4.0
+
+
+def test_factsheet_s2_regime_gates(tmp_path):
+    """F7 regime-file refusals: duplicate window_ts, question mismatch,
+    and out-of-domain regime values all refuse."""
+    roots = []
+
+    def build_root(regime_body):
+        root = tmp_path / f"root{len(roots)}"
+        roots.append(root)
+        (root / "data" / "overlap_data_complete").mkdir(parents=True)
+        (root / "v10").mkdir()
+        with open(root / "data" / "overlap_data_complete"
+                  / "window_index.csv", "w", encoding="utf-8",
+                  newline="") as fh:
+            fh.write("market,window_ts,question\nm15,9900,Q2\n")
+        with open(root / "v10" / "window_regime9_2026-06-21.csv", "w",
+                  encoding="utf-8", newline="") as fh:
+            fh.write("window_ts,question,early,late,bracket\n" + regime_body)
+        return root
+    w2 = [{"window_ts": "9900", "ts_unix": str(9901 + i),
+           "up_bid": "0.49", "up_ask": "0.51", "dn_bid": "0.49",
+           "dn_ask": "0.51", "btc": str(100.0 + i * 0.01),
+           "mins_left": "14"} for i in range(31)]
+    ok = "9900,Q2,Whip,Trend,Whip->Trend\n"
+    f07 = bf.f07_compute({9900: w2}, build_root(ok), retention_gate=1)
+    assert f07["regime_cross_counts"]["regime_early"] == {"ter1|whip": 1}
+    assert f07["regime_cross_counts"]["regime_bracket"] == \
+        {"ter1|whip__trend": 1}
+    with pytest.raises(bf.FactsheetRefused, match="regime uniqueness"):
+        bf.f07_compute({9900: w2}, build_root(ok + ok), retention_gate=1)
+    with pytest.raises(bf.FactsheetRefused, match="question gate"):
+        bf.f07_compute({9900: w2},
+                       build_root("9900,QX,Whip,Trend,Whip->Trend\n"),
+                       retention_gate=1)
+    with pytest.raises(bf.FactsheetRefused, match="domain gate"):
+        bf.f07_compute({9900: w2},
+                       build_root("9900,Q2,Chop,Trend,Chop->Trend\n"),
+                       retention_gate=1)
+
+
+def test_factsheet_s2_d7_boundary_conventions():
+    """Exact v0.4 boundary semantics: TTR buckets are lower-exclusive
+    (12 < m <= 15 etc., closed at 0); probability bands are
+    lower-inclusive half-open with [.95, 1] closed."""
+    seg = bf._ttr_segment
+    assert seg("15") == "12_15" and seg("12.0001") == "12_15"
+    assert seg("12") == "9_12" and seg("9") == "6_9"
+    assert seg("6") == "3_6" and seg("3") == "0_3" and seg("0") == "0_3"
+    assert seg("15.0001") is None and seg("-0.0001") is None
+    assert seg("nan") is None and seg("inf") is None and seg("x") is None
+    p = bf._prob_segment          # argument is 2*mid in mills
+    assert p(99) == "p00_05" and p(100) == "p05_20"
+    assert p(399) == "p05_20" and p(400) == "p20_40"
+    assert p(799) == "p20_40" and p(800) == "p40_60"
+    assert p(1199) == "p40_60" and p(1200) == "p60_80"
+    assert p(1599) == "p60_80" and p(1600) == "p80_95"
+    assert p(1899) == "p80_95" and p(1900) == "p95_100"
+    assert p(2000) == "p95_100"
 
 
 if __name__ == "__main__":

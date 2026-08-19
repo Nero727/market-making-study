@@ -1048,6 +1048,52 @@ Last updated: 2026-08-19
   terciles 155/155/155; F5 undefined 0; TTR refused 0/0. Suite 55/55
   both modes, exit codes direct, zero warnings. No output artifact.
   Submitted as QMS #66.
+- QMS #66: **REVISE S2** (pins, production rerun, both suite modes,
+  S1 gates, f07-before-consumers all verified; R1 RATIFIED — Hazen
+  uniform-weight cuts at 1/3, 2/3 now binding for F7; R2 accepted as
+  hardening subject to full-population validation; R3/R4/R5
+  accepted). Seven findings: (1) D5 output metrics incomplete — the
+  manifest requires each class per leg + leg_invalid_count, partition
+  gated to 372,996, observed values NOT promoted to frozen gates;
+  (2) the D7 refusal diagnostic must be the single legless
+  d7_out_of_range_count, one per analytical row, not per-leg counts
+  among valid observations; (3) regime cross-tabs must be three
+  separate axes (regime_early/late/bracket) in the manifest's
+  lowercase encodings, domain-gated, not joint raw-key tuples;
+  (4) R2 was not implemented as claimed — an isolated malformed btc
+  escaped validation because only pair-eligible values were checked;
+  validate every non-empty btc in the analytical F7 population;
+  (5) F6 discarded the per-window/per-cap/per-dimension data the S5
+  primary basis needs — preserve state/invalid/stale/span; (6) the
+  grid metric is f02's all_prices_on_0p01_grid_share, not a
+  "sub-grid" share — renamed, with the indicator retained per
+  (window, TTR); (7) test-coverage claim false — the single-value
+  Hazen fixture cannot discriminate operators; boundary/regime/
+  preservation tests missing. S3 blocked pending revision.
+- **2026-08-19:** S2 revision 1 — all seven #66 findings closed:
+  (1) d5_classify emits the full per-leg partition with the manifest
+  metric names, partition-gated to the population; real values match
+  Sol's independent derivation exactly (UP missing 29,293 / valid
+  343,703; DN missing 29,285 / valid 343,711; all other classes 0) —
+  emitted as outputs, not promoted to frozen gates; (2) single
+  legless d7_out_of_range_count, one per analytical row (real value
+  0); (3) three separate regime cross-tabs in the manifest's
+  lowercase encodings, domain-gated, with the frozen encoding
+  constants bound to the loaded manifest by an equality gate at
+  s2_run start (each axis sums to the 414 joined pairs); (4) every
+  non-empty btc in the analytical F7 population validated before
+  return construction — Sol's isolated-malformed-btc attack is now a
+  refusing fixture test; (5) f06 preserves per-window/per-cap/
+  per-dimension state/invalid/stale/span (468 windows), pooled
+  totals derived from the preserved values; (6) renamed to f02's
+  all_prices_on_0p01_grid_share with the indicator retained per
+  (window, TTR) — 2,269 cells; (7) new tests: Hazen-vs-type-7
+  discrimination (11/6 and 19/6 on [1,2,3,4] where type-7 gives
+  exactly 2 and 3), regime uniqueness/question/domain refusals,
+  bid=ask validity, exact TTR and probability boundary conventions,
+  per-window preservation assertions. Real-data rerun: all prior
+  gates unchanged-green. Suite 58/58 both modes, exit codes direct,
+  zero warnings. No output artifact. Resubmitted as QMS #67.
 
 
 ## Current checkpoint
