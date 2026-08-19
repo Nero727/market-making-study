@@ -1,10 +1,16 @@
 # Does market making make sense here? — the MM-feasibility checkpoint
 
+> ⚠️ **DEFINITIONAL AMENDMENT UNDER AUDIT (QMS #58)** — the certified
+> initial checkpoint (QMS #57 at `c9730e5`) remains controlling until
+> approval. *(This banner comes off in the post-approval commit.)*
+
 *Task 6 in [TASKS.md](../../../TASKS.md) — the rolling MM-feasibility
 checkpoint (QMS #52/#53 approved design; the #54, #55, and #56 audit findings applied). Initial
 checkpoint, 2026-08-14, over the certified outputs currently available
 from tasks 1–5; later task outputs are admitted only once certified, and
-each substantive revision of this one in-place report is audited.*
+each substantive revision of this one in-place report is audited.
+Definitional amendment 2026-08-14 (operator-directed): §2 now spells out
+what a CLOB is; no claim, number, or ledger change.*
 
 *Claim discipline: every **empirical claim about the market** below
 carries a bracketed claim ID and is present in
@@ -37,9 +43,14 @@ untouched-forward evaluation (task 17).
 
 Structurally, yes — and it was practiced:
 
-- The venue is a continuous-auction, order-driven CLOB with signed
-  orders, off-chain matching, and on-chain settlement [STRUCT_CLOB,
-  documented]; post-only orders exist [STRUCT_POST_ONLY, documented];
+- The venue is a continuous-auction, order-driven **central limit
+  order book (CLOB)** — the standard exchange design in which every
+  participant's resting limit orders are collected into one shared,
+  price-ordered book, visible to all, and incoming orders execute
+  against the best-priced resting orders (a definitional statement, not
+  a ledger claim) — here with signed orders, off-chain matching, and
+  on-chain settlement [STRUCT_CLOB, documented]; post-only orders exist
+  [STRUCT_POST_ONLY, documented];
   there is no designated dealer — liquidity provision is voluntary and
   open [STRUCT_NO_DEALER, documented].
 - The study wallet ran **94.98% maker** across its 368,937 analytical
