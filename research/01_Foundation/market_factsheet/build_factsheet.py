@@ -278,10 +278,25 @@ def d1_ingest(root: Path, tape_relpath: str = TAPE_RELPATH,
     m15 = {"m15_book_rows": 0, "m15_buy_rows": 0, "m15_sell_rows": 0,
            "m15_window_rows": 0}
     m15_window_rows, m5_window_rows = set(), set()
+    from decimal import Decimal, InvalidOperation
     key_counts: Counter = Counter()
     last_by_key: dict[tuple[int, int], dict] = {}
     side_counts: Counter = Counter()      # (window_ts, side) fill-row counts
-    m15_window_tape_rows: list = []       # the m15 WINDOW rows (F10 source)
+    m15_window_tape_rows: list = []       # m15 WINDOW rows (F10 recon)
+    fill_usd_sum = Decimal(0)             # m15 BUY+SELL usd (F10 recon)
+
+    def _fill_usd(row):
+        try:
+            u = Decimal(row["usd"])
+        except (InvalidOperation, KeyError):
+            raise FactsheetRefused(
+                f"tape integrity: unparseable usd on a "
+                f"{row.get('etype')} row in window {row.get('window_ts')}")
+        if not u.is_finite():
+            raise FactsheetRefused(
+                f"tape integrity: non-finite usd on a "
+                f"{row.get('etype')} row in window {row.get('window_ts')}")
+        return u
     with gzip.open(root / tape_relpath, "rt", encoding="utf-8",
                    newline="") as fh:
         for row in csv.DictReader(fh):
@@ -302,12 +317,14 @@ def d1_ingest(root: Path, tape_relpath: str = TAPE_RELPATH,
                     m15["m15_buy_rows"] += 1
                     side_counts[(_exact_int(row["window_ts"], "window_ts"),
                                  "buy")] += 1
+                    fill_usd_sum += _fill_usd(row)
             elif et == "SELL":
                 counts["sell_rows"] += 1
                 if is_m15:
                     m15["m15_sell_rows"] += 1
                     side_counts[(_exact_int(row["window_ts"], "window_ts"),
                                  "sell")] += 1
+                    fill_usd_sum += _fill_usd(row)
             elif et == "WINDOW":
                 counts["window_rows"] += 1
                 if is_m15:
@@ -360,6 +377,7 @@ def d1_ingest(root: Path, tape_relpath: str = TAPE_RELPATH,
             "full_dedup_rows": list(last_by_key.values()),
             "m15_book_window_set": {k[0] for k in last_by_key},
             "m15_fill_side_counts": dict(side_counts),
+            "m15_fill_usd_sum": fill_usd_sum,
             "m15_window_tape_rows": m15_window_tape_rows}
 
 
@@ -982,6 +1000,7 @@ def _s2_core(root: Path, contract_dir: Path = CONTRACT_DIR) -> tuple:
     }
     return record, {"f07": f07,
                     "m15_fill_side_counts": d1["m15_fill_side_counts"],
+                    "m15_fill_usd_sum": d1["m15_fill_usd_sum"],
                     "m15_window_tape_rows": d1["m15_window_tape_rows"]}
 
 
@@ -1330,7 +1349,8 @@ def load_m15_roster_index(root: Path,
 
 
 def f09_compute(root: Path, roster: dict, tape_side_counts: dict,
-                tob_index: dict, fills_relpath: str = FILLS_RELPATH) -> dict:
+                tob_index: dict, tape_fill_usd_sum=None,
+                fills_relpath: str = FILLS_RELPATH) -> dict:
     """F9 per the frozen v0.4/v0.5 mapping under v0.6/v0.7/v0.8: domain
     validation first; roster + token-name mapping; identity-tuple
     uniqueness gate; per-window BUY/SELL reconciliation gates against
@@ -1349,6 +1369,7 @@ def f09_compute(root: Path, roster: dict, tape_side_counts: dict,
     unmapped = 0
     identity_seen: set = set()
     mapped_side_counts: Counter = Counter()
+    mapped_usdc_sum = Decimal(0)     # ALL valid mapped fills (both sides)
     behavioral = []          # (wts, leg, side, role, shares, usdc, price, ep)
     all_valid_sell = 0
     all_valid_sell_maker = 0
@@ -1386,6 +1407,17 @@ def f09_compute(root: Path, roster: dict, tape_side_counts: dict,
                     f"F9 identity gate: duplicate fill identity "
                     f"{row['tx_hash']}/{row['evt_index']}")
             identity_seen.add(ident)
+            # the canonical-price zero-mismatch gate covers EVERY
+            # domain-valid fill, BEFORE mapping (QMS #71 finding 1 — the
+            # frozen audit defines it as a full-population gate)
+            price = Fraction(usdc) / Fraction(shares)
+            diff = abs(price - Fraction(effp))
+            if diff > tol:
+                raise FactsheetRefused(
+                    f"F9 canonical-price gate: |usdc/shares - "
+                    f"effective_price| = {float(diff)} > 1e-9 at "
+                    f"{row['tx_hash']}/{row['evt_index']}")
+            max_price_diff = max(max_price_diff, diff)
             q = row["question"]
             name = row["token_outcome_name"]
             if q in by_question and name == f"Up-{q}":
@@ -1396,16 +1428,9 @@ def f09_compute(root: Path, roster: dict, tape_side_counts: dict,
                 unmapped += 1
                 continue
             wts = by_question[q]
-            price = Fraction(usdc) / Fraction(shares)
-            diff = abs(price - Fraction(effp))
-            if diff > tol:
-                raise FactsheetRefused(
-                    f"F9 canonical-price gate: |usdc/shares - "
-                    f"effective_price| = {float(diff)} > 1e-9 at "
-                    f"{row['tx_hash']}/{row['evt_index']}")
-            max_price_diff = max(max_price_diff, diff)
             side_l = side.lower()
             mapped_side_counts[(wts, side_l)] += 1
+            mapped_usdc_sum += usdc
             if side == "SELL":
                 all_valid_sell += 1
                 if role == "MAKER":
@@ -1432,15 +1457,25 @@ def f09_compute(root: Path, roster: dict, tape_side_counts: dict,
         raise FactsheetRefused(
             f"F9 reconciliation gate: mapped fills in non-roster "
             f"windows {sorted(set(w for w, _ in stray))[:5]}")
+    # bind Σ usdc_amount over ALL valid mapped fills to the tape's
+    # BUY+SELL usd sum exactly (QMS #71 finding 3)
+    if tape_fill_usd_sum is not None and mapped_usdc_sum != tape_fill_usd_sum:
+        raise FactsheetRefused(
+            f"F9 usd reconciliation gate: mapped usdc sum "
+            f"{mapped_usdc_sum} != tape fill usd sum {tape_fill_usd_sum}")
 
-    # behavioral metrics + location classification
+    # behavioral metrics + location classification (per-window state
+    # preserved for S5's equal-window primary basis — QMS #71 finding 4)
     import bisect
     obs = []                 # (wts, ttr, leg, side, shares, usdc)
     ttr_refused = 0
     per_window_counts: Counter = Counter()
+    per_window_maker_buy: Counter = Counter()
     n_buy_maker = 0
     n_buy = 0
     loc = {age: Counter() for age in LOCATION_AGES}
+    loc_pw = {age: Counter() for age in LOCATION_AGES}
+    classified_pw = {age: Counter() for age in LOCATION_AGES}
     unclassified = {age: Counter() for age in LOCATION_AGES}
     for wts, leg, side_l, role_l, shares, usdc, price, epoch in behavioral:
         seconds_left = wts + DURATION_M15 - epoch
@@ -1452,6 +1487,8 @@ def f09_compute(root: Path, roster: dict, tape_side_counts: dict,
         if side_l == "buy":
             n_buy += 1
             n_buy_maker += role_l == "maker"
+            if role_l == "maker":
+                per_window_maker_buy[wts] += 1
         series = tob_index.get((wts, leg), ())
         # bisect on (epoch,) lands before any row with ts == epoch, so
         # series[pos] is the latest STRICTLY-earlier valid row; if it is
@@ -1474,11 +1511,15 @@ def f09_compute(root: Path, roster: dict, tape_side_counts: dict,
             else:
                 b = "gt_ask"
             loc[age][(leg, side_l, b)] += 1
+            loc_pw[age][(wts, leg, side_l, b)] += 1
+            classified_pw[age][(wts, leg, side_l)] += 1
     return {
         "source_rows": n_rows,
         "f9_domain_refused_count": domain_refused,
-        "f9_unmapped_count": unmapped,
+        "f9_effprice_ratio_mismatch_count": 0,   # gated: any exceedance
+        "f9_unmapped_count": unmapped,           # refuses above
         "mapped_fills": sum(mapped_side_counts.values()),
+        "mapped_usdc_sum": mapped_usdc_sum,
         "max_price_diff": float(max_price_diff),
         "behavioral_fills": len(behavioral),
         "behavioral_buy": n_buy,
@@ -1488,7 +1529,12 @@ def f09_compute(root: Path, roster: dict, tape_side_counts: dict,
         "ttr_refused_count": ttr_refused,
         "obs": obs,
         "per_window_counts": per_window_counts,
+        "per_window_maker_buy": dict(per_window_maker_buy),
         "location_counts": {age: dict(c) for age, c in loc.items()},
+        "location_counts_per_window": {age: dict(c)
+                                       for age, c in loc_pw.items()},
+        "classified_per_window": {age: dict(c)
+                                  for age, c in classified_pw.items()},
         "unclassified_counts": {age: dict(c)
                                 for age, c in unclassified.items()},
     }
@@ -1498,47 +1544,65 @@ def f10_compute(window_tape_rows: list, root: Path, roster: dict,
                 ledger_relpath: str = LEDGER_RELPATH,
                 pnl_total_gate: str = F10_PNL_TOTAL_M15,
                 pos_gate: int = F10_POS_PNL_WINDOWS_M15) -> dict:
-    """F10 from the tape's m15 WINDOW rows (exact Decimal): per-window
-    pnl / pair_cost / comp_winner / sellback / buy_usd; the frozen gates
-    pnl_total == $79,163.09 exactly and positive-PnL windows == 287. The
-    per-window ledger is reconciled by question (uniqueness + coverage
-    counted; per-column mismatches counted as diagnostics — declared
-    reading: the tape WINDOW rows are the metric source)."""
+    """F10 with the LEDGER as the authoritative metric source (QMS #71
+    ruling on R3 — DATA_AUDIT names the per-window ledger authoritative):
+    ledger question uniqueness, exact roster coverage, domains, and the
+    frozen pnl_total == $79,163.09 / positive-PnL == 287 gates all run on
+    the ledger. The tape's redundant WINDOW rows are an EXACT
+    reconciliation GATE: coverage, emptiness pattern, and all five
+    values must agree or the build refuses. Empty ratio columns
+    (pair_cost/comp_winner/sellback) are undefined SOURCE values,
+    counted; pnl and buy_usd are required (QMS #71 R2 as corrected —
+    these do not populate undefined_replicates, which is
+    bootstrap-specific)."""
     from decimal import Decimal, InvalidOperation
-    per_window = {}
-    undefined_counts: Counter = Counter()
-    for row in window_tape_rows:
-        wts = _exact_int(row["window_ts"], "window_ts")
-        if wts in per_window:
-            raise FactsheetRefused(f"F10: duplicate WINDOW row for {wts}")
+
+    F10_COLS = ("pnl", "pair_cost", "comp_winner", "sellback", "buy_usd")
+
+    def parse_cols(row, label, undefined_counter=None):
         vals = {}
-        for col in ("pnl", "pair_cost", "comp_winner", "sellback",
-                    "buy_usd"):
+        for col in F10_COLS:
             raw = row[col]
             if raw == "":
-                # pair_cost / comp_winner / sellback are ratios that are
-                # legitimately UNDEFINED for windows without buys/pairs
-                # (declared reading: the ledger shows the identical empty
-                # pattern); pnl and buy_usd are required
                 if col in ("pnl", "buy_usd"):
                     raise FactsheetRefused(
-                        f"F10 integrity: empty {col} in window {wts}")
+                        f"F10 integrity: empty {col} in {label}")
                 vals[col] = None
-                undefined_counts[col] += 1
+                if undefined_counter is not None:
+                    undefined_counter[col] += 1
                 continue
             try:
                 v = Decimal(raw)
             except InvalidOperation:
                 raise FactsheetRefused(
-                    f"F10 integrity: unparseable {col} in window {wts}")
+                    f"F10 integrity: unparseable {col} in {label}")
             if not v.is_finite():
                 raise FactsheetRefused(
-                    f"F10 integrity: non-finite {col} in window {wts}")
+                    f"F10 integrity: non-finite {col} in {label}")
             vals[col] = v
-        per_window[wts] = vals
+        return vals
+
+    # the ledger — authoritative metric source
+    undefined_counts: Counter = Counter()
+    by_question = roster["by_question"]
+    per_window = {}
+    with open(root / ledger_relpath, newline="", encoding="utf-8") as fh:
+        for row in csv.DictReader(fh):
+            q = row["question"]
+            if q not in by_question:
+                raise FactsheetRefused(
+                    f"F10 ledger coverage gate: question {q!r} not in "
+                    f"the roster")
+            wts = by_question[q]
+            if wts in per_window:
+                raise FactsheetRefused(
+                    f"F10 ledger gate: question {q!r} duplicated")
+            per_window[wts] = parse_cols(row, f"ledger question {q!r}",
+                                         undefined_counts)
     if set(per_window) != set(roster["by_window"]):
         raise FactsheetRefused(
-            "F10: WINDOW rows do not cover the roster windows exactly")
+            "F10 ledger coverage gate: ledger does not cover the roster "
+            "windows exactly")
     pnl_total = sum(v["pnl"] for v in per_window.values())
     if pnl_total != Decimal(pnl_total_gate):
         raise FactsheetRefused(
@@ -1547,48 +1611,33 @@ def f10_compute(window_tape_rows: list, root: Path, roster: dict,
     if pos != pos_gate:
         raise FactsheetRefused(
             f"F10 positive-PnL gate: {pos} != {pos_gate}")
-    # ledger reconciliation (diagnostics)
-    ledger_q = {}
-    with open(root / ledger_relpath, newline="", encoding="utf-8") as fh:
-        for row in csv.DictReader(fh):
-            q = row["question"]
-            if q in ledger_q:
+
+    # the tape WINDOW rows — exact reconciliation GATE
+    seen = set()
+    for row in window_tape_rows:
+        wts = _exact_int(row["window_ts"], "window_ts")
+        if wts in seen:
+            raise FactsheetRefused(f"F10: duplicate WINDOW row for {wts}")
+        seen.add(wts)
+        if wts not in per_window:
+            raise FactsheetRefused(
+                f"F10 WINDOW reconciliation gate: window {wts} not in "
+                f"the ledger")
+        tv = parse_cols(row, f"WINDOW row {wts}")
+        for col in F10_COLS:
+            if tv[col] != per_window[wts][col]:
                 raise FactsheetRefused(
-                    f"F10 ledger gate: question {q!r} duplicated")
-            ledger_q[q] = row
-    roster_questions = {info["question"]
-                       for info in roster["by_window"].values()}
-    recon = {
-        "ledger_rows": len(ledger_q),
-        "ledger_not_in_roster": len(set(ledger_q) - roster_questions),
-        "roster_without_ledger": len(roster_questions - set(ledger_q)),
-    }
-    mismatch = Counter()
-    for wts, info in roster["by_window"].items():
-        lrow = ledger_q.get(info["question"])
-        if lrow is None:
-            continue
-        for col in ("pnl", "pair_cost", "comp_winner", "sellback",
-                    "buy_usd"):
-            tv = per_window[wts][col]
-            lraw = lrow[col]
-            if tv is None or lraw == "":
-                # undefined agrees with undefined; anything else mismatches
-                if not (tv is None and lraw == ""):
-                    mismatch[col] += 1
-                continue
-            try:
-                lv = Decimal(lraw)
-            except InvalidOperation:
-                mismatch[col] += 1
-                continue
-            if lv != tv:
-                mismatch[col] += 1
+                    f"F10 WINDOW reconciliation gate: window {wts} "
+                    f"{col}: tape {tv[col]} != ledger "
+                    f"{per_window[wts][col]}")
+    if seen != set(per_window):
+        raise FactsheetRefused(
+            "F10 WINDOW reconciliation gate: WINDOW rows do not cover "
+            "the roster windows exactly")
     return {"per_window": per_window,
             "pnl_total": str(pnl_total), "positive_pnl_windows": pos,
             "undefined_counts": dict(undefined_counts),
-            "ledger_recon": recon,
-            "ledger_column_mismatch_counts": dict(mismatch)}
+            "window_reconciliation": "exact"}
 
 
 def s4_run(root: Path, contract_dir: Path = CONTRACT_DIR) -> dict:
@@ -1598,12 +1647,14 @@ def s4_run(root: Path, contract_dir: Path = CONTRACT_DIR) -> dict:
     record, state = _s3_core(root, contract_dir)
     roster = load_m15_roster_index(root)
     f09 = f09_compute(root, roster, state["m15_fill_side_counts"],
-                      state["f0304"]["tob_index"])
+                      state["f0304"]["tob_index"],
+                      tape_fill_usd_sum=state["m15_fill_usd_sum"])
     f10 = f10_compute(state["m15_window_tape_rows"], root, roster)
     behavioral_usdc_sum = sum(o[5] for o in f09["obs"])
     record["f09"] = {
         k: f09[k] for k in (
-            "source_rows", "f9_domain_refused_count", "f9_unmapped_count",
+            "source_rows", "f9_domain_refused_count",
+            "f9_effprice_ratio_mismatch_count", "f9_unmapped_count",
             "mapped_fills", "max_price_diff", "behavioral_fills",
             "behavioral_buy", "behavioral_maker_buy",
             "all_valid_mapped_sell", "all_valid_mapped_sell_maker",
@@ -1625,15 +1676,20 @@ def s4_run(root: Path, contract_dir: Path = CONTRACT_DIR) -> dict:
         str(age): f09["unclassified_counts"][age]
         for age in LOCATION_AGES}
     record["f09"]["behavioral_usdc_sum"] = str(behavioral_usdc_sum)
+    record["f09"]["mapped_usdc_sum"] = str(f09["mapped_usdc_sum"])
+    record["f09"]["tape_fill_usd_sum"] = str(state["m15_fill_usd_sum"])
+    record["f09"]["per_window_state_preserved"] = {
+        "maker_buy_windows": len(f09["per_window_maker_buy"]),
+        "location_cells_age2":
+            len(f09["location_counts_per_window"][2]),
+    }
     record["f10"] = {
         "pnl_total": f10["pnl_total"],
         "positive_pnl_windows": f10["positive_pnl_windows"],
         "window_count": len(f10["per_window"]),
         "undefined_counts": f10["undefined_counts"],
-        "ledger_recon": f10["ledger_recon"],
-        "ledger_column_mismatch_counts":
-            f10["ledger_column_mismatch_counts"],
-        "fills_usd_sum_reconciliation": str(behavioral_usdc_sum),
+        "window_reconciliation": f10["window_reconciliation"],
+        "fills_usd_sum_reconciliation": str(f09["mapped_usdc_sum"]),
     }
     return record
 

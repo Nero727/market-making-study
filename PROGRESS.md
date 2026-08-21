@@ -1262,6 +1262,58 @@ Last updated: 2026-08-19
   S2/S3 records verified unchanged. Suite 63/63 both modes, exit
   codes direct, zero warnings. No output artifact. Submitted as
   QMS #71.
+- QMS #71: **REVISE S4** (pins, production rerun in 611 s, both
+  suite modes, submitted counts, S1–S3 identity, no-output state all
+  verified — but "all gates green" was MIS-FRAMED: two mandatory
+  gates were incomplete, the F10 authority reversed, one metric on
+  the wrong population). Findings: (1) the canonical-price gate must
+  cover EVERY domain-valid fill BEFORE mapping — Sol's attack placed
+  a false effective_price on an unmapped fill and it was accepted;
+  (2) R3 REJECTED — DATA_AUDIT names the per-window LEDGER the
+  authoritative economics source; WINDOW rows are reconciliation;
+  Sol's WINDOW-pnl-1-vs-ledger-99 attack returned 1; make the
+  redundant WINDOW representation an EXACT reconciliation GATE;
+  (3) R4 REJECTED — fills_usd_sum_reconciliation covers ALL valid
+  mapped fills (Sol's derivation: 2,665,832.852721, equal to tape
+  BUY+SELL usd; bind that equality as a gate; behavioral-only
+  1,907,124.468096 was wrong); (4) R6 REJECTED as submitted — the
+  retained observations omit role and location bin, so S5 cannot
+  derive equal-window primary maker_share or location_share;
+  preserve per-window maker numerators and per-window
+  (leg, side, age, bin) counts with classified denominators, plus
+  unequal-window discrimination fixtures. R1/R5 accepted; R2
+  accepted with correction (empty ratios are undefined SOURCE
+  values giving defined populations 453/464/464 — they do NOT
+  populate undefined_replicates, which is bootstrap-specific).
+  S5 blocked pending revision.
+- **2026-08-19:** S4 revision 1 — all four #71 findings closed per
+  the rulings: (1) the canonical-price 1e-9 gate now runs on EVERY
+  domain-valid fill BEFORE mapping (identity gate likewise);
+  f9_effprice_ratio_mismatch_count emitted as the F8 row (0); Sol's
+  unmapped-fill attack is a refusing regression; real max deviation
+  unchanged at 2.2487884868336677e-16 over all 566,195 domain-valid
+  fills; (2) F10 reworked ledger-authoritative — uniqueness, exact
+  roster coverage, domains, and both frozen gates run on the ledger;
+  the tape WINDOW rows are an EXACT reconciliation GATE (coverage +
+  emptiness + all five values; Sol's pnl 1-vs-99 and
+  value-vs-undefined attacks are refusing regressions); real run:
+  reconciliation exact across 478 windows, pnl_total "79163.09",
+  positive 287, undefined 25/14/14; (3)
+  fills_usd_sum_reconciliation = Σ usdc over ALL valid mapped fills
+  = 2665832.852721 — reproducing Sol's independent derivation
+  EXACTLY — with mapped-sum == tape BUY+SELL usd sum bound as a
+  live GATE (d1_ingest additively extended with the exact-Decimal
+  tape fill usd sum); behavioral sum retained as a diagnostic;
+  (4) per-window primary state preserved: maker-buy numerators
+  (478 windows — every window has at least one maker buy) and
+  per-window (leg, side, age, bin) location counts with classified
+  denominators (5,012 age-2 cells); new unequal-window fixture
+  proves primary differs from pooled for maker_share (0.5 vs 2/3)
+  and location inside-share (0.5 vs 2/3). R2 correction adopted in
+  the f10 docstring (undefined_replicates is bootstrap-specific).
+  Embedded S2/S3 records verified unchanged. Suite 64/64 both
+  modes, exit codes direct, zero warnings. No output artifact.
+  Resubmitted as QMS #72.
 
 
 ## Current checkpoint
