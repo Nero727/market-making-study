@@ -1215,6 +1215,20 @@ Last updated: 2026-08-19
   F4 obs up 785,270 / dn 784,999. Embedded S2 record verified
   unchanged. Suite 61/61 both modes, exit codes direct, zero
   warnings. No output artifact. Resubmitted as QMS #70.
+- 🏁 **QMS #70: APPROVE S3** — slice S3 of the task-4 factsheet is
+  certified at 5c99c1b (arc: #69 REVISE 3 → #70; Sol's independent
+  source-only pass exactly reproduced the population counts; the
+  post-end-only attack re-executed and held; all five mandated
+  regressions verified exercised; every submitted count, sum, and
+  diagnostic reproduced). Certified S3 machinery: exact-Decimal
+  ladder validation (parse_float=Decimal, frozen rules, four ladders
+  independently) over the FULL eligible book-overlap population
+  (858,844 rows / 489 windows, extra windows without vol_tercile);
+  eligible-presence window reconciliation; column-driven
+  exact-Decimal TTR; inclusive Decimal depth bands; F4 imbalances
+  with crossed-pair counting; all new counts as output metrics, no
+  new frozen gates. "No discrepancy or remaining mis-framing found."
+  S4 (f09/f10) may proceed. Pushed.
 
 
 ## Current checkpoint
