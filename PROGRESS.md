@@ -1229,6 +1229,39 @@ Last updated: 2026-08-19
   with crossed-pair counting; all new counts as output metrics, no
   new frozen gates. "No discrepancy or remaining mis-framing found."
   S4 (f09/f10) may proceed. Pushed.
+- **2026-08-19:** Task-4 slice S4 built (F9 target-wallet fill
+  behavior + F10 settlement economics per the #62 boundaries, every
+  inherited gate live): F9 domain validation first (byte-exact
+  side/role, exact fill_time format, finite-decimal sign
+  constraints; fee_usdc integrity-only under v0.7); roster
+  uniqueness both directions; token-name mapping; identity-tuple
+  uniqueness GATE; per-window BUY/SELL three-way reconciliation
+  GATES (mapped == tape == window_index n_buy/n_sell, all 478
+  windows incl. zero-fill); canonical price = exact rational
+  usdc/shares with the 1e-9 zero-mismatch GATE; behavioral
+  population = mapped BUYs + mapped MAKER SELLs; location bins vs
+  the latest strictly-earlier same-leg two-sided-valid book row
+  (S3's TOB index; ages 1/2/5 s). F10 from the tape's m15 WINDOW
+  rows in exact Decimal with the frozen GATES pnl_total ==
+  $79,163.09 and positive-PnL == 287/478. DATA DISCOVERY: 25 windows
+  carry legitimately undefined ratio columns (pair_cost 25,
+  comp_winner/sellback 14 — no buys/no pairs); the ledger shows the
+  IDENTICAL empty pattern; empty ratio columns = undefined+counted
+  (pnl/buy_usd strictly required), empty==empty in reconciliation —
+  declared reading. Real-data results: ALL gates green — mapped
+  146,945 = exactly 80,239 BUY + 66,706 SELL (the frozen tape
+  counts) through the three-way gate; domain refused 0; unmapped
+  419,250 (fills beyond the overlap roster); max canonical-price
+  deviation 2.2487884868336677e-16 (Sol's own v0.5-era full-pass
+  figure was 2.249e-16); behavioral 93,859 (maker-buy share 94.03%;
+  sell-maker share 20.42% / phantom-taker 79.58%); TTR-outside
+  fills 69 (counted, kept in non-TTR identities); location
+  classified 86,527 at age 2 with every age partition summing
+  exactly to 93,859; F10 ledger reconciliation PERFECT (478/0/0,
+  zero column mismatches); undefined counts 25/14/14. Embedded
+  S2/S3 records verified unchanged. Suite 63/63 both modes, exit
+  codes direct, zero warnings. No output artifact. Submitted as
+  QMS #71.
 
 
 ## Current checkpoint

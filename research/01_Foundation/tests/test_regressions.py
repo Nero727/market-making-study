@@ -1895,5 +1895,167 @@ def test_factsheet_s3_f0304_fixture(tmp_path):
         bf.f0304_compute(root2, frozenset({9000}), {})
 
 
+# --- factsheet slice S4: F9 fills / F10 economics ---------------------------
+
+W1 = 1774200000        # fixture m15 windows (fill_time-compatible epochs)
+W2 = 1774200900
+FILL_COLS = ["fill_time", "tx_hash", "evt_index", "order_hash", "token_id",
+             "role", "side", "shares", "usdc_amount", "effective_price",
+             "fee_usdc", "token_outcome_name", "question"]
+
+
+def _fill(n, side, role, q, name, shares, usdc, effp,
+          fill_time="2026-03-22 17:28:43.000 UTC"):
+    return [fill_time, f"0xtx{n}", str(n), f"0xoh{n}", f"tok{n}",
+            role, side, shares, usdc, effp, "0", name, q]
+
+
+def _s4_roots(tmp_path, fill_rows):
+    root = tmp_path / f"r{len(list(tmp_path.iterdir()))}"
+    (root / "data" / "overlap_data_complete").mkdir(parents=True)
+    with open(root / "data" / "overlap_data_complete" / "window_index.csv",
+              "w", encoding="utf-8", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["market", "window_ts", "question", "n_buy", "n_sell"])
+        w.writerow(["m15", str(W1), "Q1", "3", "2"])
+        w.writerow(["m15", str(W2), "Q2", "0", "0"])
+        w.writerow(["m5", "77", "QM5", "9", "9"])   # filtered out
+    with open(root / "data" / "dune_0x8dxd_15min_backfill.csv", "w",
+              encoding="utf-8", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(FILL_COLS)
+        w.writerows(fill_rows)
+    return root
+
+
+def test_factsheet_s4_f09_fixture(tmp_path):
+    """F9 end-to-end on hand-computed fills: domain refusal, mapping,
+    identity gate, per-window reconciliation gates, the 1e-9 canonical
+    price gate, behavioral population, TTR from fill_time, and location
+    bins with strict earliness."""
+    from decimal import Decimal
+    from fractions import Fraction
+    # fill_time 17:28:43 UTC -> epoch 1774200523; seconds_left in W1 =
+    # 1774200900 - 1774200523 = 377 -> TTR bucket 6_9
+    rows = [
+        _fill(1, "BUY", "MAKER", "Q1", "Up-Q1", "2", "1", "0.5"),
+        _fill(2, "BUY", "TAKER", "Q1", "Down-Q1", "4", "1", "0.25"),
+        _fill(3, "BUY", "MAKER", "Q1", "Up-Q1", "2", "1", "0.5"),
+        _fill(4, "SELL", "MAKER", "Q1", "Up-Q1", "2", "1", "0.5"),
+        _fill(5, "SELL", "TAKER", "Q1", "Up-Q1", "2", "1", "0.5"),
+        _fill(6, "BUY", "MAKER", "QX", "Up-QX", "2", "1", "0.5"),  # unmapped
+        _fill(7, "buy", "MAKER", "Q1", "Up-Q1", "2", "1", "0.5"),  # refused
+    ]
+    root = _s4_roots(tmp_path, rows)
+    roster = bf.load_m15_roster_index(root)
+    assert roster["by_question"] == {"Q1": W1, "Q2": W2}
+    tape_counts = {(W1, "buy"): 3, (W1, "sell"): 2}
+    tob = {(W1, "up"): [(Decimal("1774200522.5"), 490, 510),
+                        (Decimal("1774200523"), 480, 520)]}
+    f09 = bf.f09_compute(root, roster, tape_counts, tob)
+    assert f09["source_rows"] == 7
+    assert f09["f9_domain_refused_count"] == 1
+    assert f09["f9_unmapped_count"] == 1
+    assert f09["mapped_fills"] == 5
+    assert f09["behavioral_fills"] == 4          # 3 BUYs + MAKER SELL
+    assert f09["behavioral_buy"] == 3 and f09["behavioral_maker_buy"] == 2
+    assert f09["all_valid_mapped_sell"] == 2
+    assert f09["all_valid_mapped_sell_maker"] == 1
+    assert f09["ttr_refused_count"] == 0
+    assert all(o[1] == "6_9" for o in f09["obs"])
+    assert f09["max_price_diff"] == 0.0
+    # location, age 1: the ts == epoch row is NOT usable (strict
+    # earliness); the 0.5 s-old row classifies price 0.5 in (0.49, 0.51)
+    up_buys = f09["location_counts"][1].get(("up", "buy", "inside"))
+    assert up_buys == 2                          # fills 1 and 3
+    assert f09["location_counts"][1].get(("up", "sell", "inside")) == 1
+    # the dn fill has no book series -> unclassified at every age
+    assert f09["unclassified_counts"][1]["buy"] == 1
+    assert f09["unclassified_counts"][5]["buy"] == 1
+    # identity duplicate refuses
+    dup = rows + [_fill(1, "BUY", "MAKER", "Q1", "Up-Q1", "2", "1", "0.5")]
+    with pytest.raises(bf.FactsheetRefused, match="identity gate"):
+        bf.f09_compute(_s4_roots(tmp_path, dup), roster, tape_counts, tob)
+    # reconciliation gate refuses on a tape-count tamper
+    with pytest.raises(bf.FactsheetRefused, match="reconciliation gate"):
+        bf.f09_compute(root, roster, {(W1, "buy"): 2, (W1, "sell"): 2}, tob)
+    # canonical-price gate refuses beyond 1e-9 (fill 2 replaced in place
+    # so the reconciliation counts stay 3 BUY / 2 SELL)
+    bad = [rows[0], _fill(2, "BUY", "TAKER", "Q1", "Down-Q1",
+                          "2", "1", "0.500000005")] + rows[2:5]
+    with pytest.raises(bf.FactsheetRefused, match="canonical-price"):
+        bf.f09_compute(_s4_roots(tmp_path, bad), roster, tape_counts, tob)
+    # within-tolerance effective_price rounding passes and is measured
+    near = [rows[0], _fill(2, "BUY", "TAKER", "Q1", "Down-Q1",
+                           "3", "1", "0.3333333333")] + rows[2:5]
+    f09b = bf.f09_compute(_s4_roots(tmp_path, near), roster,
+                          tape_counts, tob)
+    assert 0 < f09b["max_price_diff"] < 1e-9
+
+
+def test_factsheet_s4_f10_fixture(tmp_path):
+    """F10 on hand-computed WINDOW rows: exact-Decimal pnl total and
+    positive-count gates, coverage, ledger reconciliation diagnostics,
+    and every refusal path."""
+    W3 = W2 + 900
+    roster = {"by_window": {W1: {"question": "Q1", "n_buy": 0,
+                                 "n_sell": 0},
+                            W2: {"question": "Q2", "n_buy": 0,
+                                 "n_sell": 0},
+                            W3: {"question": "Q3", "n_buy": 0,
+                                 "n_sell": 0}},
+              "by_question": {"Q1": W1, "Q2": W2, "Q3": W3}}
+    wrows = [
+        {"window_ts": str(W1), "pnl": "1.50", "pair_cost": "0.90",
+         "comp_winner": "0.60", "sellback": "0.10", "buy_usd": "100.00"},
+        {"window_ts": str(W2), "pnl": "-0.50", "pair_cost": "0.95",
+         "comp_winner": "0.40", "sellback": "0.20", "buy_usd": "50.00"},
+        # a no-buy window: the three ratio columns legitimately undefined
+        {"window_ts": str(W3), "pnl": "0.25", "pair_cost": "",
+         "comp_winner": "", "sellback": "", "buy_usd": "0"},
+    ]
+    root = tmp_path / "root"
+    (root / "data" / "overlap_data_complete").mkdir(parents=True)
+    with open(root / "data" / "overlap_data_complete"
+              / "true_per_window_ledger.csv", "w", encoding="utf-8",
+              newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["question", "pnl", "pair_cost", "comp_winner",
+                    "sellback", "buy_usd"])
+        w.writerow(["Q1", "1.50", "0.90", "0.60", "0.10", "100.00"])
+        w.writerow(["Q2", "-0.50", "0.99", "0.40", "0.20", "50.00"])
+        # Q3: empty agrees with empty for pair_cost/comp_winner; a VALUE
+        # against the tape's undefined sellback is a mismatch
+        w.writerow(["Q3", "0.25", "", "", "0.30", "0"])
+        w.writerow(["QX", "0", "0", "0", "0", "0"])
+    f10 = bf.f10_compute(wrows, root, roster, pnl_total_gate="1.25",
+                         pos_gate=2)
+    assert f10["pnl_total"] == "1.25" and f10["positive_pnl_windows"] == 2
+    assert f10["undefined_counts"] == {"pair_cost": 1, "comp_winner": 1,
+                                       "sellback": 1}
+    assert f10["ledger_recon"] == {"ledger_rows": 4,
+                                   "ledger_not_in_roster": 1,
+                                   "roster_without_ledger": 0}
+    assert f10["ledger_column_mismatch_counts"] == {"pair_cost": 1,
+                                                    "sellback": 1}
+    with pytest.raises(bf.FactsheetRefused, match="pnl_total gate"):
+        bf.f10_compute(wrows, root, roster, pnl_total_gate="2.00",
+                       pos_gate=2)
+    with pytest.raises(bf.FactsheetRefused, match="positive-PnL gate"):
+        bf.f10_compute(wrows, root, roster, pnl_total_gate="1.25",
+                       pos_gate=3)
+    with pytest.raises(bf.FactsheetRefused, match="duplicate WINDOW"):
+        bf.f10_compute(wrows + wrows[:1], root, roster,
+                       pnl_total_gate="2.75", pos_gate=3)
+    with pytest.raises(bf.FactsheetRefused, match="cover the roster"):
+        bf.f10_compute(wrows[:2], root, roster, pnl_total_gate="1.00",
+                       pos_gate=1)
+    # an empty pnl is never acceptable
+    broken = [dict(wrows[0], pnl="")] + wrows[1:]
+    with pytest.raises(bf.FactsheetRefused, match="empty pnl"):
+        bf.f10_compute(broken, root, roster, pnl_total_gate="1.25",
+                       pos_gate=2)
+
+
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__, "-q"]))
