@@ -1314,6 +1314,22 @@ Last updated: 2026-08-19
   Embedded S2/S3 records verified unchanged. Suite 64/64 both
   modes, exit codes direct, zero warnings. No output artifact.
   Resubmitted as QMS #72.
+- 🏁 **QMS #72: APPROVE S4** — slice S4 of the task-4 factsheet is
+  certified at 0c2a7f6 (arc: #71 REVISE 4 → #72; Sol's independent
+  raw-source derivations reproduced every claim-bearing value: zero
+  price mismatches over the full population, 146,945 mapped fills,
+  93,859 behavioral, 69 TTR refusals, $79,163.09 PnL, 287 positive
+  windows, 25/14/14 undefined-source counts, and the exact
+  2,665,832.852721 USDC three-way reconciliation; the unmapped-fill
+  and WINDOW-vs-ledger deceptions re-executed and refused).
+  Certified S4 machinery: F9 full-population domain + identity +
+  canonical-price gates before mapping; three-way per-window
+  BUY/SELL reconciliation; behavioral population with preserved
+  per-window primary state; location bins with strict earliness;
+  F10 ledger-authoritative with the WINDOW rows as an exact
+  five-column reconciliation gate. "No remaining discrepancy or
+  mis-framing found." S5 (D8 + expansion + serialization + outputs +
+  report + final certification) may proceed. Pushed.
 
 
 ## Current checkpoint
