@@ -694,7 +694,8 @@ def f07_compute(analytical_by_window: dict, root: Path,
             "regime_recon": recon,
             "regime_cross_counts": {
                 axis: {f"{t}|{s}": n for (t, s), n in sorted(c.items())}
-                for axis, c in cross.items()}}
+                for axis, c in cross.items()},
+            "roster_m15_windows": frozenset(roster_q)}
 
 
 def f0102_observations(d5_states: list, tercile_by_window: dict) -> dict:
@@ -768,7 +769,9 @@ def f05_compute(analytical_by_window: dict, raw_last_ts_by_window: dict,
         w = {"n_snapshots": n, "observed_span_s": span, "gaps": gaps,
              "updates_per_min": upm,
              "coverage_first_gap_s": ts[0] - wts,
-             "coverage_last_gap_s": (wts + DURATION_M15) - ts[-1],
+             # v0.6 formula (supersedes v0.5's unclamped form; identical on
+             # any population passing D1, which bounds ts at the incl. end)
+             "coverage_last_gap_s": max(0, (wts + DURATION_M15) - ts[-1]),
              "coverage_post_end_overrun_s":
                  max(0, raw_last_ts_by_window.get(wts, ts[-1])
                      - (wts + DURATION_M15))}
@@ -880,11 +883,12 @@ def f06_compute(d5_states: list,
                  for (a, b), n in sorted(transitions["prob"].items())}}
 
 
-def s2_run(root: Path, contract_dir: Path = CONTRACT_DIR) -> dict:
+def _s2_core(root: Path, contract_dir: Path = CONTRACT_DIR) -> tuple:
     """S2 orchestration: S1 first (unchanged gates), then D5 on both
     populations (full-D1 = ingestion diagnostics; analytical = runtime
     gates), f07 before any vol_tercile consumer, then f01/f02/f05/f06.
-    No project output artifact is written."""
+    No project output artifact is written. Returns (record, state);
+    state carries the f07 result for later slices."""
     out_manifest, inp_manifest = load_manifests(contract_dir)
     identities = expand_closed_identities(out_manifest)
     # bind the frozen regime encodings to the contract: the manifest's
@@ -924,7 +928,7 @@ def s2_run(root: Path, contract_dir: Path = CONTRACT_DIR) -> dict:
     f05 = f05_compute(by_window, raw_last_ts)
     f06 = f06_compute(ana_d5["states"])
 
-    return {
+    record = {
         "s1": {
             "closed_identity_count": len(identities),
             "input_files_present_count": n_inputs,
@@ -966,19 +970,254 @@ def s2_run(root: Path, contract_dir: Path = CONTRACT_DIR) -> dict:
             "per_window_preserved": len(f06["per_window"]),
         },
     }
+    return record, {"f07": f07}
+
+
+def s2_run(root: Path, contract_dir: Path = CONTRACT_DIR) -> dict:
+    """The S2 verification record (unchanged from certification)."""
+    return _s2_core(root, contract_dir)[0]
+
+
+# ===========================================================================
+# SLICE S3 — F3/F4 depth families, BOTH legs, on the m15 book-overlap file
+# (QMS #62 boundaries): every source row directly (NO tape join, NO task-5
+# dedup); four ladders validated independently in exact Decimal; the
+# v0.6 nominal-window rule; new DOWN-side diagnostic counts are OUTPUT
+# METRICS, never frozen expected-value gates. No output artifact.
+# ===========================================================================
+
+DEPTH_RELPATH = "data/overlap_data/m15_book_overlap.csv.gz"
+DEPTH_BANDS = ("0.01", "0.03", "0.05")     # inclusive |price - best| <= d
+LADDER_FIELDS = {
+    ("up", "bid"): ("m15_up_depth_bids", "m15_up_bid"),
+    ("up", "ask"): ("m15_up_depth_asks", "m15_up_ask"),
+    ("dn", "bid"): ("m15_down_depth_bids", "m15_down_bid"),
+    ("dn", "ask"): ("m15_down_depth_asks", "m15_down_ask"),
+}
+
+
+def _parse_ladder(text: str, tob_str: str, side: str) -> tuple:
+    """Validate ONE ladder per the frozen F3 rules (v0.4/v0.5): JSON list
+    of [price, size]; 0 < price < 1 on the 0.001 grid; size > 0; bids
+    strictly descending / asks strictly ascending (which forbids duplicate
+    prices); first level must equal the row's corresponding top-of-book
+    price. Exact Decimal throughout — the JSON literals are parsed with
+    parse_float=Decimal so no binary float ever touches a price. Returns
+    (status, levels): status in {'absent', 'invalid', 'mismatch', 'ok'};
+    levels is the [(price, size)] list only for 'ok'."""
+    from decimal import Decimal, InvalidOperation
+    if text is None or text.strip() in ("", "[]"):
+        return "absent", None
+    try:
+        raw = json.loads(text, parse_float=Decimal, parse_int=Decimal)
+    except (json.JSONDecodeError, ValueError):
+        return "invalid", None
+    if not isinstance(raw, list) or not raw:
+        return "invalid", None
+    levels = []
+    for item in raw:
+        if not (isinstance(item, list) and len(item) == 2):
+            return "invalid", None
+        p, s = item
+        if not (isinstance(p, Decimal) and isinstance(s, Decimal)):
+            return "invalid", None
+        if not (p.is_finite() and s.is_finite()):
+            return "invalid", None
+        if not (0 < p < 1) or (p * 1000) != int(p * 1000):
+            return "invalid", None
+        if s <= 0:
+            return "invalid", None
+        levels.append((p, s))
+    prices = [p for p, _ in levels]
+    if side == "bid":
+        ordered = all(a > b for a, b in zip(prices, prices[1:]))
+    else:
+        ordered = all(a < b for a, b in zip(prices, prices[1:]))
+    if not ordered:
+        return "invalid", None
+    try:
+        tob = (Decimal(tob_str.strip())
+               if tob_str is not None and tob_str.strip() else None)
+    except InvalidOperation:
+        tob = None
+    if tob is None or not tob.is_finite() or prices[0] != tob:
+        return "mismatch", None
+    return "ok", levels
+
+
+def _ttr_segment_seconds(seconds_left) -> str:
+    """D7 TTR bucket from exact seconds-to-resolution (book rows carry
+    fractional timestamps; the nominal-window rule bounds this to
+    [0, 900], so no out-of-range value can occur here). Edges are the
+    v0.4 minute edges times 60, same strict-lower-exclusive convention."""
+    if seconds_left > 720:
+        return "12_15"
+    if seconds_left > 540:
+        return "9_12"
+    if seconds_left > 360:
+        return "6_9"
+    if seconds_left > 180:
+        return "3_6"
+    return "0_3"
+
+
+def f0304_compute(root: Path, roster_windows: frozenset,
+                  tercile_by_window: dict,
+                  depth_relpath: str = DEPTH_RELPATH) -> dict:
+    """F3 depth + F4 imbalance over every m15 book-overlap row inside its
+    window's nominal interval (v0.6). Each of the four ladders validated
+    independently; a failing ladder excludes that ladder only (counted:
+    ladder_invalid_count / best_mismatch_count per leg x side). F4 per
+    leg: both ladders 'ok' AND ladder best_bid <= best_ask (crossed pairs
+    refused, counted). All diagnostic counts are output metrics — none is
+    a frozen expected-value gate."""
+    from decimal import Decimal, InvalidOperation
+    duration = Decimal(DURATION_M15)
+    bands = tuple(Decimal(b) for b in DEPTH_BANDS)
+    total_rows = 0
+    out_of_roster_rows = 0
+    out_of_window_rows = 0
+    analytical_rows = 0
+    status_counts = {k: Counter() for k in LADDER_FIELDS}
+    crossed = {"up": 0, "dn": 0}
+    f03_obs = {k: [] for k in LADDER_FIELDS}    # (wts, ttr, prob, ter,
+    f04_obs = {"up": [], "dn": []}              #  best, w1, w3, w5, total)
+    book_windows = set()
+    out_of_roster_windows = set()
+    with gzip.open(root / depth_relpath, "rt", encoding="utf-8",
+                   newline="") as fh:
+        for row in csv.DictReader(fh):
+            total_rows += 1
+            wts = _exact_int(row["m15_window_ts"], "book window_ts")
+            if wts not in roster_windows:
+                # recorder spillover beyond the overlap roster — excluded
+                # from the F3/F4 population entirely, counted (declared
+                # reading: the factsheet's population is roster-scoped,
+                # like every other family's)
+                out_of_roster_rows += 1
+                out_of_roster_windows.add(wts)
+                continue
+            book_windows.add(wts)
+            try:
+                ts = Decimal(row["timestamp"])
+            except InvalidOperation:
+                raise FactsheetRefused(
+                    f"F3 timestamp integrity: unparseable timestamp in "
+                    f"window {wts}")
+            if not ts.is_finite():
+                raise FactsheetRefused(
+                    f"F3 timestamp integrity: non-finite timestamp in "
+                    f"window {wts}")
+            if not (wts <= ts <= wts + duration):
+                out_of_window_rows += 1     # coverage diagnostic only
+                continue
+            analytical_rows += 1
+            ttr = _ttr_segment_seconds(wts + duration - ts)
+            u_cls, ub, ua = classify_leg(row["m15_up_bid"],
+                                         row["m15_up_ask"])
+            prob = _prob_segment(ub + ua) if u_cls == "valid" else None
+            ter = tercile_by_window.get(wts)
+            parsed = {}
+            for key, (ladder_col, tob_col) in LADDER_FIELDS.items():
+                status, levels = _parse_ladder(row[ladder_col],
+                                               row[tob_col], key[1])
+                status_counts[key][status] += 1
+                parsed[key] = levels
+                if levels is not None:
+                    best_p, best_s = levels[0]
+                    sums = []
+                    for d in bands:
+                        sums.append(sum(s for p, s in levels
+                                        if abs(p - best_p) <= d))
+                    total = sum(s for _, s in levels)
+                    f03_obs[key].append((wts, ttr, prob, ter, best_s,
+                                         sums[0], sums[1], sums[2], total))
+            for leg in ("up", "dn"):
+                b, a = parsed[(leg, "bid")], parsed[(leg, "ask")]
+                if b is None or a is None:
+                    continue
+                if b[0][0] > a[0][0]:
+                    crossed[leg] += 1       # refused from F4, counted
+                    continue
+                bb, ab = b[0][1], a[0][1]
+                b3 = sum(s for p, s in b if abs(p - b[0][0]) <= bands[1])
+                a3 = sum(s for p, s in a if abs(p - a[0][0]) <= bands[1])
+                f04_obs[leg].append(
+                    (wts, ttr, prob, ter,
+                     (bb - ab) / (bb + ab), (b3 - a3) / (b3 + a3)))
+    return {
+        "total_rows": total_rows,
+        "out_of_roster_rows": out_of_roster_rows,
+        "out_of_roster_window_count": len(out_of_roster_windows),
+        "in_roster_rows": total_rows - out_of_roster_rows,
+        "out_of_window_rows": out_of_window_rows,
+        "analytical_rows": analytical_rows,
+        "book_window_count": len(book_windows),
+        "depth_window_recon_missing_count":
+            len(roster_windows - book_windows),
+        "ladder_status_counts": {
+            f"{leg}_{side}": dict(c)
+            for (leg, side), c in status_counts.items()},
+        "depth_nonempty_share": {
+            f"{leg}_{side}": ((analytical_rows - c["absent"])
+                              / analytical_rows if analytical_rows else None)
+            for (leg, side), c in status_counts.items()},
+        "crossed_ladder_pair_count": crossed,
+        "f03_obs": f03_obs, "f04_obs": f04_obs,
+    }
+
+
+def s3_run(root: Path, contract_dir: Path = CONTRACT_DIR) -> dict:
+    """S3 orchestration: the certified S2 pipeline first (all gates), then
+    f03/f04 on the book-overlap file using f07's terciles and roster.
+    No project output artifact is written."""
+    record, state = _s2_core(root, contract_dir)
+    f07 = state["f07"]
+    d = f0304_compute(root, f07["roster_m15_windows"],
+                      f07["tercile_by_window"])
+    record["f03_f04"] = {
+        "total_rows": d["total_rows"],
+        "out_of_roster_rows": d["out_of_roster_rows"],
+        "out_of_roster_window_count": d["out_of_roster_window_count"],
+        "in_roster_rows": d["in_roster_rows"],
+        "out_of_window_rows": d["out_of_window_rows"],
+        "analytical_rows": d["analytical_rows"],
+        "book_window_count": d["book_window_count"],
+        "depth_window_recon_missing_count":
+            d["depth_window_recon_missing_count"],
+        "ladder_status_counts": d["ladder_status_counts"],
+        "depth_nonempty_share": d["depth_nonempty_share"],
+        "crossed_ladder_pair_count": d["crossed_ladder_pair_count"],
+        "f03_observation_counts": {k: len(v) for k, v in
+                                   (("up_bid", d["f03_obs"][("up", "bid")]),
+                                    ("up_ask", d["f03_obs"][("up", "ask")]),
+                                    ("dn_bid", d["f03_obs"][("dn", "bid")]),
+                                    ("dn_ask", d["f03_obs"][("dn", "ask")]))},
+        "f04_observation_counts": {leg: len(d["f04_obs"][leg])
+                                   for leg in ("up", "dn")},
+        # exact-Decimal pooled sums as integrity anchors for the audit
+        "pooled_depth_best_sum": {
+            f"{leg}_{side}": str(sum(o[4] for o in
+                                     d["f03_obs"][(leg, side)]))
+            for (leg, side) in LADDER_FIELDS},
+        "pooled_imbalance_best_sum": {
+            leg: str(sum(o[4] for o in d["f04_obs"][leg]))
+            for leg in ("up", "dn")},
+    }
+    return record
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default=os.environ.get("POLYBOT_ROOT"))
     ap.add_argument("--market", default="m15")
-    ap.add_argument("--stage", default="s2", choices=["s1", "s2"])
+    ap.add_argument("--stage", default="s3", choices=["s1", "s2", "s3"])
     args = ap.parse_args()
     if args.market != "m15":
         raise SystemExit(
             f"--market {args.market} is out of scope under the v0.8 "
             "m15-only override — refusing")
-    runner = s1_run if args.stage == "s1" else s2_run
+    runner = {"s1": s1_run, "s2": s2_run, "s3": s3_run}[args.stage]
     record = runner(Path(args.root))
     print(json.dumps(record, indent=2, sort_keys=True))
     print(f"\n{args.stage.upper()} verification record only — no project "

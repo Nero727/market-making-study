@@ -1143,6 +1143,34 @@ Last updated: 2026-08-19
   per-dimension preservation and exact-integer sum-to-one gates.
   "No discrepancy remains. S2 is certified; S3 — f03/f04 for both
   legs — may proceed against the QMS #62-approved design." Pushed.
+- **2026-08-19:** Task-4 slice S3 built (F3 depth + F4 imbalance,
+  both legs, per the #62 boundaries): exact-Decimal ladder parsing
+  via json parse_float=Decimal (no float ever touches a price — the
+  0.93 grid case discriminates this from any float parser); the four
+  frozen validation rules per ladder independently with statuses
+  absent/invalid/mismatch/ok counted per leg x side; v0.6
+  nominal-window rule on exact fractional timestamps; inclusive
+  Decimal bands {0.01, 0.03, 0.05}; F4 both-ladders-ok +
+  best_bid<=best_ask with crossed pairs counted; NO tape join, NO
+  task-5 dedup. POPULATION DISCOVERY: the first real run REFUSED
+  under my invented book-windows-subset-of-roster gate — the book
+  file contains 44,427 rows across 21 genuine m15 windows OUTSIDE
+  the 478-window overlap roster (recorder spillover). Declared
+  reading (flagged to Sol): the F3/F4 population is ROSTER-SCOPED
+  like every other family; spillover rows are excluded wholesale and
+  counted. That reading reconciles exactly: in-roster book rows
+  829,058 = the frozen tape BOOK constant; book windows 468; recon
+  missing count 10 = the D2 set (equalities observed, NOT bound as
+  new gates pending ruling). Real S3 values: analytical 815,263
+  (13,795 out-of-window); ladder ok counts up_bid 772,206 / up_ask
+  786,709 / dn_bid 786,522 / dn_ask 771,925; ZERO invalid ladders;
+  mismatches 1/108/294/284; absents mirror-symmetric (up_bid 43,056
+  ~ dn_ask 43,054; up_ask 28,446 ~ dn_bid 28,447); crossed pairs
+  0/0; F4 obs up 743,794 / dn 743,530. The v0.6 coverage_last_gap_s
+  clamp was restored (supersedes the v0.5 wording cited at #66;
+  result-identical, embedded S2 record verified unchanged). Suite
+  61/61 both modes, exit codes direct, zero warnings. No output
+  artifact. Submitted as QMS #69.
 
 
 ## Current checkpoint

@@ -1742,5 +1742,118 @@ def test_factsheet_s2_primary_vs_pooled_preservation():
     assert f06["stale_time"][5] == 5
 
 
+# --- factsheet slice S3: F3/F4 depth ladders --------------------------------
+
+
+def test_factsheet_s3_ladder_validation():
+    """The frozen F3 ladder rules on every failure class, in exact
+    Decimal. The 0.93 case discriminates the Decimal parse from any
+    float-based one: float 0.93 * 1000 = 930.0000000000001 fails a grid
+    check, Decimal('0.93') * 1000 == 930 exactly."""
+    from decimal import Decimal
+    ok, levels = bf._parse_ladder("[[0.93, 3379.06], [0.94, 63.67]]",
+                                  "0.93", "ask")
+    assert ok == "ok"
+    assert levels == [(Decimal("0.93"), Decimal("3379.06")),
+                      (Decimal("0.94"), Decimal("63.67"))]
+    assert bf._parse_ladder("", "0.5", "bid") == ("absent", None)
+    assert bf._parse_ladder("[]", "0.5", "bid") == ("absent", None)
+    for bad in ("xx",                        # malformed JSON
+                '{"a": 1}',                  # not a list
+                "[[0.5]]",                   # wrong arity
+                '[["0.5", 1]]',              # string price
+                "[[0.5005, 1]]",             # off the 0.001 grid
+                "[[1.0, 5]]",                # price not < 1
+                "[[0.0, 5]]",                # price not > 0
+                "[[0.5, 0]]",                # size not > 0
+                "[[0.5, -1]]",               # negative size
+                "[[0.5, 1], [0.6, 1]]",      # bids not descending
+                "[[0.5, 1], [0.5, 2]]"):     # duplicate price
+        assert bf._parse_ladder(bad, "0.5", "bid") == ("invalid", None), bad
+    assert bf._parse_ladder("[[0.62, 2.0], [0.61, 3.0]]",
+                            "0.62", "ask") == ("invalid", None)
+    # first level must equal the row's top-of-book; unparseable or empty
+    # top-of-book cannot match
+    assert bf._parse_ladder("[[0.49, 1]]", "0.50", "bid") == \
+        ("mismatch", None)
+    assert bf._parse_ladder("[[0.49, 1]]", "", "bid") == ("mismatch", None)
+    assert bf._parse_ladder("[[0.49, 1]]", "x", "bid") == ("mismatch", None)
+    # TTR-from-seconds boundaries (v0.4 edges x 60, strict lower-exclusive)
+    s = bf._ttr_segment_seconds
+    assert s(900) == "12_15" and s(721) == "12_15" and s(720) == "9_12"
+    assert s(540) == "6_9" and s(360) == "3_6" and s(181) == "3_6"
+    assert s(180) == "0_3" and s(0) == "0_3"
+
+
+def test_factsheet_s3_f0304_fixture(tmp_path):
+    """F3/F4 end-to-end on a hand-computed gz book file: nominal-window
+    exclusion, all four ladder statuses, band arithmetic, crossed-pair
+    refusal, imbalances, recon missing count, and the roster refusal."""
+    import gzip as gz
+    from decimal import Decimal
+    cols = ["timestamp", "m15_window_ts", "m15_up_bid", "m15_up_ask",
+            "m15_down_bid", "m15_down_ask", "m15_up_depth_bids",
+            "m15_up_depth_asks", "m15_down_depth_bids",
+            "m15_down_depth_asks"]
+    rows = [
+        # A: everything valid; hand-computed bands
+        ["9001.5", "9000", "0.49", "0.51", "0.49", "0.51",
+         "[[0.49, 2.0], [0.48, 3.0], [0.44, 5.0]]",
+         "[[0.51, 4.0], [0.52, 1.0]]",
+         "[[0.49, 1.0]]", "[[0.51, 7.0]]"],
+        # B: outside the nominal window (9000 + 900 = 9900 < 9950)
+        ["9950.0", "9000", "0.49", "0.51", "0.49", "0.51",
+         "[[0.49, 2.0]]", "[[0.51, 4.0]]", "[[0.49, 1.0]]",
+         "[[0.51, 7.0]]"],
+        # C: absent / invalid / mismatch / invalid
+        ["9002.0", "9000", "0.49", "0.51", "0.31", "0.51",
+         "[]", "xx", "[[0.30, 1.0]]", "[[0.62, 2.0], [0.61, 3.0]]"],
+        # D: up ladders both 'ok' but crossed at best; dn absent
+        ["9003.0", "9000", "0.52", "0.50", "", "",
+         "[[0.52, 1.0]]", "[[0.5, 1.0]]", "", ""],
+        # E: a window outside the roster — excluded wholesale, counted
+        ["7778.0", "7777", "0.49", "0.51", "0.49", "0.51",
+         "[[0.49, 2.0]]", "[[0.51, 4.0]]", "[[0.49, 1.0]]",
+         "[[0.51, 7.0]]"],
+    ]
+    root = tmp_path / "root"
+    (root / "data" / "overlap_data").mkdir(parents=True)
+    with gz.open(root / "data" / "overlap_data" / "m15_book_overlap.csv.gz",
+                 "wt", encoding="utf-8", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(cols)
+        w.writerows(rows)
+    d = bf.f0304_compute(root, frozenset({9000, 9900}), {9000: "ter1"})
+    assert d["total_rows"] == 5 and d["out_of_window_rows"] == 1
+    assert d["out_of_roster_rows"] == 1
+    assert d["out_of_roster_window_count"] == 1
+    assert d["in_roster_rows"] == 4
+    assert d["analytical_rows"] == 3 and d["book_window_count"] == 1
+    assert d["depth_window_recon_missing_count"] == 1
+    assert d["ladder_status_counts"] == {
+        "up_bid": {"ok": 2, "absent": 1},
+        "up_ask": {"ok": 2, "invalid": 1},
+        "dn_bid": {"ok": 1, "mismatch": 1, "absent": 1},
+        "dn_ask": {"ok": 1, "invalid": 1, "absent": 1}}
+    assert d["crossed_ladder_pair_count"] == {"up": 1, "dn": 0}
+    assert abs(d["depth_nonempty_share"]["up_bid"] - 2 / 3) < 1e-12
+    # row A up_bid: best 2.0; within .01 = 5.0; .03 = 5.0; .05 = 10; total 10
+    assert d["f03_obs"][("up", "bid")][0] == (
+        9000, "12_15", "p40_60", "ter1", Decimal("2.0"), Decimal("5.0"),
+        Decimal("5.0"), Decimal("10.0"), Decimal("10.0"))
+    assert len(d["f03_obs"][("up", "bid")]) == 2   # rows A and D
+    assert len(d["f03_obs"][("dn", "ask")]) == 1
+    # F4: up (2-4)/(2+4) at best, (5-5)/(5+5) within .03; dn -0.75 both
+    (wts, ttr, prob, ter, ib, i3) = d["f04_obs"]["up"][0]
+    assert (wts, ttr, prob, ter) == (9000, "12_15", "p40_60", "ter1")
+    assert ib == Decimal(-2) / Decimal(6) and i3 == 0
+    assert d["f04_obs"]["dn"][0][4] == Decimal("-0.75")
+    assert d["f04_obs"]["dn"][0][5] == Decimal("-0.75")
+    # no observation and no other counter includes the out-of-roster row
+    assert d["ladder_status_counts"]["up_bid"].get("ok") == 2
+    assert all(o[0] != 7777
+               for obs in d["f03_obs"].values() for o in obs)
+
+
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__, "-q"]))
