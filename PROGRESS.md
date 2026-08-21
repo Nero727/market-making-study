@@ -1171,6 +1171,50 @@ Last updated: 2026-08-19
   result-identical, embedded S2 record verified unchanged). Suite
   61/61 both modes, exit codes direct, zero warnings. No output
   artifact. Submitted as QMS #69.
+- QMS #69: **REVISE S3** (pins, production rerun in 591 s, both
+  suite modes, embedded-S2 identity, no-output state all verified;
+  ladder validation machinery itself ruled sound). Rulings: R1
+  REJECTED — the frozen text computes F3/F4 on EVERY eligible
+  book-overlap row; Sol's independent counts: 858,844 eligible rows
+  across 489 windows (my roster scoping incorrectly discarded 43,581
+  eligible rows across the 21 extra windows; true out-of-window
+  count 14,641); extra windows contribute to all/TTR/probability
+  identities and simply lack vol_tercile; do NOT bind 829,058 to the
+  tape BOOK constant and do NOT promote the ten-window recon to a
+  gate. R4 REJECTED — D7 is defined on mins_left; parse
+  m15_mins_left as exact Decimal with the frozen boundaries
+  (timestamp-derived TTR would change 1,775 eligible rows' buckets
+  per Sol's measurement and requires a contract amendment);
+  depth-source TTR refusals recorded separately from the tape's
+  d7_out_of_range_count. R6 REJECTED as written — every source row's
+  window id and timestamp validated before nominal filtering.
+  Finding 2: book-bearing registration must follow eligibility (a
+  roster window with only out-of-window rows stays recon-missing).
+  R2/R3/R5/R7/R8 ACCEPTED. Five required regression additions
+  enumerated. S4 blocked pending revision.
+- **2026-08-19:** S3 revision 1 — all three #69 findings closed per
+  the rulings: (1) full eligible population — every source row's
+  window id and timestamp validated, nominal filter applied, extra
+  windows retained in F3/F4 with vol_tercile None; my run reproduces
+  Sol's independent counts EXACTLY (eligible 858,844 / 489 windows;
+  out-of-window 14,641; extra-window eligible 43,581 across 21;
+  roster-vs-extra splits emitted as nonnormative diagnostics; no new
+  gates bound); (2) window registration on ELIGIBLE rows only — a
+  roster window whose only rows are out-of-window stays
+  recon-missing (fixture row F); recon missing count 10 unchanged on
+  real data; (3) TTR from exact-Decimal m15_mins_left on the frozen
+  boundaries, refusals counted separately (real value 0) — the
+  fixture discriminator proves the column controls (timestamp says
+  12_15, column says 9_12, obs carries 9_12). All five required
+  regressions added (extra-window contribution without tercile,
+  extra-window timestamp refusal, out-of-window-only roster window,
+  both inclusive endpoints, TTR discriminator). Full-population
+  ladder results: ok up_bid 814,590 / up_ask 829,370 / dn_bid
+  829,176 / dn_ask 814,304 (= f03 obs counts); ZERO invalid;
+  mismatches 1/109/299/289; absents mirror-symmetric; crossed 0/0;
+  F4 obs up 785,270 / dn 784,999. Embedded S2 record verified
+  unchanged. Suite 61/61 both modes, exit codes direct, zero
+  warnings. No output artifact. Resubmitted as QMS #70.
 
 
 ## Current checkpoint

@@ -1045,18 +1045,28 @@ def _parse_ladder(text: str, tob_str: str, side: str) -> tuple:
     return "ok", levels
 
 
-def _ttr_segment_seconds(seconds_left) -> str:
-    """D7 TTR bucket from exact seconds-to-resolution (book rows carry
-    fractional timestamps; the nominal-window rule bounds this to
-    [0, 900], so no out-of-range value can occur here). Edges are the
-    v0.4 minute edges times 60, same strict-lower-exclusive convention."""
-    if seconds_left > 720:
+def _ttr_segment_decimal(mins_left_str: str):
+    """D7 TTR bucket from the depth source's m15_mins_left column, parsed
+    as exact Decimal (QMS #69 R4 ruling: the frozen contract defines D7
+    on mins_left; timestamp-derived TTR would need a contract amendment).
+    Unparseable, non-finite, or out-of-range -> None (counted by the
+    caller; the row stays in every non-TTR identity)."""
+    from decimal import Decimal, InvalidOperation
+    if mins_left_str is None or not mins_left_str.strip():
+        return None
+    try:
+        m = Decimal(mins_left_str.strip())
+    except InvalidOperation:
+        return None
+    if not m.is_finite() or m < 0 or m > 15:
+        return None
+    if m > 12:
         return "12_15"
-    if seconds_left > 540:
+    if m > 9:
         return "9_12"
-    if seconds_left > 360:
+    if m > 6:
         return "6_9"
-    if seconds_left > 180:
+    if m > 3:
         return "3_6"
     return "0_3"
 
@@ -1064,40 +1074,35 @@ def _ttr_segment_seconds(seconds_left) -> str:
 def f0304_compute(root: Path, roster_windows: frozenset,
                   tercile_by_window: dict,
                   depth_relpath: str = DEPTH_RELPATH) -> dict:
-    """F3 depth + F4 imbalance over every m15 book-overlap row inside its
-    window's nominal interval (v0.6). Each of the four ladders validated
-    independently; a failing ladder excludes that ladder only (counted:
-    ladder_invalid_count / best_mismatch_count per leg x side). F4 per
-    leg: both ladders 'ok' AND ladder best_bid <= best_ask (crossed pairs
-    refused, counted). All diagnostic counts are output metrics — none is
-    a frozen expected-value gate."""
+    """F3 depth + F4 imbalance over EVERY m15 book-overlap row inside its
+    window's nominal interval (QMS #69 ruling on R1: the full eligible
+    depth-source population — windows beyond the overlap roster stay in
+    F3/F4 and simply carry no vol_tercile label). Every source row has
+    its window id and timestamp validated before nominal filtering. Each
+    of the four ladders is validated independently; a failing ladder
+    excludes that ladder only (counted: ladder_invalid_count /
+    best_mismatch_count per leg x side). F4 per leg: both ladders 'ok'
+    AND ladder best_bid <= best_ask (crossed pairs refused, counted).
+    All diagnostic counts are output metrics — none is a frozen
+    expected-value gate."""
     from decimal import Decimal, InvalidOperation
     duration = Decimal(DURATION_M15)
     bands = tuple(Decimal(b) for b in DEPTH_BANDS)
     total_rows = 0
-    out_of_roster_rows = 0
     out_of_window_rows = 0
-    analytical_rows = 0
+    eligible_rows = 0
+    extra_eligible_rows = 0
+    ttr_out_of_range = 0
     status_counts = {k: Counter() for k in LADDER_FIELDS}
     crossed = {"up": 0, "dn": 0}
     f03_obs = {k: [] for k in LADDER_FIELDS}    # (wts, ttr, prob, ter,
     f04_obs = {"up": [], "dn": []}              #  best, w1, w3, w5, total)
-    book_windows = set()
-    out_of_roster_windows = set()
+    eligible_windows = set()        # registered on ELIGIBLE rows only
     with gzip.open(root / depth_relpath, "rt", encoding="utf-8",
                    newline="") as fh:
         for row in csv.DictReader(fh):
             total_rows += 1
             wts = _exact_int(row["m15_window_ts"], "book window_ts")
-            if wts not in roster_windows:
-                # recorder spillover beyond the overlap roster — excluded
-                # from the F3/F4 population entirely, counted (declared
-                # reading: the factsheet's population is roster-scoped,
-                # like every other family's)
-                out_of_roster_rows += 1
-                out_of_roster_windows.add(wts)
-                continue
-            book_windows.add(wts)
             try:
                 ts = Decimal(row["timestamp"])
             except InvalidOperation:
@@ -1111,8 +1116,13 @@ def f0304_compute(root: Path, roster_windows: frozenset,
             if not (wts <= ts <= wts + duration):
                 out_of_window_rows += 1     # coverage diagnostic only
                 continue
-            analytical_rows += 1
-            ttr = _ttr_segment_seconds(wts + duration - ts)
+            eligible_rows += 1
+            eligible_windows.add(wts)
+            if wts not in roster_windows:
+                extra_eligible_rows += 1    # nonnormative diagnostic
+            ttr = _ttr_segment_decimal(row["m15_mins_left"])
+            if ttr is None:
+                ttr_out_of_range += 1
             u_cls, ub, ua = classify_leg(row["m15_up_bid"],
                                          row["m15_up_ask"])
             prob = _prob_segment(ub + ua) if u_cls == "valid" else None
@@ -1145,25 +1155,27 @@ def f0304_compute(root: Path, roster_windows: frozenset,
                 f04_obs[leg].append(
                     (wts, ttr, prob, ter,
                      (bb - ab) / (bb + ab), (b3 - a3) / (b3 + a3)))
+    extra_windows = eligible_windows - roster_windows
     return {
         "total_rows": total_rows,
-        "out_of_roster_rows": out_of_roster_rows,
-        "out_of_roster_window_count": len(out_of_roster_windows),
-        "in_roster_rows": total_rows - out_of_roster_rows,
         "out_of_window_rows": out_of_window_rows,
-        "analytical_rows": analytical_rows,
-        "book_window_count": len(book_windows),
+        "eligible_rows": eligible_rows,
+        "eligible_window_count": len(eligible_windows),
+        "extra_window_count": len(extra_windows),
+        "extra_window_eligible_rows": extra_eligible_rows,
+        "ttr_out_of_range_count": ttr_out_of_range,
         "depth_window_recon_missing_count":
-            len(roster_windows - book_windows),
+            len(roster_windows - eligible_windows),
         "ladder_status_counts": {
             f"{leg}_{side}": dict(c)
             for (leg, side), c in status_counts.items()},
         "depth_nonempty_share": {
-            f"{leg}_{side}": ((analytical_rows - c["absent"])
-                              / analytical_rows if analytical_rows else None)
+            f"{leg}_{side}": ((eligible_rows - c["absent"])
+                              / eligible_rows if eligible_rows else None)
             for (leg, side), c in status_counts.items()},
         "crossed_ladder_pair_count": crossed,
         "f03_obs": f03_obs, "f04_obs": f04_obs,
+        "extra_windows": extra_windows,
     }
 
 
@@ -1177,12 +1189,12 @@ def s3_run(root: Path, contract_dir: Path = CONTRACT_DIR) -> dict:
                       f07["tercile_by_window"])
     record["f03_f04"] = {
         "total_rows": d["total_rows"],
-        "out_of_roster_rows": d["out_of_roster_rows"],
-        "out_of_roster_window_count": d["out_of_roster_window_count"],
-        "in_roster_rows": d["in_roster_rows"],
         "out_of_window_rows": d["out_of_window_rows"],
-        "analytical_rows": d["analytical_rows"],
-        "book_window_count": d["book_window_count"],
+        "eligible_rows": d["eligible_rows"],
+        "eligible_window_count": d["eligible_window_count"],
+        "extra_window_count": d["extra_window_count"],
+        "extra_window_eligible_rows": d["extra_window_eligible_rows"],
+        "ttr_out_of_range_count": d["ttr_out_of_range_count"],
         "depth_window_recon_missing_count":
             d["depth_window_recon_missing_count"],
         "ladder_status_counts": d["ladder_status_counts"],

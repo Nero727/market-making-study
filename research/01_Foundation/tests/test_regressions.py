@@ -1778,43 +1778,60 @@ def test_factsheet_s3_ladder_validation():
         ("mismatch", None)
     assert bf._parse_ladder("[[0.49, 1]]", "", "bid") == ("mismatch", None)
     assert bf._parse_ladder("[[0.49, 1]]", "x", "bid") == ("mismatch", None)
-    # TTR-from-seconds boundaries (v0.4 edges x 60, strict lower-exclusive)
-    s = bf._ttr_segment_seconds
-    assert s(900) == "12_15" and s(721) == "12_15" and s(720) == "9_12"
-    assert s(540) == "6_9" and s(360) == "3_6" and s(181) == "3_6"
-    assert s(180) == "0_3" and s(0) == "0_3"
+    # depth-source TTR: exact-Decimal m15_mins_left on the frozen v0.4
+    # edges (QMS #69 R4); out-of-range/unparseable -> None
+    s = bf._ttr_segment_decimal
+    assert s("15") == "12_15" and s("12.001") == "12_15"
+    assert s("12") == "9_12" and s("9") == "6_9"
+    assert s("6") == "3_6" and s("3") == "0_3" and s("0") == "0_3"
+    assert s("15.001") is None and s("-0.001") is None
+    assert s("nan") is None and s("x") is None and s("") is None
 
 
 def test_factsheet_s3_f0304_fixture(tmp_path):
-    """F3/F4 end-to-end on a hand-computed gz book file: nominal-window
-    exclusion, all four ladder statuses, band arithmetic, crossed-pair
-    refusal, imbalances, recon missing count, and the roster refusal."""
+    """F3/F4 end-to-end on a hand-computed gz book file under the QMS #69
+    rulings: full eligible population (extra windows included, no
+    vol_tercile), eligible-only window registration, column-driven TTR
+    with a timestamp discriminator, both nominal endpoints, all four
+    ladder statuses, band arithmetic, crossed pairs, imbalances."""
     import gzip as gz
     from decimal import Decimal
-    cols = ["timestamp", "m15_window_ts", "m15_up_bid", "m15_up_ask",
-            "m15_down_bid", "m15_down_ask", "m15_up_depth_bids",
-            "m15_up_depth_asks", "m15_down_depth_bids",
-            "m15_down_depth_asks"]
+    cols = ["timestamp", "m15_window_ts", "m15_mins_left", "m15_up_bid",
+            "m15_up_ask", "m15_down_bid", "m15_down_ask",
+            "m15_up_depth_bids", "m15_up_depth_asks",
+            "m15_down_depth_bids", "m15_down_depth_asks"]
     rows = [
-        # A: everything valid; hand-computed bands
-        ["9001.5", "9000", "0.49", "0.51", "0.49", "0.51",
+        # A: everything valid; TTR DISCRIMINATOR — the timestamp implies
+        # 898.5 s left (12_15) but the frozen column says 11.5 (9_12)
+        ["9001.5", "9000", "11.5", "0.49", "0.51", "0.49", "0.51",
          "[[0.49, 2.0], [0.48, 3.0], [0.44, 5.0]]",
          "[[0.51, 4.0], [0.52, 1.0]]",
          "[[0.49, 1.0]]", "[[0.51, 7.0]]"],
         # B: outside the nominal window (9000 + 900 = 9900 < 9950)
-        ["9950.0", "9000", "0.49", "0.51", "0.49", "0.51",
+        ["9950.0", "9000", "1.0", "0.49", "0.51", "0.49", "0.51",
          "[[0.49, 2.0]]", "[[0.51, 4.0]]", "[[0.49, 1.0]]",
          "[[0.51, 7.0]]"],
-        # C: absent / invalid / mismatch / invalid
-        ["9002.0", "9000", "0.49", "0.51", "0.31", "0.51",
+        # C: absent / invalid / mismatch / invalid ladders
+        ["9002.0", "9000", "14.9", "0.49", "0.51", "0.31", "0.51",
          "[]", "xx", "[[0.30, 1.0]]", "[[0.62, 2.0], [0.61, 3.0]]"],
-        # D: up ladders both 'ok' but crossed at best; dn absent
-        ["9003.0", "9000", "0.52", "0.50", "", "",
+        # D: up ladders both 'ok' but crossed at best; dn absent;
+        # unparseable mins_left -> TTR refused, row stays in population
+        ["9003.0", "9000", "x", "0.52", "0.50", "", "",
          "[[0.52, 1.0]]", "[[0.5, 1.0]]", "", ""],
-        # E: a window outside the roster — excluded wholesale, counted
-        ["7778.0", "7777", "0.49", "0.51", "0.49", "0.51",
+        # E: an ELIGIBLE row in a window beyond the roster — contributes
+        # to F3/F4 with no vol_tercile label (QMS #69 R1 ruling)
+        ["7778.0", "7777", "14.9", "0.49", "0.51", "0.49", "0.51",
          "[[0.49, 2.0]]", "[[0.51, 4.0]]", "[[0.49, 1.0]]",
          "[[0.51, 7.0]]"],
+        # F: roster window 9900's ONLY row is out-of-window -> the window
+        # is not book-bearing and stays reconciliation-missing
+        ["10900.0", "9900", "1.0", "0.49", "0.51", "", "",
+         "[[0.49, 1.0]]", "", "", ""],
+        # G/H: both nominal endpoints are INCLUSIVE
+        ["9000", "9000", "15", "0.49", "0.51", "", "",
+         "[[0.49, 1.0]]", "", "", ""],
+        ["9900", "9000", "0", "0.49", "0.51", "", "",
+         "[[0.49, 1.0]]", "", "", ""],
     ]
     root = tmp_path / "root"
     (root / "data" / "overlap_data").mkdir(parents=True)
@@ -1824,35 +1841,58 @@ def test_factsheet_s3_f0304_fixture(tmp_path):
         w.writerow(cols)
         w.writerows(rows)
     d = bf.f0304_compute(root, frozenset({9000, 9900}), {9000: "ter1"})
-    assert d["total_rows"] == 5 and d["out_of_window_rows"] == 1
-    assert d["out_of_roster_rows"] == 1
-    assert d["out_of_roster_window_count"] == 1
-    assert d["in_roster_rows"] == 4
-    assert d["analytical_rows"] == 3 and d["book_window_count"] == 1
-    assert d["depth_window_recon_missing_count"] == 1
+    assert d["total_rows"] == 8 and d["out_of_window_rows"] == 2
+    assert d["eligible_rows"] == 6
+    assert d["eligible_window_count"] == 2      # {9000, 7777}
+    assert d["extra_window_count"] == 1
+    assert d["extra_window_eligible_rows"] == 1
+    assert d["ttr_out_of_range_count"] == 1     # row D
+    assert d["depth_window_recon_missing_count"] == 1   # 9900 (row F only)
     assert d["ladder_status_counts"] == {
-        "up_bid": {"ok": 2, "absent": 1},
-        "up_ask": {"ok": 2, "invalid": 1},
-        "dn_bid": {"ok": 1, "mismatch": 1, "absent": 1},
-        "dn_ask": {"ok": 1, "invalid": 1, "absent": 1}}
+        "up_bid": {"ok": 5, "absent": 1},
+        "up_ask": {"ok": 3, "invalid": 1, "absent": 2},
+        "dn_bid": {"ok": 2, "mismatch": 1, "absent": 3},
+        "dn_ask": {"ok": 2, "invalid": 1, "absent": 3}}
     assert d["crossed_ladder_pair_count"] == {"up": 1, "dn": 0}
-    assert abs(d["depth_nonempty_share"]["up_bid"] - 2 / 3) < 1e-12
-    # row A up_bid: best 2.0; within .01 = 5.0; .03 = 5.0; .05 = 10; total 10
+    assert abs(d["depth_nonempty_share"]["up_bid"] - 5 / 6) < 1e-12
+    # row A up_bid: best 2.0; within .01 = 5.0; .03 = 5.0; .05 = 10;
+    # total 10 — and the COLUMN TTR 9_12 controls, not the timestamp's
     assert d["f03_obs"][("up", "bid")][0] == (
-        9000, "12_15", "p40_60", "ter1", Decimal("2.0"), Decimal("5.0"),
+        9000, "9_12", "p40_60", "ter1", Decimal("2.0"), Decimal("5.0"),
         Decimal("5.0"), Decimal("10.0"), Decimal("10.0"))
-    assert len(d["f03_obs"][("up", "bid")]) == 2   # rows A and D
-    assert len(d["f03_obs"][("dn", "ask")]) == 1
-    # F4: up (2-4)/(2+4) at best, (5-5)/(5+5) within .03; dn -0.75 both
+    # row E contributes with vol_tercile None
+    e_obs = [o for o in d["f03_obs"][("up", "bid")] if o[0] == 7777]
+    assert e_obs == [(7777, "12_15", "p40_60", None, Decimal("2.0"),
+                      Decimal("2.0"), Decimal("2.0"), Decimal("2.0"),
+                      Decimal("2.0"))]
+    # row D contributes with TTR None (population retained)
+    d_obs = [o for o in d["f03_obs"][("up", "bid")] if o[0] == 9000
+             and o[1] is None]
+    assert len(d_obs) == 1 and d_obs[0][3] == "ter1"
+    # endpoint rows G/H present with their column TTRs (row D shares the
+    # best size but carries TTR None and is excluded by the filter)
+    assert [o[1] for o in d["f03_obs"][("up", "bid")]
+            if o[4] == Decimal("1.0") and o[0] == 9000
+            and o[1] is not None] == ["12_15", "0_3"]
+    # F4: up rows A and E; (2-4)/(2+4) at best, (5-5)/(5+5) within .03
+    assert len(d["f04_obs"]["up"]) == 2 and len(d["f04_obs"]["dn"]) == 2
     (wts, ttr, prob, ter, ib, i3) = d["f04_obs"]["up"][0]
-    assert (wts, ttr, prob, ter) == (9000, "12_15", "p40_60", "ter1")
+    assert (wts, ttr, prob, ter) == (9000, "9_12", "p40_60", "ter1")
     assert ib == Decimal(-2) / Decimal(6) and i3 == 0
     assert d["f04_obs"]["dn"][0][4] == Decimal("-0.75")
     assert d["f04_obs"]["dn"][0][5] == Decimal("-0.75")
-    # no observation and no other counter includes the out-of-roster row
-    assert d["ladder_status_counts"]["up_bid"].get("ok") == 2
-    assert all(o[0] != 7777
-               for obs in d["f03_obs"].values() for o in obs)
+    # a malformed timestamp on an EXTRA-window row still refuses
+    root2 = tmp_path / "root2"
+    (root2 / "data" / "overlap_data").mkdir(parents=True)
+    with gz.open(root2 / "data" / "overlap_data"
+                 / "m15_book_overlap.csv.gz", "wt", encoding="utf-8",
+                 newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(cols)
+        w.writerow(["xx", "7777", "1.0", "0.49", "0.51", "", "",
+                    "[[0.49, 1.0]]", "", "", ""])
+    with pytest.raises(bf.FactsheetRefused, match="timestamp integrity"):
+        bf.f0304_compute(root2, frozenset({9000}), {})
 
 
 if __name__ == "__main__":
