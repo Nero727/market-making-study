@@ -2161,5 +2161,111 @@ def test_factsheet_s4_f10_fixture(tmp_path):
                        pos_gate=2)
 
 
+# --- factsheet slice S5: D8 engine / serialization / row gates --------------
+
+
+def test_factsheet_s5_engine():
+    """The frozen D8 primitives: seed derivation (independent sha256
+    re-derivation), value rendering incl. the zero policy and nonfinite
+    refusals, weighted Hazen on hand-computed positions, and bootstrap
+    determinism."""
+    import hashlib as hl
+    import json as js
+    from decimal import Decimal
+    ident = ("m15", "f01", "spread", "all", "all", "mean", "primary",
+             "none", "up", "none")
+    payload = js.dumps(["factsheet", *ident], separators=(",", ":"),
+                       ensure_ascii=False).encode("utf-8")
+    expect = int.from_bytes(hl.sha256(payload).digest()[:8], "big")
+    assert bf.d8_seed(*ident) == expect
+    assert bf._fmt_value(0.1) == "0.1" and bf._fmt_value(3) == "3"
+    assert bf._fmt_value(-0.0) == "0" and bf._fmt_value(0.0) == "0"
+    assert bf._fmt_value(None) == ""
+    assert bf._fmt_value(Decimal("79163.0900")) == "79163.09"
+    assert bf._fmt_value(Decimal("-0.00")) == "0"
+    assert bf._fmt_value(Decimal("5")) == "5"
+    with pytest.raises(bf.FactsheetRefused, match="nonfinite"):
+        bf._fmt_value(float("inf"))
+    with pytest.raises(bf.FactsheetRefused, match="nonfinite"):
+        bf._fmt_value(Decimal("NaN"))
+    # weighted Hazen: weights .5/.25/.25 -> positions .25/.625/.875;
+    # q=0.5 interpolates 1 + (0.25/0.375) = 5/3
+    got = bf._hazen_quantile_weighted([(1, 0.5), (2, 0.25), (3, 0.25)],
+                                      0.5)
+    assert abs(got - 5 / 3) < 1e-12
+    lo1, hi1, u1 = bf._bootstrap_ci([1.0, 2.0, 3.0, 4.0], 42, b=300)
+    lo2, hi2, u2 = bf._bootstrap_ci([1.0, 2.0, 3.0, 4.0], 42, b=300)
+    assert (lo1, hi1, u1) == (lo2, hi2, u2) and u1 == 0
+    assert 1.0 <= lo1 <= hi1 <= 4.0
+    lo3, _, _ = bf._bootstrap_ci([1.0, 2.0, 3.0, 4.0], 43, b=300)
+    assert lo3 != lo1                  # the seed matters
+
+
+def test_factsheet_s5_rowbuilder_gates():
+    """RowBuilder against the REAL manifest: duplicate-PK refusal,
+    zero-support undefined rows, hand-computed share bases with CI
+    columns, the closed-axis bidirectional refusal, the rule-domain
+    refusal, and bytewise-sorted LF serialization."""
+    manifest, _ = bf.load_manifests(bf.CONTRACT_DIR)
+    rb = bf.RowBuilder(manifest)
+    rb.emit_share("f02", "spread_eq_0p010_share", "all", "all", "none",
+                  "up", "none", "fraction",
+                  {1: (1, 2), 2: (0, 2), 3: (0, 0)},
+                  ["primary", "pooled"])
+    prim = rb.rows[("f02", "m15", "spread_eq_0p010_share", "all", "all",
+                    "share", "primary", "none", "up", "none")]
+    pool = rb.rows[("f02", "m15", "spread_eq_0p010_share", "all", "all",
+                    "share", "pooled", "none", "up", "none")]
+    assert prim["value"] == "0.25" and prim["n_windows"] == "2"
+    assert prim["status"] == "ok" and prim["undefined_replicates"] == "0"
+    assert prim["ci_lo"] != "" and prim["ci_hi"] != ""
+    assert pool["value"] == "0.25" and pool["ci_lo"] == ""
+    with pytest.raises(bf.FactsheetRefused, match="duplicate primary"):
+        rb.emit_share("f02", "spread_eq_0p010_share", "all", "all",
+                      "none", "up", "none", "fraction", {1: (1, 1)},
+                      ["primary"])
+    rb2 = bf.RowBuilder(manifest)
+    rb2.emit_dist("f01", "spread", "prob", "p00_05", "none", "up",
+                  "none", "price", {}, ["primary", "pooled"])
+    row = rb2.rows[("f01", "m15", "spread", "prob", "p00_05", "p50",
+                    "primary", "none", "up", "none")]
+    assert row["status"] == "undefined" and row["value"] == ""
+    # an empty builder fails the closed-axis bidirectional gate
+    with pytest.raises(bf.FactsheetRefused, match="closed-axis gate"):
+        bf.RowBuilder(manifest).gate_and_serialize()
+    # full dummy closure + rule rows: good passes, bad segment refuses
+    def dummy_full():
+        r = bf.RowBuilder(manifest)
+        for pk in bf.expand_closed_identities(manifest):
+            r.rows[pk] = dict(zip(
+                ("family", "market", "metric", "segment_axis", "segment",
+                 "statistic", "basis", "variant", "leg", "side"), pk),
+                unit="count", status="undefined", value="",
+                n_windows="", n_observations="",
+                undefined_replicates="", ci_lo="", ci_hi="")
+        return r
+    r = dummy_full()
+    r.rows[("f02", "m15", "spread_value_share", "spread_bin", "0.010",
+            "share", "pooled", "none", "up", "none")] = dict(
+        r.rows[next(iter(r.rows))], segment="0.010")
+    blobs = r.gate_and_serialize()
+    assert set(blobs) == {f"f{n:02d}" for n in range(1, 11)}
+    first = blobs["f01"].decode("utf-8").split("\n")
+    assert first[0].startswith("family,market,metric")
+    assert blobs["f01"].endswith(b"\n") and b"\r" not in blobs["f01"]
+    r = dummy_full()
+    r.rows[("f02", "m15", "spread_value_share", "spread_bin", "0.9999",
+            "share", "pooled", "none", "up", "none")] = dict(
+        r.rows[next(iter(r.rows))])
+    with pytest.raises(bf.FactsheetRefused, match="rule-axis gate"):
+        r.gate_and_serialize()
+    r = dummy_full()
+    r.rows[("f06", "m15", "prob_transition_count", "prob_transition",
+            "p00_05__p00_05", "count", "pooled", "none", "none",
+            "none")] = dict(r.rows[next(iter(r.rows))])
+    with pytest.raises(bf.FactsheetRefused, match="rule-axis gate"):
+        r.gate_and_serialize()
+
+
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__, "-q"]))

@@ -1330,6 +1330,39 @@ Last updated: 2026-08-19
   five-column reconciliation gate. "No remaining discrepancy or
   mis-framing found." S5 (D8 + expansion + serialization + outputs +
   report + final certification) may proceed. Pushed.
+- **2026-08-22:** Task-4 slice S5 built — THE FACTSHEET OUTPUTS
+  EXIST: outputs/csv/f01..f10_m15.csv (9,596 rows = the full 8,116
+  closed-identity expansion + 1,480 data-dependent rule-axis rows)
+  and outputs/factsheet_m15.md, at the frozen v0.4 packaging paths.
+  D8 engine per the frozen procedure: primary = equal-weight mixture
+  (weights 1/(W·n_w)), weighted Hazen quantiles (linear, clamped);
+  pooled = the same operator uniform-weight (QMS #62 clarification
+  5); window-level block bootstrap B=2,000 percentile 2.5/97.5 for
+  basis=primary + statistic in {mean, value, share}, seed = first 8
+  bytes big-endian of sha256 over the canonical compact JSON
+  identity array with the "factsheet" prefix (regression-tested
+  against an independent derivation); undefined_replicates per the
+  frozen semantics (0 on every CI row — no undefined replicates
+  occurred). Serialization per the frozen rules: 18 columns,
+  bytewise-ascending UTF-8 sort on the 10-column PK, RFC 4180 with
+  LF, UTF-8 no BOM, shortest-repr floats, fixed-point Decimals
+  stripped, zero policy 0/-0 -> "0", nonfinite refuses. Gates all
+  green: closed-axis bidirectional (exact 8,116), rule-axis
+  in-domain + support-complete, PK uniqueness, TWO-RUN BYTE-IDENTICAL
+  (two fully independent statistic+bootstrap passes; per-family
+  sha256 pins in the verification record). The report quotes ONLY
+  emitted CSV row values (fetched by primary key at generation).
+  Embedded S1–S4 record fields verified unchanged against the
+  certified S4 record. Volatile provenance gitignored under
+  outputs/volatile/. Headline certified values: primary median
+  spread $0.01 both legs; 0.01-grid share 0.9498 primary; depth at
+  best ~190-194 shares mirror-symmetric; updates/min 55.55 primary
+  mean; stale-share@5s 0.00559; rv mean 8.71e-05; maker-buy share
+  0.9337 primary [0.9291, 0.9384] CI; pos_pnl_rate 0.600418
+  [0.5565, 0.6464] CI; pnl_total 79163.09 exact. Suite 66/66 both
+  modes, exit codes direct, zero warnings. TASKS row 4 + Foundation
+  README deliberately untouched (final-certification-only per the
+  #62 design). Submitted as QMS #73.
 
 
 ## Current checkpoint

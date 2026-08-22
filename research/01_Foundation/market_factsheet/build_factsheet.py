@@ -998,7 +998,10 @@ def _s2_core(root: Path, contract_dir: Path = CONTRACT_DIR) -> tuple:
             "per_window_preserved": len(f06["per_window"]),
         },
     }
-    return record, {"f07": f07,
+    return record, {"f07": f07, "f0102": f0102, "f05": f05, "f06": f06,
+                    "d1": d1["d1"], "m15_tape": d1["m15_tape"],
+                    "ana_d5_class_counts": ana_d5["class_counts"],
+                    "ana_d5_counts": ana_d5["counts"],
                     "m15_fill_side_counts": d1["m15_fill_side_counts"],
                     "m15_fill_usd_sum": d1["m15_fill_usd_sum"],
                     "m15_window_tape_rows": d1["m15_window_tape_rows"]}
@@ -1640,9 +1643,10 @@ def f10_compute(window_tape_rows: list, root: Path, roster: dict,
             "window_reconciliation": "exact"}
 
 
-def s4_run(root: Path, contract_dir: Path = CONTRACT_DIR) -> dict:
+def _s4_core(root: Path, contract_dir: Path = CONTRACT_DIR) -> tuple:
     """S4 orchestration: the certified S1–S3 pipeline first (all gates),
-    then F9 and F10. No project output artifact is written."""
+    then F9 and F10. No project output artifact is written. Returns
+    (record, state); state additionally carries the F9/F10 results."""
     from decimal import Decimal
     record, state = _s3_core(root, contract_dir)
     roster = load_m15_roster_index(root)
@@ -1691,6 +1695,909 @@ def s4_run(root: Path, contract_dir: Path = CONTRACT_DIR) -> dict:
         "window_reconciliation": f10["window_reconciliation"],
         "fills_usd_sum_reconciliation": str(f09["mapped_usdc_sum"]),
     }
+    state["f09"] = f09
+    state["f10"] = f10
+    state["roster"] = roster
+    return record, state
+
+
+def s4_run(root: Path, contract_dir: Path = CONTRACT_DIR) -> dict:
+    """The S4 verification record (unchanged from certification)."""
+    return _s4_core(root, contract_dir)[0]
+
+
+# ===========================================================================
+# SLICE S5 — D8 statistics, full manifest expansion, deterministic
+# serialization, outputs/csv/f{NN}_m15.csv + outputs/factsheet_m15.md,
+# two-run byte-identical gate (QMS #62 approved design; frozen v0.4/v0.5
+# packaging and D8 procedure; v0.6 n-semantics).
+# ===========================================================================
+
+B_BOOTSTRAP = 2_000
+OUTPUTS_DIRNAME = "outputs"
+CSV_COLUMNS_18 = (
+    "family", "market", "metric", "segment_axis", "segment", "statistic",
+    "basis", "variant", "leg", "side", "unit", "status", "value",
+    "n_windows", "n_observations", "undefined_replicates", "ci_lo", "ci_hi")
+PK_10 = CSV_COLUMNS_18[:10]
+DIST_STATS = ("mean", "p01", "p05", "p25", "p50", "p75", "p95", "p99")
+QUANTS = {"p01": 0.01, "p05": 0.05, "p25": 0.25, "p50": 0.50,
+          "p75": 0.75, "p95": 0.95, "p99": 0.99}
+
+
+def d8_seed(market, family, metric, segment_axis, segment, statistic,
+            basis, variant, leg, side) -> int:
+    """Frozen D8 seed: first 8 bytes (big-endian) of sha256 over the
+    canonical compact JSON identity array with the 'factsheet' prefix."""
+    payload = json.dumps(
+        ["factsheet", market, family, metric, segment_axis, segment,
+         statistic, basis, variant, leg, side],
+        separators=(",", ":"), ensure_ascii=False)
+    return int.from_bytes(
+        hashlib.sha256(payload.encode("utf-8")).digest()[:8], "big")
+
+
+def _hazen_quantile_weighted(sorted_pairs, q: float) -> float:
+    """Weighted Hazen quantile (frozen D8 primary operator): plot
+    positions (cum_w - w_i/2)/total_w over value-sorted (value, weight)
+    pairs, linear interpolation, clamped."""
+    total = sum(w for _, w in sorted_pairs)
+    if total <= 0:
+        raise FactsheetRefused("weighted Hazen over zero total weight")
+    pos, vals, cum = [], [], 0.0
+    for v, w in sorted_pairs:
+        pos.append((cum + w / 2) / total)
+        vals.append(v)
+        cum += w
+    if q <= pos[0]:
+        return float(vals[0])
+    if q >= pos[-1]:
+        return float(vals[-1])
+    for i in range(1, len(pos)):
+        if q <= pos[i]:
+            frac = (q - pos[i - 1]) / (pos[i] - pos[i - 1])
+            return float(vals[i - 1] + frac * (vals[i] - vals[i - 1]))
+    return float(vals[-1])
+
+
+def _bootstrap_ci(per_window_values: list, seed: int,
+                  b: int = B_BOOTSTRAP) -> tuple:
+    """Frozen D8 CI: window-level bootstrap, B replicates of the
+    equal-window mean over resampled windows, percentile 2.5/97.5
+    (declared reading: the percentile operator is the contract's Hazen
+    operator with uniform weights over the replicate values). Returns
+    (ci_lo, ci_hi, undefined_replicates)."""
+    import random
+    w = len(per_window_values)
+    rnd = random.Random(seed)
+    reps = []
+    for _ in range(b):
+        s = 0.0
+        for _ in range(w):
+            s += per_window_values[rnd.randrange(w)]
+        reps.append(s / w)
+    reps.sort()
+    return (_hazen_quantile_uniform(reps, 0.025),
+            _hazen_quantile_uniform(reps, 0.975), 0)
+
+
+def _fmt_value(v) -> str:
+    """Frozen number rendering: ints plain; Decimal fixed-point with
+    trailing zeros stripped, never exponent; floats shortest round-trip
+    repr; negative zero normalized to 0; nonfinite refuses."""
+    from decimal import Decimal
+    if v is None:
+        return ""
+    if isinstance(v, bool):
+        raise FactsheetRefused("boolean is not a serializable value")
+    if isinstance(v, int):
+        return str(v)
+    if isinstance(v, Decimal):
+        if not v.is_finite():
+            raise FactsheetRefused(f"nonfinite Decimal value {v}")
+        if v == 0:
+            return "0"
+        s = format(v, "f")
+        if "." in s:
+            s = s.rstrip("0").rstrip(".")
+        return s
+    if isinstance(v, float):
+        import math
+        if not math.isfinite(v):
+            raise FactsheetRefused(f"nonfinite float value {v}")
+        if v == 0.0:
+            return "0"                 # zero policy: -0.0 and 0.0 -> "0"
+        return repr(v)
+    raise FactsheetRefused(f"unserializable value type {type(v)}")
+
+
+class RowBuilder:
+    """Assembles, gates, and serializes the 18-column output rows."""
+
+    def __init__(self, manifest: dict):
+        self.manifest = manifest
+        self.stat_sets = manifest["stat_sets"]
+        self.rows: dict = {}           # pk tuple -> row dict
+
+    def add(self, family, metric, segment_axis, segment, statistic,
+            basis, variant, leg, side, unit, status, value,
+            n_windows=None, n_observations=None,
+            undefined_replicates=None, ci_lo=None, ci_hi=None):
+        pk = (family, "m15", metric, segment_axis, segment, statistic,
+              basis, variant, leg, side)
+        if pk in self.rows:
+            raise FactsheetRefused(f"duplicate primary key {pk}")
+        self.rows[pk] = {
+            "family": family, "market": "m15", "metric": metric,
+            "segment_axis": segment_axis, "segment": segment,
+            "statistic": statistic, "basis": basis, "variant": variant,
+            "leg": leg, "side": side, "unit": unit, "status": status,
+            "value": _fmt_value(value),
+            "n_windows": "" if n_windows is None else str(n_windows),
+            "n_observations":
+                "" if n_observations is None else str(n_observations),
+            "undefined_replicates":
+                "" if undefined_replicates is None
+                else str(undefined_replicates),
+            "ci_lo": _fmt_value(ci_lo), "ci_hi": _fmt_value(ci_hi),
+        }
+
+    def emit_dist(self, family, metric, segment_axis, segment, variant,
+                  leg, side, unit, by_window: dict, bases):
+        """All dist statistics x bases for one identity slot. by_window:
+        {wts: [float values]} with only non-empty lists."""
+        w = len(by_window)
+        n_obs = sum(len(v) for v in by_window.values())
+        for basis in bases:
+            for stat in DIST_STATS:
+                if w == 0:
+                    self.add(family, metric, segment_axis, segment, stat,
+                             basis, variant, leg, side, unit,
+                             "undefined", None, 0, 0)
+                    continue
+                if stat == "mean":
+                    if basis == "primary":
+                        pw = [sum(v) / len(v) for v in by_window.values()]
+                        value = sum(pw) / w
+                        seed = d8_seed("m15", family, metric, segment_axis,
+                                       segment, stat, basis, variant, leg,
+                                       side)
+                        lo, hi, undef = _bootstrap_ci(pw, seed)
+                        self.add(family, metric, segment_axis, segment,
+                                 stat, basis, variant, leg, side, unit,
+                                 "ok", value, w, n_obs, undef, lo, hi)
+                    else:
+                        flat_sum = sum(sum(v) for v in by_window.values())
+                        self.add(family, metric, segment_axis, segment,
+                                 stat, basis, variant, leg, side, unit,
+                                 "ok", flat_sum / n_obs, w, n_obs)
+                    continue
+                q = QUANTS[stat]
+                if basis == "primary":
+                    pairs = sorted(
+                        (val, 1.0 / (w * len(vals)))
+                        for vals in by_window.values() for val in vals)
+                    value = _hazen_quantile_weighted(pairs, q)
+                else:
+                    flat = sorted(val for vals in by_window.values()
+                                  for val in vals)
+                    value = _hazen_quantile_uniform(flat, q)
+                self.add(family, metric, segment_axis, segment, stat,
+                         basis, variant, leg, side, unit, "ok", value,
+                         w, n_obs)
+
+    def emit_share(self, family, metric, segment_axis, segment, variant,
+                   leg, side, unit, by_window: dict, bases,
+                   n_obs_override=None):
+        """The share statistic x bases for one identity slot. by_window:
+        {wts: (num, den)}; windows with den > 0 are the defined set."""
+        defined = {wts: (n, d) for wts, (n, d) in by_window.items()
+                   if d > 0}
+        w = len(defined)
+        n_obs = (n_obs_override if n_obs_override is not None
+                 else sum(d for _, d in defined.values()))
+        for basis in bases:
+            if w == 0:
+                self.add(family, metric, segment_axis, segment, "share",
+                         basis, variant, leg, side, unit, "undefined",
+                         None, 0, 0)
+                continue
+            if basis == "primary":
+                pw = [n / d for n, d in defined.values()]
+                value = sum(pw) / w
+                seed = d8_seed("m15", family, metric, segment_axis,
+                               segment, "share", basis, variant, leg, side)
+                lo, hi, undef = _bootstrap_ci(pw, seed)
+                self.add(family, metric, segment_axis, segment, "share",
+                         basis, variant, leg, side, unit, "ok", value,
+                         w, n_obs, undef, lo, hi)
+            else:
+                num = sum(n for n, _ in defined.values())
+                den = sum(d for _, d in defined.values())
+                self.add(family, metric, segment_axis, segment, "share",
+                         basis, variant, leg, side, unit, "ok",
+                         num / den, w, n_obs)
+
+    def emit_count(self, family, metric, segment_axis, segment, variant,
+                   leg, side, value: int, basis="none"):
+        self.add(family, metric, segment_axis, segment, "count", basis,
+                 variant, leg, side, "count", "ok", int(value))
+
+    def gate_and_serialize(self) -> bytes:
+        """The closed-axis bidirectional gate, rule-axis gates, PK
+        uniqueness (enforced at add), bytewise sort, and RFC 4180 /
+        UTF-8 / LF serialization of ALL rows as one byte stream per
+        family (returned concatenated for the two-run compare)."""
+        expected = set(expand_closed_identities(self.manifest))
+        have = set(self.rows)
+        closed_missing = expected - have
+        if closed_missing:
+            raise FactsheetRefused(
+                f"closed-axis gate: {len(closed_missing)} expansion rows "
+                f"missing, e.g. {sorted(closed_missing)[:3]}")
+        extras = have - expected
+        rule_axes = RULE_AXES
+        for pk in extras:
+            if pk[3] not in rule_axes:
+                raise FactsheetRefused(
+                    f"closed-axis gate: unexpected non-rule row {pk}")
+        # rule-axis domain checks
+        for pk in extras:
+            axis, segment = pk[3], pk[4]
+            if axis == "spread_bin":
+                ok = (len(segment) == 5 and segment[1] == "."
+                      and segment.replace(".", "").isdigit()
+                      and "0.000" <= segment <= "0.998")
+            else:                       # prob_transition
+                parts = segment.split("__")
+                ok = (len(parts) == 2 and parts[0] in PROB_SEGMENTS
+                      and parts[1] in PROB_SEGMENTS
+                      and parts[0] != parts[1])
+            if not ok:
+                raise FactsheetRefused(
+                    f"rule-axis gate: segment {segment!r} outside the "
+                    f"{axis} domain")
+        by_family: dict = {}
+        for pk in sorted(self.rows,
+                         key=lambda k: tuple(s.encode("utf-8") for s in k)):
+            by_family.setdefault(pk[0], []).append(self.rows[pk])
+        blobs = {}
+        for fam, rows in by_family.items():
+            import io
+            buf = io.StringIO()
+            wtr = csv.writer(buf, lineterminator="\n")
+            wtr.writerow(CSV_COLUMNS_18)
+            for r in rows:
+                wtr.writerow([r[c] for c in CSV_COLUMNS_18])
+            blobs[fam] = buf.getvalue().encode("utf-8")
+        return blobs
+
+
+def _axis_filter(obs_iter, axis, segment):
+    """Filter (wts, value, ttr, prob, ter) observation tuples for one
+    segment of one axis; axis 'all' keeps everything."""
+    if axis == "all":
+        return [(o[0], o[1]) for o in obs_iter]
+    idx = {"ttr": 2, "prob": 3, "vol_tercile": 4}[axis]
+    return [(o[0], o[1]) for o in obs_iter if o[idx] == segment]
+
+
+def _group(pairs):
+    """[(wts, value)] -> {wts: [values]} (non-empty lists only)."""
+    d: dict = {}
+    for wts, v in pairs:
+        d.setdefault(wts, []).append(v)
+    return d
+
+
+def build_all_rows(state: dict, manifest: dict) -> "RowBuilder":
+    """Resolve EVERY manifest identity (closed + rule-axis) from the
+    certified S2–S4 structures. Iterates the manifest's own metric
+    definitions so the emitted closed set matches the expansion by
+    construction; the bidirectional gate still verifies it."""
+    from decimal import Decimal
+    rb = RowBuilder(manifest)
+    axes_def = manifest["segment_axes"]
+    fams = manifest["families"]
+    f0102, f05, f06, f07 = (state["f0102"], state["f05"], state["f06"],
+                            state["f07"])
+    f0304, f09, f10 = state["f0304"], state["f09"], state["f10"]
+
+    def segs(axis):
+        ad = axes_def[axis]
+        return (ad["segments"]["m15"]
+                if ad["kind"] == "closed_per_market" else ad["segments"])
+
+    def md(fam, metric):
+        return fams[fam]["metrics"][metric]
+
+    # ---- f01 spread + f02 threshold shares (tape spread observations)
+    spread_obs = {leg: [(o[0], o[1] / 1000.0, o[2], o[3], o[4])
+                        for o in f0102["obs"][leg]] for leg in ("up", "dn")}
+    m = md("f01", "spread")
+    for leg in m["legs"]:
+        for axis in m["axes"]:
+            for segment in segs(axis):
+                rb.emit_dist("f01", "spread", axis, segment, "none", leg,
+                             "none", m["unit"],
+                             _group(_axis_filter(spread_obs[leg], axis,
+                                                 segment)), m["bases"])
+    thresholds = {"spread_eq_0p001_share": lambda s: s == 0.001,
+                  "spread_eq_0p010_share": lambda s: abs(s - 0.010) < 1e-12,
+                  "spread_le_0p010_share": lambda s: s <= 0.0100000001,
+                  "spread_le_0p020_share": lambda s: s <= 0.0200000001}
+    for metric, pred in thresholds.items():
+        m = md("f02", metric)
+        for leg in m["legs"]:
+            for axis in m["axes"]:
+                for segment in segs(axis):
+                    pairs = _axis_filter(spread_obs[leg], axis, segment)
+                    bw: dict = {}
+                    for wts, s in pairs:
+                        n, d = bw.get(wts, (0, 0))
+                        bw[wts] = (n + pred(s), d + 1)
+                    rb.emit_share("f02", metric, axis, segment, "none",
+                                  leg, "none", m["unit"], bw, m["bases"])
+    # f02 all_prices_on_0p01_grid_share from the (window, ttr) grid cells
+    m = md("f02", "all_prices_on_0p01_grid_share")
+    for axis in m["axes"]:
+        for segment in segs(axis):
+            bw = {}
+            for (wts, ttr), (n, on) in f0102["grid_counts"].items():
+                if axis == "ttr" and ttr != segment:
+                    continue
+                pn, pd = bw.get(wts, (0, 0))
+                bw[wts] = (pn + on, pd + n)
+            rb.emit_share("f02", "all_prices_on_0p01_grid_share", axis,
+                          segment, "none", "none", "none", m["unit"], bw,
+                          m["bases"])
+    # f02 spread_value_share — rule axis, support-complete
+    m = md("f02", "spread_value_share")
+    for leg in m["legs"]:
+        support = sorted(f0102["spread_hist"][leg])
+        for mills in support:
+            segment = f"{mills / 1000:.3f}"
+            bw = {}
+            for wts, s, *_ in spread_obs[leg]:
+                n, d = bw.get(wts, (0, 0))
+                bw[wts] = (n + (abs(s - mills / 1000.0) < 1e-12), d + 1)
+            rb.emit_share("f02", "spread_value_share", "spread_bin",
+                          segment, "none", leg, "none", m["unit"], bw,
+                          m["bases"])
+
+    # ---- f03 depth / f04 imbalance (obs: wts, ttr, prob, ter, best,
+    #      w1, w3, w5, total)
+    depth_variants = {"d0p01": 5, "d0p03": 6, "d0p05": 7}
+    for metric, col in (("depth_best", 4), ("captured_ladder_total", 8)):
+        m = md("f03", metric)
+        for leg in m["legs"]:
+            for side in m["sides"]:
+                obs = [(o[0], float(o[col]), o[1], o[2], o[3])
+                       for o in f0304["f03_obs"][(leg, side)]]
+                for axis in m["axes"]:
+                    for segment in segs(axis):
+                        rb.emit_dist("f03", metric, axis, segment, "none",
+                                     leg, side, m["unit"],
+                                     _group(_axis_filter(obs, axis,
+                                                         segment)),
+                                     m["bases"])
+    m = md("f03", "depth_within")
+    for variant, col in depth_variants.items():
+        for leg in m["legs"]:
+            for side in m["sides"]:
+                obs = [(o[0], float(o[col]), o[1], o[2], o[3])
+                       for o in f0304["f03_obs"][(leg, side)]]
+                for axis in m["axes"]:
+                    for segment in segs(axis):
+                        rb.emit_dist("f03", "depth_within", axis, segment,
+                                     variant, leg, side, m["unit"],
+                                     _group(_axis_filter(obs, axis,
+                                                         segment)),
+                                     m["bases"])
+    for metric, col in (("imbalance_best", 4), ("imbalance_within_0p03", 5)):
+        m = md("f04", metric)
+        for leg in m["legs"]:
+            obs = [(o[0], float(o[col]), o[1], o[2], o[3])
+                   for o in f0304["f04_obs"][leg]]
+            for axis in m["axes"]:
+                for segment in segs(axis):
+                    rb.emit_dist("f04", metric, axis, segment, "none",
+                                 leg, "none", m["unit"],
+                                 _group(_axis_filter(obs, axis, segment)),
+                                 m["bases"])
+
+    # ---- f05 (per-window structures; vol_tercile via f07 terciles)
+    ter_of = f07["tercile_by_window"]
+    pw05 = f05["per_window"]
+
+    def f05_windows(axis, segment):
+        return [w for w in pw05
+                if axis == "all" or ter_of.get(w) == segment]
+
+    for metric, key in (("coverage_first_gap_s", "coverage_first_gap_s"),
+                        ("coverage_last_gap_s", "coverage_last_gap_s"),
+                        ("coverage_post_end_overrun_s",
+                         "coverage_post_end_overrun_s"),
+                        ("observed_span_s", "observed_span_s")):
+        m = md("f05", metric)
+        bw = {w: [float(pw05[w][key])] for w in pw05}
+        rb.emit_dist("f05", metric, "all", "all", "none", "none", "none",
+                     m["unit"], bw, m["bases"])
+    m = md("f05", "updates_per_min")
+    for axis in m["axes"]:
+        for segment in segs(axis):
+            bw = {w: [pw05[w]["updates_per_min"]]
+                  for w in f05_windows(axis, segment)
+                  if pw05[w]["updates_per_min"] is not None}
+            rb.emit_dist("f05", "updates_per_min", axis, segment, "none",
+                         "none", "none", m["unit"], bw, m["bases"])
+    m = md("f05", "gap")
+    for axis in m["axes"]:
+        for segment in segs(axis):
+            bw = {w: [float(g) for g in pw05[w]["gaps"]]
+                  for w in f05_windows(axis, segment) if pw05[w]["gaps"]}
+            rb.emit_dist("f05", "gap", axis, segment, "none", "none",
+                         "none", m["unit"], bw, m["bases"])
+    for metric, kind in (("gap_exceed_count", "dist"),
+                         ("gap_exceed_rate_per_min", "dist"),
+                         ("gap_exceed_fraction", "share"),
+                         ("stale_time_share", "share")):
+        m = md("f05", metric)
+        for variant in m["variants"]:
+            t = int(variant[3:])
+            if kind == "dist":
+                key = (f"gap_exceed_count_thr{t}" if "count" in metric
+                       else f"gap_exceed_rate_per_min_thr{t}")
+                bw = {w: [float(pw05[w][key])] for w in pw05
+                      if pw05[w][key] is not None}
+                rb.emit_dist("f05", metric, "all", "all", variant, "none",
+                             "none", m["unit"], bw, m["bases"])
+            elif metric == "gap_exceed_fraction":
+                bw = {w: (pw05[w][f"gap_exceed_count_thr{t}"],
+                          len(pw05[w]["gaps"])) for w in pw05}
+                rb.emit_share("f05", metric, "all", "all", variant, "none",
+                              "none", m["unit"], bw, m["bases"])
+            else:
+                bw = {w: (sum(max(0, g - t) for g in pw05[w]["gaps"]),
+                          pw05[w]["observed_span_s"]) for w in pw05}
+                rb.emit_share("f05", metric, "all", "all", variant, "none",
+                              "none", m["unit"], bw, m["bases"])
+
+    # ---- f06 (per-window state times; n_observations = contributing
+    #      inter-snapshot interval count per the frozen v0.5 semantics)
+    pw06 = f06["per_window"]
+    intervals_of = {w: pw05[w]["n_snapshots"] - 1 for w in pw05}
+
+    def f06_share(metric, axis_segments, variant, leg, num_fn):
+        m6 = md("f06", metric)
+        cap = int(variant[3:])
+        for segment in axis_segments:
+            bw, n_int = {}, 0
+            for w, pw in pw06.items():
+                span = pw["span_s"]
+                if span <= 0:
+                    continue
+                bw[w] = (num_fn(pw, cap, segment), span)
+                n_int += intervals_of.get(w, 0)
+            rb.emit_share("f06", metric,
+                          m6["axes"][0], segment, variant, leg, "none",
+                          m6["unit"], bw, m6["bases"],
+                          n_obs_override=n_int)
+
+    m = md("f06", "prob_time_share")
+    for variant in m["variants"]:
+        f06_share("prob_time_share", segs("prob"), variant, "none",
+                  lambda pw, cap, seg:
+                  pw["state_time"][cap]["prob"].get(seg, 0))
+    m = md("f06", "unobserved_invalid_share")
+    for variant in m["variants"]:
+        for leg in m["legs"]:
+            dim = "up_spread" if leg == "up" else "dn_spread"
+            f06_share("unobserved_invalid_share", ["all"], variant, leg,
+                      lambda pw, cap, seg, d=dim: pw["invalid_time"][cap][d])
+    m = md("f06", "unobserved_stale_share")
+    for variant in m["variants"]:
+        f06_share("unobserved_stale_share", ["all"], variant, "none",
+                  lambda pw, cap, seg: pw["stale_time"][cap])
+    m = md("f06", "spread_state_time_share")
+    for leg in m["legs"]:
+        dim = "up_spread" if leg == "up" else "dn_spread"
+        for variant in m["variants"]:
+            cap = int(variant[3:])
+            sup_v = sorted({s for pw in pw06.values()
+                            for s in pw["state_time"][cap][dim]})
+            for mills in sup_v:
+                segment = f"{mills / 1000:.3f}"
+                bw, n_int = {}, 0
+                for w, pw in pw06.items():
+                    if pw["span_s"] <= 0:
+                        continue
+                    bw[w] = (pw["state_time"][cap][dim].get(mills, 0),
+                             pw["span_s"])
+                    n_int += intervals_of.get(w, 0)
+                rb.emit_share("f06", "spread_state_time_share",
+                              "spread_bin", segment, variant, leg, "none",
+                              m["unit"], bw, m["bases"],
+                              n_obs_override=n_int)
+    for seg_key, count in f06["prob_transition_counts"].items():
+        a, b = seg_key.split("->")
+        rb.emit_count("f06", "prob_transition_count", "prob_transition",
+                      f"{a}__{b}", "none", "none", "none", count,
+                      basis="pooled")
+
+    # ---- f07
+    m = md("f07", "rv_1s")
+    rb.emit_dist("f07", "rv_1s", "all", "all", "none", "none", "none",
+                 m["unit"], {w: [rv] for w, rv in
+                             f07["rv_by_window"].items()}, m["bases"])
+    for metric, val in (("tercile_lo", f07["tercile_lo"]),
+                        ("tercile_hi", f07["tercile_hi"])):
+        rb.add("f07", metric, "all", "all", "value", "none", "none",
+               "none", "none", md("f07", metric)["unit"], "ok", val)
+    for segment in segs("vol_tercile"):
+        rb.emit_count("f07", "tercile_window_count", "vol_tercile",
+                      segment, "none", "none", "none",
+                      f07["tercile_window_counts"].get(segment, 0))
+    for axis in md("f07", "regime_cross_count")["axes"]:
+        for segment in segs(axis):
+            for variant in md("f07", "regime_cross_count")["variants"]:
+                rb.emit_count(
+                    "f07", "regime_cross_count", axis, segment, variant,
+                    "none", "none",
+                    f07["regime_cross_counts"][axis].get(
+                        f"{variant}|{segment}", 0))
+    rb.emit_count("f07", "regime_rows_not_in_roster_count", "all", "all",
+                  "none", "none", "none",
+                  f07["regime_recon"]["regime_rows_not_in_roster_count"])
+    rb.emit_count("f07", "roster_windows_without_regime_count", "all",
+                  "all", "none", "none", "none",
+                  f07["regime_recon"]["roster_windows_without_regime_count"])
+
+    # ---- f08 counts and diagnostics
+    d1, tape = state["d1"], state["m15_tape"]
+    cls = state["ana_d5_class_counts"]
+    four = state["ana_d5_counts"]
+    simple = {
+        "tape_row_count": tape["m15_tape_rows"],
+        "snapshot_count": d1["full_dedup_snapshots"],
+        "dup_key_count": d1["duplicate_keys"],
+        "excess_row_count": d1["excess_rows"],
+        "pre_start_row_count": d1["pre_start_rows"],
+        "post_end_row_count": d1["post_end_rows"],
+        "post_end_window_count": d1["post_end_windows"],
+        "analytical_snapshot_count": d1["analytical_snapshots"],
+        "input_files_present_count": 11,
+        "d7_out_of_range_count": f0102["d7_out_of_range_count"],
+        "updates_per_min_undefined_window_count":
+            f05["updates_per_min_undefined_window_count"],
+        "neither_leg_valid_count": four["neither_leg_valid_count"],
+        "not_both_legs_valid_count": four["not_both_legs_valid_count"],
+        "depth_window_recon_missing_count":
+            f0304["depth_window_recon_missing_count"],
+        "f9_domain_refused_count": f09["f9_domain_refused_count"],
+        "f9_effprice_ratio_mismatch_count":
+            f09["f9_effprice_ratio_mismatch_count"],
+        "f9_unmapped_count": f09["f9_unmapped_count"],
+    }
+    for metric, val in simple.items():
+        rb.emit_count("f08", metric, "all", "all", "none", "none", "none",
+                      val)
+    for metric, key in (("d5_integrity_refused_count",
+                         "d5_integrity_refused_count"),
+                        ("d5_missing_count", "d5_missing_count"),
+                        ("d5_boundary_count", "d5_boundary_count"),
+                        ("d5_crossed_count", "d5_crossed_count"),
+                        ("d5_two_sided_valid_count",
+                         "d5_two_sided_valid_count"),
+                        ("leg_invalid_count", "leg_invalid_count")):
+        for leg in ("up", "dn"):
+            rb.emit_count("f08", metric, "all", "all", "none", leg,
+                          "none", cls[leg][key])
+    for leg in ("up", "dn"):
+        for side in ("bid", "ask"):
+            sc = f0304["ladder_status_counts"][f"{leg}_{side}"]
+            rb.emit_count("f08", "ladder_invalid_count", "all", "all",
+                          "none", leg, side, sc.get("invalid", 0))
+            rb.emit_count("f08", "best_mismatch_count", "all", "all",
+                          "none", leg, side, sc.get("mismatch", 0))
+            rb.add("f08", "depth_nonempty_share", "all", "all", "share",
+                   "pooled", "none", leg, side, "fraction", "ok",
+                   f0304["depth_nonempty_share"][f"{leg}_{side}"],
+                   f0304["eligible_window_count"],
+                   f0304["eligible_rows"])
+        rb.emit_count("f08", "crossed_ladder_pair_count", "all", "all",
+                      "none", leg, "none",
+                      f0304["crossed_ladder_pair_count"][leg])
+    for variant in ("age1", "age2", "age5"):
+        age = int(variant[3:])
+        for side in ("buy", "sell"):
+            rb.emit_count("f08", "f9_unclassified_count", "all", "all",
+                          variant, "none", side,
+                          f09["unclassified_counts"][age].get(side, 0))
+
+    # ---- f09
+    fill_obs = f09["obs"]        # (wts, ttr, leg, side, shares, usdc)
+    for metric, col in (("fill_shares", 4), ("fill_usdc", 5)):
+        m = md("f09", metric)
+        for leg in m["legs"]:
+            for side in m["sides"]:
+                obs = [(o[0], float(o[col]), o[1], None, None)
+                       for o in fill_obs if o[2] == leg and o[3] == side]
+                for axis in m["axes"]:
+                    for segment in segs(axis):
+                        rb.emit_dist("f09", metric, axis, segment, "none",
+                                     leg, side, m["unit"],
+                                     _group(_axis_filter(obs, axis,
+                                                         segment)),
+                                     m["bases"])
+    m = md("f09", "fills_per_window")
+    roster_w = list(state["roster"]["by_window"])
+    for side in m["sides"]:
+        bw = {w: [float(f09["per_window_counts"].get((w, side), 0))]
+              for w in roster_w}
+        rb.emit_dist("f09", "fills_per_window", "all", "all", "none",
+                     "none", side, m["unit"], bw, m["bases"])
+    m = md("f09", "maker_share")
+    bw = {w: (f09["per_window_maker_buy"].get(w, 0), n)
+          for (w, s), n in f09["per_window_counts"].items() if s == "buy"}
+    rb.emit_share("f09", "maker_share", "all", "all", "none", "none",
+                  "buy", m["unit"], bw, m["bases"])
+    m = md("f09", "side_share")
+    for side in m["sides"]:
+        bw = {}
+        for (w, s), n in f09["per_window_counts"].items():
+            num, den = bw.get(w, (0, 0))
+            bw[w] = (num + (n if s == side else 0), den + n)
+        rb.emit_share("f09", "side_share", "all", "all", "none", "none",
+                      side, m["unit"], bw, m["bases"])
+    rb.add("f09", "sell_maker_share_unfiltered", "all", "all", "share",
+           "pooled", "none", "none", "sell", "fraction", "ok",
+           f09["all_valid_mapped_sell_maker"]
+           / f09["all_valid_mapped_sell"], len(roster_w),
+           f09["all_valid_mapped_sell"])
+    rb.add("f09", "taker_sell_phantom_share", "all", "all", "share",
+           "pooled", "none", "none", "sell", "fraction", "ok",
+           (f09["all_valid_mapped_sell"]
+            - f09["all_valid_mapped_sell_maker"])
+           / f09["all_valid_mapped_sell"], len(roster_w),
+           f09["all_valid_mapped_sell"])
+    m = md("f09", "location_share")
+    for variant in m["variants"]:
+        age = int(variant[3:])
+        pooled_loc = f09["location_counts"][age]
+        pw_loc = f09["location_counts_per_window"][age]
+        pw_cls = f09["classified_per_window"][age]
+        for leg in m["legs"]:
+            for side in m["sides"]:
+                for segment in segs("location_bin"):
+                    bw = {}
+                    for (w, lg, sd), den in pw_cls.items():
+                        if lg != leg or sd != side:
+                            continue
+                        bw[w] = (pw_loc.get((w, leg, side, segment), 0),
+                                 den)
+                    rb.emit_share("f09", "location_share", "location_bin",
+                                  segment, variant, leg, side, m["unit"],
+                                  bw, m["bases"])
+
+    # ---- f10 (ledger-authoritative per-window values)
+    pw10 = f10["per_window"]
+    for metric in ("pnl", "pair_cost", "comp_winner", "sellback",
+                   "buy_usd"):
+        m = md("f10", metric)
+        bw = {w: [float(v[metric])] for w, v in pw10.items()
+              if v[metric] is not None}
+        rb.emit_dist("f10", metric, "all", "all", "none", "none", "none",
+                     m["unit"], bw, m["bases"])
+    rb.add("f10", "pnl_total", "all", "all", "value", "none", "none",
+           "none", "none", "usd", "ok", Decimal(f10["pnl_total"]))
+    m = md("f10", "pos_pnl_rate")
+    bw = {w: (1 if v["pnl"] > 0 else 0, 1) for w, v in pw10.items()}
+    rb.emit_share("f10", "pos_pnl_rate", "all", "all", "none", "none",
+                  "none", m["unit"], bw, m["bases"])
+    rb.add("f10", "fills_usd_sum_reconciliation", "all", "all", "value",
+           "pooled", "none", "none", "none", "usd", "ok",
+           f09["mapped_usdc_sum"])
+    return rb
+
+
+def _row_value(rows: dict, family, metric, segment_axis, segment,
+               statistic, basis, variant="none", leg="none",
+               side="none") -> str:
+    """Fetch one serialized row value for the report — every quoted
+    number in the report is a certified CSV row value (QMS #62
+    clarification 6)."""
+    pk = (family, "m15", metric, segment_axis, segment, statistic, basis,
+          variant, leg, side)
+    return rows[pk]["value"]
+
+
+def build_report(rows: dict) -> str:
+    """outputs/factsheet_m15.md — every number is quoted verbatim from
+    an emitted CSV row (deterministic; no timestamps)."""
+    v = lambda *a, **k: _row_value(rows, *a, **k)
+    n_rows = len(rows)
+    lines = [
+        "# Market Factsheet — Polymarket BTC Up/Down 15-minute (m15)",
+        "",
+        "Built by `build_factsheet.py --root <POLYBOT_ROOT> --market m15`"
+        " under measurement contract v0.8 (11 pinned inputs; March 2026"
+        " overlap dataset; 478-window roster). Every number below is"
+        " quoted verbatim from a row of `outputs/csv/f{NN}_m15.csv`;"
+        f" the full output set has {n_rows} rows. Statistics follow the"
+        " frozen D8 procedure: `primary` = equal-weight mixture of"
+        " window distributions (weighted Hazen quantiles; window-level"
+        " bootstrap CIs, B=2,000); `pooled` = unweighted, labeled.",
+        "",
+        "## F1 — Spread",
+        "",
+        f"- Primary median quoted spread: UP {v('f01','spread','all','all','p50','primary',leg='up')},"
+        f" DN {v('f01','spread','all','all','p50','primary',leg='dn')}"
+        f" (means {v('f01','spread','all','all','mean','primary',leg='up')} /"
+        f" {v('f01','spread','all','all','mean','primary',leg='dn')}).",
+        "",
+        "## F2 — Tick and grid",
+        "",
+        f"- Share of two-sided-valid UP quotes with spread = $0.010:"
+        f" {v('f02','spread_eq_0p010_share','all','all','share','primary',leg='up')}"
+        f" (pooled {v('f02','spread_eq_0p010_share','all','all','share','pooled',leg='up')});"
+        f" spread <= $0.010:"
+        f" {v('f02','spread_le_0p010_share','all','all','share','primary',leg='up')}.",
+        f"- Share of both-legs-valid snapshots with all four quotes on"
+        f" the $0.01 grid:"
+        f" {v('f02','all_prices_on_0p01_grid_share','all','all','share','primary')}"
+        f" (pooled {v('f02','all_prices_on_0p01_grid_share','all','all','share','pooled')}).",
+        "",
+        "## F3/F4 — Depth and imbalance",
+        "",
+        f"- Primary median size at best: UP bid"
+        f" {v('f03','depth_best','all','all','p50','primary',leg='up',side='bid')},"
+        f" UP ask {v('f03','depth_best','all','all','p50','primary',leg='up',side='ask')},"
+        f" DN bid {v('f03','depth_best','all','all','p50','primary',leg='dn',side='bid')},"
+        f" DN ask {v('f03','depth_best','all','all','p50','primary',leg='dn',side='ask')} shares.",
+        f"- Primary median cumulative depth within $0.03 of best (UP bid):"
+        f" {v('f03','depth_within','all','all','p50','primary',variant='d0p03',leg='up',side='bid')} shares.",
+        f"- Primary mean book imbalance at best (UP):"
+        f" {v('f04','imbalance_best','all','all','mean','primary',leg='up')}.",
+        "",
+        "## F5 — Update intensity and coverage",
+        "",
+        f"- Primary mean updates/min:"
+        f" {v('f05','updates_per_min','all','all','mean','primary')}"
+        f" (median {v('f05','updates_per_min','all','all','p50','primary')}).",
+        f"- Primary mean inter-snapshot gap:"
+        f" {v('f05','gap','all','all','mean','primary')} s"
+        f" (p99 {v('f05','gap','all','all','p99','primary')} s).",
+        f"- Stale-time share at the 5 s threshold:"
+        f" {v('f05','stale_time_share','all','all','share','primary',variant='thr5')}.",
+        "",
+        "## F6 — Time in state",
+        "",
+        f"- Probability-state time share at cap 5 s, p40_60:"
+        f" {v('f06','prob_time_share','prob','p40_60','share','primary',variant='cap5')};"
+        f" p95_100: {v('f06','prob_time_share','prob','p95_100','share','primary',variant='cap5')}.",
+        f"- Unobserved-stale share at cap 5 s:"
+        f" {v('f06','unobserved_stale_share','all','all','share','primary',variant='cap5')};"
+        f" unobserved-invalid (UP):"
+        f" {v('f06','unobserved_invalid_share','all','all','share','primary',variant='cap5',leg='up')}.",
+        "",
+        "## F7 — BTC volatility regimes",
+        "",
+        f"- Primary mean 1 s realized volatility:"
+        f" {v('f07','rv_1s','all','all','mean','primary')}"
+        f" (tercile cuts {v('f07','tercile_lo','all','all','value','none')} /"
+        f" {v('f07','tercile_hi','all','all','value','none')}; window counts"
+        f" {v('f07','tercile_window_count','vol_tercile','ter1','count','none')}/"
+        f"{v('f07','tercile_window_count','vol_tercile','ter2','count','none')}/"
+        f"{v('f07','tercile_window_count','vol_tercile','ter3','count','none')}).",
+        "",
+        "## F8 — Run-time gates (all enforced at build)",
+        "",
+        f"- Analytical snapshots {v('f08','analytical_snapshot_count','all','all','count','none')}"
+        f" of {v('f08','snapshot_count','all','all','count','none')} deduped"
+        f" (tape rows {v('f08','tape_row_count','all','all','count','none')}).",
+        f"- Per-leg invalid (UP/DN):"
+        f" {v('f08','leg_invalid_count','all','all','count','none',leg='up')} /"
+        f" {v('f08','leg_invalid_count','all','all','count','none',leg='dn')}"
+        f" — every invalid analytical leg is class `missing`"
+        f" ({v('f08','d5_missing_count','all','all','count','none',leg='up')} /"
+        f" {v('f08','d5_missing_count','all','all','count','none',leg='dn')}).",
+        f"- Depth: zero invalid ladders (e.g. UP bid"
+        f" {v('f08','ladder_invalid_count','all','all','count','none',leg='up',side='bid')}),"
+        f" best-mismatches UP bid"
+        f" {v('f08','best_mismatch_count','all','all','count','none',leg='up',side='bid')} /"
+        f" UP ask {v('f08','best_mismatch_count','all','all','count','none',leg='up',side='ask')} /"
+        f" DN bid {v('f08','best_mismatch_count','all','all','count','none',leg='dn',side='bid')} /"
+        f" DN ask {v('f08','best_mismatch_count','all','all','count','none',leg='dn',side='ask')};"
+        f" roster windows without book rows:"
+        f" {v('f08','depth_window_recon_missing_count','all','all','count','none')}.",
+        f"- F9: domain refusals {v('f08','f9_domain_refused_count','all','all','count','none')};"
+        f" effective-price mismatches {v('f08','f9_effprice_ratio_mismatch_count','all','all','count','none')};"
+        f" unmapped (beyond the overlap roster)"
+        f" {v('f08','f9_unmapped_count','all','all','count','none')}.",
+        "",
+        "## F9 — Target-wallet fill behavior",
+        "",
+        f"- Maker share of behavioral buys:"
+        f" {v('f09','maker_share','all','all','share','primary',side='buy')}"
+        f" (pooled {v('f09','maker_share','all','all','share','pooled',side='buy')}).",
+        f"- Behavioral side shares (buy/sell):"
+        f" {v('f09','side_share','all','all','share','pooled',side='buy')} /"
+        f" {v('f09','side_share','all','all','share','pooled',side='sell')}.",
+        f"- Unfiltered SELL diagnostics: maker share"
+        f" {v('f09','sell_maker_share_unfiltered','all','all','share','pooled',side='sell')},"
+        f" phantom-taker share"
+        f" {v('f09','taker_sell_phantom_share','all','all','share','pooled',side='sell')}.",
+        f"- Location at the 2 s age cap (UP buys): at-bid share"
+        f" {v('f09','location_share','location_bin','eq_bid','share','pooled',variant='age2',leg='up',side='buy')},"
+        f" inside-spread"
+        f" {v('f09','location_share','location_bin','inside','share','pooled',variant='age2',leg='up',side='buy')}.",
+        "",
+        "## F10 — Settlement-aware wallet economics",
+        "",
+        f"- Total PnL {v('f10','pnl_total','all','all','value','none')} USD"
+        f" (gated exact); positive-PnL window rate"
+        f" {v('f10','pos_pnl_rate','all','all','share','primary')}.",
+        f"- Primary mean per-window PnL"
+        f" {v('f10','pnl','all','all','mean','primary')} USD; pair cost"
+        f" median {v('f10','pair_cost','all','all','p50','primary')}.",
+        f"- Fill-USD reconciliation (one labeled pooled scalar):"
+        f" {v('f10','fills_usd_sum_reconciliation','all','all','value','pooled')} USD.",
+        "",
+        "## Non-claims",
+        "",
+        "- All F9/F10 results are target-wallet behavior and economics,"
+        " never venue-wide flow; no sub-second timing is claimed; no"
+        " fee metric exists (contract v0.7 struck them).",
+        "",
+    ]
+    return "\n".join(lines)
+
+
+def s5_run(root: Path, contract_dir: Path = CONTRACT_DIR,
+           write: bool = True) -> dict:
+    """S5 orchestration: the certified S1–S4 pipeline (every gate), then
+    the full row build TWICE (independent statistic + bootstrap passes;
+    byte-identical serialization gate), the output CSVs, and the
+    report."""
+    record, state = _s4_core(root, contract_dir)
+    manifest, _ = load_manifests(contract_dir)
+    rb1 = build_all_rows(state, manifest)
+    blobs1 = rb1.gate_and_serialize()
+    rb2 = build_all_rows(state, manifest)
+    blobs2 = rb2.gate_and_serialize()
+    if blobs1 != blobs2:
+        raise FactsheetRefused(
+            "two-run gate: independent builds are not byte-identical")
+    report = build_report(rb1.rows)
+    if build_report(rb2.rows) != report:
+        raise FactsheetRefused("two-run gate: reports differ")
+    out_dir = Path(__file__).resolve().parent / OUTPUTS_DIRNAME
+    if write:
+        (out_dir / "csv").mkdir(parents=True, exist_ok=True)
+        for fam, blob in sorted(blobs1.items()):
+            with open(out_dir / "csv" / f"{fam}_m15.csv", "wb") as fh:
+                fh.write(blob)
+        with open(out_dir / "factsheet_m15.md", "w", encoding="utf-8",
+                  newline="\n") as fh:
+            fh.write(report)
+        (out_dir / "volatile").mkdir(parents=True, exist_ok=True)
+        import datetime
+        with open(out_dir / "volatile" / "run_provenance.txt", "w",
+                  encoding="utf-8") as fh:
+            fh.write(f"built_utc={datetime.datetime.now(datetime.timezone.utc).isoformat()}\n"
+                     f"python={os.sys.version.split()[0]}\n")
+    record["f_outputs"] = {
+        "total_rows": len(rb1.rows),
+        "rows_per_family": {fam: blob.decode('utf-8').count('\n') - 1
+                            for fam, blob in sorted(blobs1.items())},
+        "csv_sha256": {fam: hashlib.sha256(blob).hexdigest()
+                       for fam, blob in sorted(blobs1.items())},
+        "report_sha256": hashlib.sha256(
+            report.encode("utf-8")).hexdigest(),
+        "two_run_gate": "byte-identical",
+        "written": bool(write),
+    }
     return record
 
 
@@ -1698,19 +2605,23 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default=os.environ.get("POLYBOT_ROOT"))
     ap.add_argument("--market", default="m15")
-    ap.add_argument("--stage", default="s4",
-                    choices=["s1", "s2", "s3", "s4"])
+    ap.add_argument("--stage", default="s5",
+                    choices=["s1", "s2", "s3", "s4", "s5"])
     args = ap.parse_args()
     if args.market != "m15":
         raise SystemExit(
             f"--market {args.market} is out of scope under the v0.8 "
             "m15-only override — refusing")
     runner = {"s1": s1_run, "s2": s2_run, "s3": s3_run,
-              "s4": s4_run}[args.stage]
+              "s4": s4_run, "s5": s5_run}[args.stage]
     record = runner(Path(args.root))
     print(json.dumps(record, indent=2, sort_keys=True))
-    print(f"\n{args.stage.upper()} verification record only — no project "
-          "output artifact was written (no partial outputs before S5).")
+    if args.stage == "s5":
+        print("\nS5: deterministic outputs written under outputs/ "
+              "(two-run byte-identical gate enforced in-process).")
+    else:
+        print(f"\n{args.stage.upper()} verification record only — no "
+              "project output artifact was written.")
 
 
 if __name__ == "__main__":
