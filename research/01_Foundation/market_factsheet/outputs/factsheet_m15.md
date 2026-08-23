@@ -54,6 +54,9 @@
 - Primary mean per-window PnL 165.6131589958159 USD; pair cost median 0.9580999999999998.
 - Fill-USD reconciliation (one labeled pooled scalar): 2665832.852721 USD.
 
-## Non-claims
+## Scope and interpretation boundaries (binding)
 
+- **Snapshot basis.** All F1–F6 book measurements are computed from throttled book SNAPSHOTS at roughly one-second effective cadence — not from an order-by-order book reconstruction. Sub-second dynamics, queue positions, and intra-second events are outside what this data can support.
+- **Historical, not evidence.** Every result here is a historical description of March 2026 — a hypothesis source and calibration input, never confirmatory economic evidence for any strategy, and never a forecast.
+- **What F10 is and is not.** F10 is target-wallet, ledger-authoritative settlement and cash-flow accounting. It does not attribute PnL between spread capture and directional exposure, and it is neither market-making expected value nor evidence of strategy profitability.
 - All F9/F10 results are target-wallet behavior and economics, never venue-wide flow; no sub-second timing is claimed; no fee metric exists (contract v0.7 struck them).

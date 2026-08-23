@@ -2238,11 +2238,12 @@ def test_factsheet_s5_rowbuilder_gates():
     # independently of the resolver)
     def dummy_row(pk):
         md = manifest["families"][pk[0]]["metrics"][pk[2]]
+        n = "0" if md["stats"] in ("dist", "share") else ""
         return dict(zip(
             ("family", "market", "metric", "segment_axis", "segment",
              "statistic", "basis", "variant", "leg", "side"), pk),
             unit=md["unit"], status="undefined", value="",
-            n_windows="", n_observations="",
+            n_windows=n, n_observations=n,
             undefined_replicates="", ci_lo="", ci_hi="")
 
     def dummy_full():
@@ -2289,7 +2290,8 @@ def test_factsheet_s5_rowbuilder_gates():
     with pytest.raises(bf.FactsheetRefused, match="semantic gate: status"):
         r.gate_and_serialize()
     r = dummy_full()
-    r.rows[victim] = dict(r.rows[victim], ci_lo="0.1")
+    r.rows[victim] = dict(r.rows[victim], status="ok", value="0.01",
+                          ci_lo="0.1")
     with pytest.raises(bf.FactsheetRefused, match="CI columns"):
         r.gate_and_serialize()
     r = dummy_full()
@@ -2298,7 +2300,52 @@ def test_factsheet_s5_rowbuilder_gates():
         r.gate_and_serialize()
     r = dummy_full()
     r.rows[victim] = dict(r.rows[victim], status="ok")   # ok but empty
-    with pytest.raises(bf.FactsheetRefused, match="value/status"):
+    with pytest.raises(bf.FactsheetRefused, match="empty value"):
+        r.gate_and_serialize()
+    # QMS #74 deceptions, each now caught:
+    # (a) nonfinite value strings refuse
+    r = dummy_full()
+    r.rows[victim] = dict(r.rows[victim], status="ok", value="nan")
+    with pytest.raises(bf.FactsheetRefused, match="nonfinite value"):
+        r.gate_and_serialize()
+    # (b) fractional / negative count fields refuse
+    r = dummy_full()
+    r.rows[victim] = dict(r.rows[victim], n_windows="1.5")
+    with pytest.raises(bf.FactsheetRefused, match="nonnegative integer"):
+        r.gate_and_serialize()
+    r = dummy_full()
+    r.rows[victim] = dict(r.rows[victim], n_observations="-1")
+    with pytest.raises(bf.FactsheetRefused, match="nonnegative integer"):
+        r.gate_and_serialize()
+    # (c) serialized identity columns must equal the dictionary PK
+    r = dummy_full()
+    r.rows[victim] = dict(r.rows[victim], leg="dn")
+    with pytest.raises(bf.FactsheetRefused, match="disagrees with"):
+        r.gate_and_serialize()
+    # (d) denominator placement: missing n on a dist row; n on a scalar
+    r = dummy_full()
+    r.rows[victim] = dict(r.rows[victim], n_windows="")
+    with pytest.raises(bf.FactsheetRefused, match="missing n columns"):
+        r.gate_and_serialize()
+    scalar_pk = ("f07", "m15", "tercile_lo", "all", "all", "value",
+                 "none", "none", "none", "none")
+    r = dummy_full()
+    r.rows[scalar_pk] = dict(r.rows[scalar_pk], status="ok", value="0.1",
+                             n_windows="5", n_observations="5")
+    with pytest.raises(bf.FactsheetRefused, match="scalar/count row"):
+        r.gate_and_serialize()
+    # (e) a contract-valid ci_unavailable row is ACCEPTED...
+    ci_pk = ("f01", "m15", "spread", "all", "all", "mean", "primary",
+             "none", "up", "none")
+    r = dummy_full()
+    r.rows[ci_pk] = dict(r.rows[ci_pk], status="ci_unavailable",
+                         value="0.01", undefined_replicates="7")
+    assert r.gate_and_serialize()
+    # ...and a malformed one (zero replicates) refuses
+    r = dummy_full()
+    r.rows[ci_pk] = dict(r.rows[ci_pk], status="ci_unavailable",
+                         value="0.01", undefined_replicates="0")
+    with pytest.raises(bf.FactsheetRefused, match="ci_unavailable"):
         r.gate_and_serialize()
 
 

@@ -1954,40 +1954,89 @@ class RowBuilder:
             if r["status"] not in ("ok", "ci_unavailable", "undefined"):
                 raise FactsheetRefused(
                     f"semantic gate: status {r['status']!r} for {pk}")
-            if (r["value"] == "") != (r["status"] == "undefined"):
-                raise FactsheetRefused(
-                    f"semantic gate: value/status mismatch for {pk}")
-            ci_eligible = (pk[6] == "primary"
-                           and pk[5] in ("mean", "value", "share")
-                           and r["status"] == "ok")
-            if ci_eligible:
-                if (r["ci_lo"] == "" or r["ci_hi"] == ""
-                        or r["undefined_replicates"] == ""):
+            # the serialized identity columns must equal the dictionary
+            # primary key (QMS #74: disagreement was accepted before)
+            for i, col in enumerate(PK_10):
+                if r[col] != pk[i]:
                     raise FactsheetRefused(
-                        f"semantic gate: CI columns missing on the "
-                        f"CI-eligible row {pk}")
-                if (r["status"] == "ok"
-                        and r["undefined_replicates"] != "0"):
-                    raise FactsheetRefused(
-                        f"semantic gate: ok row with nonzero "
-                        f"undefined_replicates {pk}")
-            else:
-                if (r["ci_lo"] != "" or r["ci_hi"] != ""
-                        or r["undefined_replicates"] != ""):
-                    raise FactsheetRefused(
-                        f"semantic gate: CI columns on the "
-                        f"CI-ineligible row {pk}")
-            for col in ("value", "n_windows", "n_observations",
-                        "undefined_replicates", "ci_lo", "ci_hi"):
+                        f"semantic gate: serialized {col}={r[col]!r} "
+                        f"disagrees with the primary key {pk}")
+            # numeric fields: finite Decimal-compatible values; count
+            # fields additionally nonnegative integers
+            from decimal import Decimal, InvalidOperation
+            for col in ("value", "ci_lo", "ci_hi"):
                 s = r[col]
                 if s == "":
                     continue
                 try:
-                    float(s)
-                except ValueError:
+                    d = Decimal(s)
+                except InvalidOperation:
                     raise FactsheetRefused(
-                        f"semantic gate: non-numeric {col}={s!r} "
+                        f"semantic gate: non-numeric {col}={s!r} for {pk}")
+                if not d.is_finite():
+                    raise FactsheetRefused(
+                        f"semantic gate: nonfinite {col}={s!r} for {pk}")
+            for col in ("n_windows", "n_observations",
+                        "undefined_replicates"):
+                s = r[col]
+                if s == "" or s.isdigit():
+                    continue
+                raise FactsheetRefused(
+                    f"semantic gate: count field {col}={s!r} is not a "
+                    f"nonnegative integer for {pk}")
+            # denominator placement (manifest row_semantics): dist and
+            # share rows report BOTH counts; scalar and count rows
+            # carry neither (no observation population applies here)
+            is_dist_or_share = md["stats"] in ("dist", "share")
+            if is_dist_or_share:
+                if r["n_windows"] == "" or r["n_observations"] == "":
+                    raise FactsheetRefused(
+                        f"semantic gate: missing n columns on the "
+                        f"dist/share row {pk}")
+            else:
+                if r["n_windows"] != "" or r["n_observations"] != "":
+                    raise FactsheetRefused(
+                        f"semantic gate: n columns on the scalar/count "
+                        f"row {pk}")
+            # the complete three-status state machine (frozen
+            # undefined_replicates semantics + ci_rule)
+            ci_identity = (pk[6] == "primary"
+                           and pk[5] in ("mean", "value", "share"))
+            if r["status"] == "undefined":
+                if (r["value"] != "" or r["ci_lo"] != ""
+                        or r["ci_hi"] != ""
+                        or r["undefined_replicates"] != ""):
+                    raise FactsheetRefused(
+                        f"semantic gate: undefined row carries values "
                         f"for {pk}")
+            elif r["status"] == "ci_unavailable":
+                if not ci_identity:
+                    raise FactsheetRefused(
+                        f"semantic gate: ci_unavailable on the "
+                        f"CI-ineligible identity {pk}")
+                if (r["value"] == "" or r["ci_lo"] != ""
+                        or r["ci_hi"] != ""
+                        or not r["undefined_replicates"].isdigit()
+                        or int(r["undefined_replicates"]) <= 0):
+                    raise FactsheetRefused(
+                        f"semantic gate: malformed ci_unavailable row "
+                        f"{pk}")
+            else:                       # ok
+                if r["value"] == "":
+                    raise FactsheetRefused(
+                        f"semantic gate: ok row with empty value {pk}")
+                if ci_identity:
+                    if (r["ci_lo"] == "" or r["ci_hi"] == ""
+                            or r["undefined_replicates"] != "0"):
+                        raise FactsheetRefused(
+                            f"semantic gate: ok CI-eligible row without "
+                            f"complete CI columns {pk}")
+                else:
+                    if (r["ci_lo"] != "" or r["ci_hi"] != ""
+                            or r["undefined_replicates"] != ""):
+                        raise FactsheetRefused(
+                            f"semantic gate: CI columns on the "
+                            f"CI-ineligible row {pk}")
 
     def gate_and_serialize(self, expected_rule_rows=None) -> bytes:
         """The closed-axis bidirectional gate, rule-axis gates, the
@@ -2677,8 +2726,22 @@ def build_report(rows: dict) -> str:
         f"- Fill-USD reconciliation (one labeled pooled scalar):"
         f" {v('f10','fills_usd_sum_reconciliation','all','all','value','pooled')} USD.",
         "",
-        "## Non-claims",
+        "## Scope and interpretation boundaries (binding)",
         "",
+        "- **Snapshot basis.** All F1–F6 book measurements are computed"
+        " from throttled book SNAPSHOTS at roughly one-second effective"
+        " cadence — not from an order-by-order book reconstruction."
+        " Sub-second dynamics, queue positions, and intra-second events"
+        " are outside what this data can support.",
+        "- **Historical, not evidence.** Every result here is a"
+        " historical description of March 2026 — a hypothesis source"
+        " and calibration input, never confirmatory economic evidence"
+        " for any strategy, and never a forecast.",
+        "- **What F10 is and is not.** F10 is target-wallet,"
+        " ledger-authoritative settlement and cash-flow accounting."
+        " It does not attribute PnL between spread capture and"
+        " directional exposure, and it is neither market-making"
+        " expected value nor evidence of strategy profitability.",
         "- All F9/F10 results are target-wallet behavior and economics,"
         " never venue-wide flow; no sub-second timing is claimed; no"
         " fee metric exists (contract v0.7 struck them).",

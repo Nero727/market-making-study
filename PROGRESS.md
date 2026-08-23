@@ -1413,6 +1413,46 @@ Last updated: 2026-08-19
   corrected fields; embedded S1–S4 record unchanged; two-run gate
   byte-identical; 9,596 rows. Suite 66/66 both modes, exit codes
   direct, zero warnings. Resubmitted as QMS #74.
+- QMS #74: **REVISE** (recovered findings F1–F3 confirmed accurate;
+  #73 formally ruled REVISE; F2/F3 closed — 372,528 and 476
+  verified; R1–R6 formally ACCEPTED with R5 now correctly
+  implemented for both F5 and F6; pins/suites verified; Sol's FULL
+  cross-machine --stage s5 rebuild completed in 3,307.7 s with ALL
+  ELEVEN output hashes matching the frozen commit — determinism
+  proven across machines). Two findings remain: (1) F1 incomplete —
+  the semantic gate still accepted value="nan" (nonfinite),
+  fractional/negative count fields, dictionary-PK-vs-serialized-
+  column disagreement, and wrong denominator placement, and it
+  REJECTED a contract-valid ci_unavailable row; the complete
+  number/denominator/three-status state machine is required, each
+  deception regression-tested; (2) F4 incomplete as recovered — my
+  transcript recovery MISSED that the finding also required the
+  approved snapshot-based, historical-not-evidence, and ledger-PnL
+  attribution boundaries in the report; "nothing here is a
+  forecast" does not establish them.
+- **2026-08-23:** S5 revision 2 — both #74 findings closed:
+  (1) validate_semantics now parses value/ci fields as finite
+  Decimal-compatible numbers (nan/inf refuse), enforces count
+  fields as nonnegative integers, reconciles all ten serialized
+  identity columns against the dictionary key, enforces denominator
+  placement (dist/share rows carry BOTH counts; scalar/count rows
+  carry neither), and implements the full three-status machine —
+  undefined (all value/CI fields empty), ok (CI columns exactly on
+  CI-eligible identities with undefined_replicates 0), and
+  ci_unavailable (CI-eligible only; defined value; empty bounds;
+  POSITIVE integer undefined_replicates, previously rejected). All
+  seven #74 deceptions are refusing regression tests plus the
+  valid-ci_unavailable acceptance test. (2) The report gains a
+  binding "Scope and interpretation boundaries" section: snapshot
+  basis (~1 s effective cadence, no order-by-order reconstruction),
+  historical-not-evidence (hypotheses/calibrations, never
+  confirmatory economic evidence), and the F10 boundary
+  (ledger-authoritative settlement/cash-flow accounting;
+  unattributed spread-capture vs directional exposure; not MM EV;
+  not evidence of strategy profitability). Suite 66/66 both modes,
+  exit codes direct, zero warnings. Rebuild expected CSV-identical
+  (report-only change); resubmission as QMS #75 after
+  verification.
 
 
 ## Current checkpoint
