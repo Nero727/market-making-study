@@ -1453,6 +1453,21 @@ Last updated: 2026-08-19
   exit codes direct, zero warnings. Rebuild expected CSV-identical
   (report-only change); resubmission as QMS #75 after
   verification.
+- 🏁🏁 **QMS #75: APPROVE S5 — TASK 4 FINALLY CERTIFIED** at
+  2645415 (full arc: #61 design REVISE → #62 design APPROVE → S1
+  #63–#65 → S2 #66–#68 → S3 #69–#70 → S4 #71–#72 → S5 #73
+  interrupted / #74 REVISE / #75 APPROVE, no findings). Sol
+  verified: all pins; the ten CSV blobs byte-identical to its own
+  independent cross-machine rebuild; every #74 deception refusing
+  and the valid ci_unavailable form accepted; both suite modes
+  66/66; all three binding interpretation boundaries present; the
+  report regenerated from the 9,596 committed CSV rows reproducing
+  its hash exactly; R1–R6 accepted. "Task 4's m15 market factsheet
+  is finally certified." The Phase-1 deliverable exists: a
+  deterministic, fully gated, cross-machine-reproducible factsheet
+  of the m15 market — outputs/csv/f01..f10_m15.csv +
+  outputs/factsheet_m15.md under contract v0.8. TASKS row 4 ✅,
+  Foundation README updated, pushed.
 
 
 ## Current checkpoint
