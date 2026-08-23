@@ -1,6 +1,8 @@
 # Market Factsheet — Polymarket BTC Up/Down 15-minute (m15)
 
-Built by `build_factsheet.py --root <POLYBOT_ROOT> --market m15` under measurement contract v0.8 (11 pinned inputs; March 2026 overlap dataset; 478-window roster). Every number below is quoted verbatim from a row of `outputs/csv/f{NN}_m15.csv`; the full output set has 9596 rows. Statistics follow the frozen D8 procedure: `primary` = equal-weight mixture of window distributions (weighted Hazen quantiles; window-level bootstrap CIs, B=2,000); `pooled` = unweighted, labeled.
+**Provenance.** Deterministic output of `build_factsheet.py --root <POLYBOT_ROOT> --market m15` under measurement contract v0.8: every input is pinned by sha256 in `input_identity_manifest.json` and verified before parsing; every run-time gate refuses on mismatch; two independent statistics passes must serialize byte-identically before anything is written. The data is the March 2026 overlap dataset (478-window roster) — a single month of one venue's one market, describing the study wallet's era; nothing here is a forecast.
+
+**Scope of quotation.** Every statistic quoted below is fetched verbatim, by primary key, from `outputs/csv/f{NN}_m15.csv` at report generation; the surrounding prose (procedure names, thresholds, section descriptions) is structural description, not certified measurement. Statistics follow the frozen D8 procedure: `primary` = equal-weight mixture of window distributions (weighted Hazen quantiles; window-level bootstrap CIs, B=2,000); `pooled` = unweighted, labeled.
 
 ## F1 — Spread
 

@@ -1363,6 +1363,56 @@ Last updated: 2026-08-19
   modes, exit codes direct, zero warnings. TASKS row 4 + Foundation
   README deliberately untouched (final-certification-only per the
   #62 design). Submitted as QMS #73.
+- QMS #73: **AUDIT INTERRUPTED — no formal verdict issued.** The
+  codex CLI crashed (~2026-08-22 23:41 local, repeated
+  models-manager cache errors) after Sol had verified the pins,
+  both suite modes, and the committed CSVs' internal consistency
+  (schema/sort/PK/status/CI), independently reproduced the F10
+  pos_pnl_rate bootstrap CI exactly, and STATED that the revision
+  threshold was crossed — but BEFORE the verdict block and before
+  its own cross-machine rebuild finished (last observed at ~33 min,
+  no differing bytes). Findings recovered from the partial
+  transcript (qms073_out.txt, treated as authoritative REVISE
+  content): (1) RowBuilder's gates do not catch bad outputs
+  independently — Sol's deceptions (deleting a genuinely supported
+  rule-axis row; malformed status/unit/count/CI fields) were
+  ACCEPTED; an independent manifest-semantic reconciliation and an
+  independent rule-support reconciliation are required; (2) F5
+  stale_time_share rows carry n_observations = 401,098 span-seconds
+  where the frozen semantics require the contributing
+  inter-snapshot interval count 372,528 (F6 correct, F5 not; R5
+  "correct rule, misapplied"); (3) the two pooled SELL diagnostics
+  carry n_windows = 478 where only 476 roster windows have
+  n_sell > 0; (4) the report needs its promised scope language and
+  an honest provenance sentence (my header quoted the uncertified
+  9,596 row count inside a "quoted verbatim" claim). Sol also
+  stated R1–R6 otherwise defensible/accepted-in-principle, with
+  the R5 qualification above. Fixes to all four are in build; the
+  revision returns as QMS #74 with the recovered finding list
+  presented for Sol's confirmation or correction.
+- **2026-08-23:** S5 revision 1 — all four recovered #73 findings
+  closed: (1) RowBuilder.validate_semantics reconciles EVERY row
+  against the manifest independently (identity membership, unit,
+  statistic-in-stat-set, status vocabulary, value/status
+  consistency, CI-column and undefined_replicates placement,
+  numeric fields) and gate_and_serialize takes an INDEPENDENTLY
+  derived rule-support PK set (expected_rule_rows, computed from
+  the source structures outside the emit path) reconciled
+  bidirectionally — Sol's deceptions (supported-rule-row deletion;
+  malformed unit/status/CI/value fields) are now refusing
+  regression tests; (2) F5 stale_time_share n_observations = the
+  contributing interval count — real value 372,528, exactly Sol's
+  derivation; (3) the two pooled SELL diagnostics n_windows = 476
+  (roster windows with n_sell > 0); (4) the report header rewritten
+  with an honest provenance paragraph and a precise
+  scope-of-quotation statement (the uncertified row-count removed
+  from the quoted-verbatim claim). Rebuild SURGICAL: f01/f02/f03/
+  f04/f06/f07/f08/f10 BYTE-IDENTICAL to the #73-audited build
+  (Sol's partial rebuild verified no differing bytes through ~33
+  min); only f05, f09, and the report changed, in exactly the three
+  corrected fields; embedded S1–S4 record unchanged; two-run gate
+  byte-identical; 9,596 rows. Suite 66/66 both modes, exit codes
+  direct, zero warnings. Resubmitted as QMS #74.
 
 
 ## Current checkpoint

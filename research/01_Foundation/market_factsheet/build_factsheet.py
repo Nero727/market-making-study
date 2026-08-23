@@ -1923,11 +1923,81 @@ class RowBuilder:
         self.add(family, metric, segment_axis, segment, "count", basis,
                  variant, leg, side, "count", "ok", int(value))
 
-    def gate_and_serialize(self) -> bytes:
-        """The closed-axis bidirectional gate, rule-axis gates, PK
-        uniqueness (enforced at add), bytewise sort, and RFC 4180 /
-        UTF-8 / LF serialization of ALL rows as one byte stream per
-        family (returned concatenated for the two-run compare)."""
+    def validate_semantics(self):
+        """Independent manifest-semantic reconciliation of EVERY row
+        (QMS #73 finding: gates must catch bad outputs independently,
+        not benefit from the resolver happening to emit valid ones):
+        identity membership, unit, statistic-in-stat-set, status
+        vocabulary, value/status consistency, CI-column and
+        undefined_replicates placement per the frozen ci_rule."""
+        stat_sets = self.manifest["stat_sets"]
+        fams = self.manifest["families"]
+        for pk, r in self.rows.items():
+            family, market, metric = pk[0], pk[1], pk[2]
+            md = fams.get(family, {}).get("metrics", {}).get(metric)
+            if md is None or market != "m15":
+                raise FactsheetRefused(
+                    f"semantic gate: unknown identity {pk}")
+            if pk[3] not in md["axes"]:
+                raise FactsheetRefused(f"semantic gate: axis of {pk}")
+            if (pk[5] not in stat_sets[md["stats"]]
+                    or pk[6] not in md["bases"]
+                    or pk[7] not in md["variants"]
+                    or pk[8] not in md["legs"]
+                    or pk[9] not in md["sides"]):
+                raise FactsheetRefused(
+                    f"semantic gate: identity fields of {pk}")
+            if r["unit"] != md["unit"]:
+                raise FactsheetRefused(
+                    f"semantic gate: unit {r['unit']!r} != "
+                    f"{md['unit']!r} for {pk}")
+            if r["status"] not in ("ok", "ci_unavailable", "undefined"):
+                raise FactsheetRefused(
+                    f"semantic gate: status {r['status']!r} for {pk}")
+            if (r["value"] == "") != (r["status"] == "undefined"):
+                raise FactsheetRefused(
+                    f"semantic gate: value/status mismatch for {pk}")
+            ci_eligible = (pk[6] == "primary"
+                           and pk[5] in ("mean", "value", "share")
+                           and r["status"] == "ok")
+            if ci_eligible:
+                if (r["ci_lo"] == "" or r["ci_hi"] == ""
+                        or r["undefined_replicates"] == ""):
+                    raise FactsheetRefused(
+                        f"semantic gate: CI columns missing on the "
+                        f"CI-eligible row {pk}")
+                if (r["status"] == "ok"
+                        and r["undefined_replicates"] != "0"):
+                    raise FactsheetRefused(
+                        f"semantic gate: ok row with nonzero "
+                        f"undefined_replicates {pk}")
+            else:
+                if (r["ci_lo"] != "" or r["ci_hi"] != ""
+                        or r["undefined_replicates"] != ""):
+                    raise FactsheetRefused(
+                        f"semantic gate: CI columns on the "
+                        f"CI-ineligible row {pk}")
+            for col in ("value", "n_windows", "n_observations",
+                        "undefined_replicates", "ci_lo", "ci_hi"):
+                s = r[col]
+                if s == "":
+                    continue
+                try:
+                    float(s)
+                except ValueError:
+                    raise FactsheetRefused(
+                        f"semantic gate: non-numeric {col}={s!r} "
+                        f"for {pk}")
+
+    def gate_and_serialize(self, expected_rule_rows=None) -> bytes:
+        """The closed-axis bidirectional gate, rule-axis gates, the
+        independent manifest-semantic reconciliation, PK uniqueness
+        (enforced at add), bytewise sort, and RFC 4180 / UTF-8 / LF
+        serialization per family. When expected_rule_rows is given
+        (an independently derived PK set), the emitted rule rows must
+        equal it bidirectionally — deleting a genuinely supported rule
+        row refuses."""
+        self.validate_semantics()
         expected = set(expand_closed_identities(self.manifest))
         have = set(self.rows)
         closed_missing = expected - have
@@ -1957,6 +2027,14 @@ class RowBuilder:
                 raise FactsheetRefused(
                     f"rule-axis gate: segment {segment!r} outside the "
                     f"{axis} domain")
+        if expected_rule_rows is not None and extras != expected_rule_rows:
+            missing = expected_rule_rows - extras
+            surplus = extras - expected_rule_rows
+            raise FactsheetRefused(
+                f"rule-support gate: emitted rule rows differ from the "
+                f"independently derived support ({len(missing)} missing, "
+                f"{len(surplus)} surplus; e.g. "
+                f"{(sorted(missing) + sorted(surplus))[:2]})")
         by_family: dict = {}
         for pk in sorted(self.rows,
                          key=lambda k: tuple(s.encode("utf-8") for s in k)):
@@ -1971,6 +2049,39 @@ class RowBuilder:
                 wtr.writerow([r[c] for c in CSV_COLUMNS_18])
             blobs[fam] = buf.getvalue().encode("utf-8")
         return blobs
+
+
+def expected_rule_rows(state: dict, manifest: dict) -> set:
+    """The rule-axis support derived INDEPENDENTLY of the emit path
+    (QMS #73 finding: support-completeness must be reconciled, not
+    assumed): every rule-row primary key that the source structures
+    support, straight from the data."""
+    fams = manifest["families"]
+    out = set()
+    for leg in fams["f02"]["metrics"]["spread_value_share"]["legs"]:
+        for basis in fams["f02"]["metrics"]["spread_value_share"]["bases"]:
+            for mills in state["f0102"]["spread_hist"][leg]:
+                out.add(("f02", "m15", "spread_value_share", "spread_bin",
+                         f"{mills / 1000:.3f}", "share", basis, "none",
+                         leg, "none"))
+    m6 = fams["f06"]["metrics"]["spread_state_time_share"]
+    for leg in m6["legs"]:
+        dim = "up_spread" if leg == "up" else "dn_spread"
+        for variant in m6["variants"]:
+            cap = int(variant[3:])
+            support = {s for pw in state["f06"]["per_window"].values()
+                       for s in pw["state_time"][cap][dim]}
+            for basis in m6["bases"]:
+                for mills in support:
+                    out.add(("f06", "m15", "spread_state_time_share",
+                             "spread_bin", f"{mills / 1000:.3f}", "share",
+                             basis, variant, leg, "none"))
+    for seg_key in state["f06"]["prob_transition_counts"]:
+        a, b = seg_key.split("->")
+        out.add(("f06", "m15", "prob_transition_count",
+                 "prob_transition", f"{a}__{b}", "count", "pooled",
+                 "none", "none", "none"))
+    return out
 
 
 def _axis_filter(obs_iter, axis, segment):
@@ -2158,10 +2269,17 @@ def build_all_rows(state: dict, manifest: dict) -> "RowBuilder":
                 rb.emit_share("f05", metric, "all", "all", variant, "none",
                               "none", m["unit"], bw, m["bases"])
             else:
+                # duration-weighted share: n_observations must be the
+                # contributing inter-snapshot INTERVAL count, not span
+                # seconds (frozen v0.5 semantics; QMS #73 finding — F6
+                # already did this, F5 did not)
                 bw = {w: (sum(max(0, g - t) for g in pw05[w]["gaps"]),
                           pw05[w]["observed_span_s"]) for w in pw05}
+                n_int = sum(len(pw05[w]["gaps"]) for w in pw05
+                            if pw05[w]["observed_span_s"] > 0)
                 rb.emit_share("f05", metric, "all", "all", variant, "none",
-                              "none", m["unit"], bw, m["bases"])
+                              "none", m["unit"], bw, m["bases"],
+                              n_obs_override=n_int)
 
     # ---- f06 (per-window state times; n_observations = contributing
     #      inter-snapshot interval count per the frozen v0.5 semantics)
@@ -2350,16 +2468,21 @@ def build_all_rows(state: dict, manifest: dict) -> "RowBuilder":
             bw[w] = (num + (n if s == side else 0), den + n)
         rb.emit_share("f09", "side_share", "all", "all", "none", "none",
                       side, m["unit"], bw, m["bases"])
+    # n_windows for the two pooled SELL diagnostics = windows with at
+    # least one valid mapped SELL (QMS #73 finding: two roster windows
+    # have n_sell = 0 and must not be counted eligible)
+    sell_windows = sum(1 for info in state["roster"]["by_window"].values()
+                       if info["n_sell"] > 0)
     rb.add("f09", "sell_maker_share_unfiltered", "all", "all", "share",
            "pooled", "none", "none", "sell", "fraction", "ok",
            f09["all_valid_mapped_sell_maker"]
-           / f09["all_valid_mapped_sell"], len(roster_w),
+           / f09["all_valid_mapped_sell"], sell_windows,
            f09["all_valid_mapped_sell"])
     rb.add("f09", "taker_sell_phantom_share", "all", "all", "share",
            "pooled", "none", "none", "sell", "fraction", "ok",
            (f09["all_valid_mapped_sell"]
             - f09["all_valid_mapped_sell_maker"])
-           / f09["all_valid_mapped_sell"], len(roster_w),
+           / f09["all_valid_mapped_sell"], sell_windows,
            f09["all_valid_mapped_sell"])
     m = md("f09", "location_share")
     for variant in m["variants"]:
@@ -2416,17 +2539,27 @@ def build_report(rows: dict) -> str:
     """outputs/factsheet_m15.md — every number is quoted verbatim from
     an emitted CSV row (deterministic; no timestamps)."""
     v = lambda *a, **k: _row_value(rows, *a, **k)
-    n_rows = len(rows)
     lines = [
         "# Market Factsheet — Polymarket BTC Up/Down 15-minute (m15)",
         "",
-        "Built by `build_factsheet.py --root <POLYBOT_ROOT> --market m15`"
-        " under measurement contract v0.8 (11 pinned inputs; March 2026"
-        " overlap dataset; 478-window roster). Every number below is"
-        " quoted verbatim from a row of `outputs/csv/f{NN}_m15.csv`;"
-        f" the full output set has {n_rows} rows. Statistics follow the"
-        " frozen D8 procedure: `primary` = equal-weight mixture of"
-        " window distributions (weighted Hazen quantiles; window-level"
+        "**Provenance.** Deterministic output of `build_factsheet.py"
+        " --root <POLYBOT_ROOT> --market m15` under measurement contract"
+        " v0.8: every input is pinned by sha256 in"
+        " `input_identity_manifest.json` and verified before parsing;"
+        " every run-time gate refuses on mismatch; two independent"
+        " statistics passes must serialize byte-identically before"
+        " anything is written. The data is the March 2026 overlap"
+        " dataset (478-window roster) — a single month of one venue's"
+        " one market, describing the study wallet's era; nothing here"
+        " is a forecast.",
+        "",
+        "**Scope of quotation.** Every statistic quoted below is fetched"
+        " verbatim, by primary key, from `outputs/csv/f{NN}_m15.csv` at"
+        " report generation; the surrounding prose (procedure names,"
+        " thresholds, section descriptions) is structural description,"
+        " not certified measurement. Statistics follow the frozen D8"
+        " procedure: `primary` = equal-weight mixture of window"
+        " distributions (weighted Hazen quantiles; window-level"
         " bootstrap CIs, B=2,000); `pooled` = unweighted, labeled.",
         "",
         "## F1 — Spread",
@@ -2562,10 +2695,11 @@ def s5_run(root: Path, contract_dir: Path = CONTRACT_DIR,
     report."""
     record, state = _s4_core(root, contract_dir)
     manifest, _ = load_manifests(contract_dir)
+    rule_support = expected_rule_rows(state, manifest)
     rb1 = build_all_rows(state, manifest)
-    blobs1 = rb1.gate_and_serialize()
+    blobs1 = rb1.gate_and_serialize(expected_rule_rows=rule_support)
     rb2 = build_all_rows(state, manifest)
-    blobs2 = rb2.gate_and_serialize()
+    blobs2 = rb2.gate_and_serialize(expected_rule_rows=rule_support)
     if blobs1 != blobs2:
         raise FactsheetRefused(
             "two-run gate: independent builds are not byte-identical")

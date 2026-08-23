@@ -2233,37 +2233,72 @@ def test_factsheet_s5_rowbuilder_gates():
     # an empty builder fails the closed-axis bidirectional gate
     with pytest.raises(bf.FactsheetRefused, match="closed-axis gate"):
         bf.RowBuilder(manifest).gate_and_serialize()
-    # full dummy closure + rule rows: good passes, bad segment refuses
+    # full dummy closure + rule rows: manifest-correct metadata passes,
+    # every deception refuses (QMS #73: gates must catch bad outputs
+    # independently of the resolver)
+    def dummy_row(pk):
+        md = manifest["families"][pk[0]]["metrics"][pk[2]]
+        return dict(zip(
+            ("family", "market", "metric", "segment_axis", "segment",
+             "statistic", "basis", "variant", "leg", "side"), pk),
+            unit=md["unit"], status="undefined", value="",
+            n_windows="", n_observations="",
+            undefined_replicates="", ci_lo="", ci_hi="")
+
     def dummy_full():
         r = bf.RowBuilder(manifest)
         for pk in bf.expand_closed_identities(manifest):
-            r.rows[pk] = dict(zip(
-                ("family", "market", "metric", "segment_axis", "segment",
-                 "statistic", "basis", "variant", "leg", "side"), pk),
-                unit="count", status="undefined", value="",
-                n_windows="", n_observations="",
-                undefined_replicates="", ci_lo="", ci_hi="")
+            r.rows[pk] = dummy_row(pk)
         return r
+    rule_pk = ("f02", "m15", "spread_value_share", "spread_bin", "0.010",
+               "share", "pooled", "none", "up", "none")
     r = dummy_full()
-    r.rows[("f02", "m15", "spread_value_share", "spread_bin", "0.010",
-            "share", "pooled", "none", "up", "none")] = dict(
-        r.rows[next(iter(r.rows))], segment="0.010")
+    r.rows[rule_pk] = dummy_row(rule_pk)
     blobs = r.gate_and_serialize()
     assert set(blobs) == {f"f{n:02d}" for n in range(1, 11)}
     first = blobs["f01"].decode("utf-8").split("\n")
     assert first[0].startswith("family,market,metric")
     assert blobs["f01"].endswith(b"\n") and b"\r" not in blobs["f01"]
+    # the independent rule-support reconciliation, both directions
+    assert r.gate_and_serialize(expected_rule_rows={rule_pk})
+    extra_pk = rule_pk[:4] + ("0.020",) + rule_pk[5:]
+    with pytest.raises(bf.FactsheetRefused, match="rule-support gate"):
+        r.gate_and_serialize(expected_rule_rows={rule_pk, extra_pk})
+    with pytest.raises(bf.FactsheetRefused, match="rule-support gate"):
+        r.gate_and_serialize(expected_rule_rows=set())
+    # rule-domain refusals
+    for bad_pk in (("f02", "m15", "spread_value_share", "spread_bin",
+                    "0.9999", "share", "pooled", "none", "up", "none"),
+                   ("f06", "m15", "prob_transition_count",
+                    "prob_transition", "p00_05__p00_05", "count",
+                    "pooled", "none", "none", "none")):
+        r = dummy_full()
+        r.rows[bad_pk] = dummy_row(bad_pk)
+        with pytest.raises(bf.FactsheetRefused, match="rule-axis gate"):
+            r.gate_and_serialize()
+    # semantic-gate refusals: wrong unit, bad status, stray CI columns,
+    # non-numeric value (Sol's #73 deceptions, now caught)
+    victim = ("f01", "m15", "spread", "all", "all", "p50", "primary",
+              "none", "up", "none")
     r = dummy_full()
-    r.rows[("f02", "m15", "spread_value_share", "spread_bin", "0.9999",
-            "share", "pooled", "none", "up", "none")] = dict(
-        r.rows[next(iter(r.rows))])
-    with pytest.raises(bf.FactsheetRefused, match="rule-axis gate"):
+    r.rows[victim] = dict(r.rows[victim], unit="banana")
+    with pytest.raises(bf.FactsheetRefused, match="semantic gate: unit"):
         r.gate_and_serialize()
     r = dummy_full()
-    r.rows[("f06", "m15", "prob_transition_count", "prob_transition",
-            "p00_05__p00_05", "count", "pooled", "none", "none",
-            "none")] = dict(r.rows[next(iter(r.rows))])
-    with pytest.raises(bf.FactsheetRefused, match="rule-axis gate"):
+    r.rows[victim] = dict(r.rows[victim], status="fine")
+    with pytest.raises(bf.FactsheetRefused, match="semantic gate: status"):
+        r.gate_and_serialize()
+    r = dummy_full()
+    r.rows[victim] = dict(r.rows[victim], ci_lo="0.1")
+    with pytest.raises(bf.FactsheetRefused, match="CI columns"):
+        r.gate_and_serialize()
+    r = dummy_full()
+    r.rows[victim] = dict(r.rows[victim], status="ok", value="not-a-number")
+    with pytest.raises(bf.FactsheetRefused, match="non-numeric"):
+        r.gate_and_serialize()
+    r = dummy_full()
+    r.rows[victim] = dict(r.rows[victim], status="ok")   # ok but empty
+    with pytest.raises(bf.FactsheetRefused, match="value/status"):
         r.gate_and_serialize()
 
 

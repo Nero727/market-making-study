@@ -905,9 +905,9 @@ f09,m15,location_share,location_bin,lt_bid,share,primary,age5,up,buy,fraction,ok
 f09,m15,location_share,location_bin,lt_bid,share,primary,age5,up,sell,fraction,ok,0.2572232352564483,220,5911,0,0.2189429301101788,0.298106363922384
 f09,m15,maker_share,all,all,share,pooled,none,none,buy,fraction,ok,0.9402534926905869,478,80239,,,
 f09,m15,maker_share,all,all,share,primary,none,none,buy,fraction,ok,0.9336967270650249,478,80239,0,0.929086461261962,0.9383730848099385
-f09,m15,sell_maker_share_unfiltered,all,all,share,pooled,none,none,sell,fraction,ok,0.2041795340748958,478,66706,,,
+f09,m15,sell_maker_share_unfiltered,all,all,share,pooled,none,none,sell,fraction,ok,0.2041795340748958,476,66706,,,
 f09,m15,side_share,all,all,share,pooled,none,none,buy,fraction,ok,0.8548887160528026,478,93859,,,
 f09,m15,side_share,all,all,share,pooled,none,none,sell,fraction,ok,0.14511128394719738,478,93859,,,
 f09,m15,side_share,all,all,share,primary,none,none,buy,fraction,ok,0.9171509881676878,478,93859,0,0.9090152159712048,0.9251524905448191
 f09,m15,side_share,all,all,share,primary,none,none,sell,fraction,ok,0.08284901183231215,478,93859,0,0.07504702797783669,0.09089773429573726
-f09,m15,taker_sell_phantom_share,all,all,share,pooled,none,none,sell,fraction,ok,0.7958204659251041,478,66706,,,
+f09,m15,taker_sell_phantom_share,all,all,share,pooled,none,none,sell,fraction,ok,0.7958204659251041,476,66706,,,
