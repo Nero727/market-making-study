@@ -1489,8 +1489,8 @@ Last updated: 2026-09-04
   row 8) is RETIRED** — the authoritative data holds the study wallet's
   own fills, not venue-wide signed flow (AGENTS.md rule 5; plan Phase 2
   Deliverable B), so no population price-impact coefficient is
-  estimable; the supportable residue is covered by the markout study
-  (task 7) and the snapshot-OFI note (now task 11). Former rows 9–17
+  estimable; the supportable residue falls under the scoped markout
+  study (task 7) and snapshot-OFI note (now task 11). Former rows 9–17
   renumbered 8–16 (chronological-table precedent, QMS #52); a
   retired-tasks note records the decision in TASKS.md. Reference sweep
   (ASCII-safe git grep over every tracked .md, PROGRESS history

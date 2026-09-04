@@ -38,7 +38,7 @@ package. Status: ✅ done & audited · 🔨 in progress · 🗓 planned.*
   (AGENTS.md data rule 5; plan Phase 2, Deliverable B), so no population
   price-impact coefficient can be estimated from it; the supportable
   residue — price behaviour around the wallet's own fills, and snapshot
-  order-flow imbalance — is what tasks 7 and 11 measure. Kyle (1985)
+  order-flow imbalance — falls under tasks 7 and 11 as scoped. Kyle (1985)
   stays in the curriculum as reading. A venue-wide impact study would
   need a venue-wide trade sidecar under its own data contract and would
   enter the table as a new row. The former row 8 was removed and the
