@@ -33,7 +33,8 @@ package. Status: ✅ done & audited · 🔨 in progress · 🗓 planned.*
 ## Retired tasks
 
 - *Price-impact study, with explicit flow limitations (Kyle 1985)* —
-  retired 2026-09-04 by operator decision. The authoritative data carries
+  retired 2026-09-04 by operator decision (audited QMS #76, APPROVE). The
+  authoritative data carries
   the study wallet's own fills, not venue-wide signed order flow
   (AGENTS.md data rule 5; plan Phase 2, Deliverable B), so no population
   price-impact coefficient can be estimated from it; the supportable

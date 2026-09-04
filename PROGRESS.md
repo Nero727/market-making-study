@@ -1502,7 +1502,26 @@ Last updated: 2026-09-04
   claim ledger re-run byte-identical), and the top-level README's stale
   "factsheet outstanding" status paragraph (repaired to the certified
   state). Historical PROGRESS bullets keep their numbering. Submitted
-  as QMS #76.
+  as QMS #76. *(Transport note: the first transmission was rejected by
+  the API — `gpt-5.6-sol` was no longer served on the operator's
+  previous ChatGPT account — before Sol produced any turn; the operator
+  switched accounts and the same dispatch was re-sent with a
+  duplicate-copy note; archived as qms076_prompt/out and
+  qms076b_prompt/out.)*
+- 2026-09-04 — 🏁 **QMS #76: APPROVE, no findings** (header-verified
+  gpt-5.6-sol on the study session). Ruling: task 8 is rightly retired —
+  "the authoritative data cannot support a defensible population-wide
+  Kyle price-impact estimate; a wallet-taker self-impact regression
+  would be a different, selection-conditioned wallet-behaviour study,
+  not Kyle lambda; the supportable residue belongs under tasks 7 and 11
+  as currently scoped." Verified by Sol: HEAD 2a606d9, all ten pins and
+  LF counts, diff exactly 10 files +98/−49, rows sequential 1–16,
+  independent broad sweeps found no stale live numbering, the task-6
+  amendment navigation-only with claim IDs and ledger unchanged
+  (verifier all gates, ledger 2a12f53f…), suite 66/66 in pytest, module
+  and direct modes, changed-document links resolve; D1–D4 approved; the
+  operator commit afc623a acknowledged with no standing-rule collision.
+  Post-approval: QMS reference added to the retired-tasks note; pushed.
 
 ## Current checkpoint
 
