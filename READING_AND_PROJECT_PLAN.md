@@ -1,6 +1,6 @@
 # Quant Trading and Market Making: Reading and Project Plan
 
-Updated: 2026-08-09
+Updated: 2026-09-04
 
 > **Scope amendment (operator directive, 2026-08-08): the study is
 > m15-only.** Every deliverable prescription below that says "for `m5`
@@ -66,7 +66,7 @@ Read [`../DATA_MAP.md`](../DATA_MAP.md) before doing any analysis. Treat it as t
 |---|---|---|---|
 | 1–3 | Harris | How do orders, spreads, liquidity, and dealers work? | Market factsheet |
 | 4 | Glosten–Milgrom | How does adverse selection create a spread? | Post-fill markout study |
-| 5 | Kyle | How does signed flow relate to price impact? | Impact study with explicit data limits |
+| 5 | Kyle | How does signed flow relate to price impact? | Reading only — the impact-study deliverable was retired 2026-09-04 (see the retired-tasks note in [TASKS.md](TASKS.md)) |
 | 6–7 | Ho–Stoll | How should inventory change quotes? | Inventory-skew simulator |
 | 8–9 | Avellaneda–Stoikov | How do risk, volatility, horizon, and fills determine quotes? | Baseline market maker |
 | 10 | Guéant et al. | How can inventory-constrained quoting be improved? | Model comparison and sensitivity study |
@@ -134,7 +134,15 @@ Report mean, median, confidence intervals, sample counts, and distributions. Use
 
 Call this a **target-wallet post-fill markout study**, not a market-wide toxicity estimate.
 
-### Deliverable B: impact study
+### Deliverable B: impact study — retired 2026-09-04
+
+This deliverable was retired from the task table on 2026-09-04 (operator
+decision; see the retired-tasks note in [TASKS.md](TASKS.md)): the
+authoritative data holds the target wallet's own fills, not venue-wide
+signed flow, so a population price-impact estimate is not supportable, and
+the parts that are supportable belong to the markout study above and the
+snapshot-OFI note of Phase 4. Kyle remains curriculum reading. The original
+scoping is kept below as the record of what was and was not supportable.
 
 Start with variables that the current data can honestly support:
 

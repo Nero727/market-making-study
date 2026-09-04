@@ -1,6 +1,6 @@
 # Progress
 
-Last updated: 2026-08-26
+Last updated: 2026-09-04
 
 ## Phase 1 research log
 
@@ -1480,6 +1480,29 @@ Last updated: 2026-08-26
   added a section-by-section guide covering its model, six propositions,
   example, assumptions, reading path, and careful connection to Task 7's
   target-wallet post-fill markout study.
+- 2026-09-04 — The operator's 2026-08-24/26 local work (math PDF pack
+  downloader + README section, the Glosten–Milgrom guide, plan/notes
+  links, the two bullets above) committed as found in afc623a, so the
+  tree is clean for audit.
+- 2026-09-04 — Task-table change (operator decision; my recommendation
+  in the portfolio review): the **price-impact study (Kyle 1985, former
+  row 8) is RETIRED** — the authoritative data holds the study wallet's
+  own fills, not venue-wide signed flow (AGENTS.md rule 5; plan Phase 2
+  Deliverable B), so no population price-impact coefficient is
+  estimable; the supportable residue is covered by the markout study
+  (task 7) and the snapshot-OFI note (now task 11). Former rows 9–17
+  renumbered 8–16 (chronological-table precedent, QMS #52); a
+  retired-tasks note records the decision in TASKS.md. Reference sweep
+  (ASCII-safe git grep over every tracked .md, PROGRESS history
+  excluded): TASKS row 6 (task 17→16), research/README.md (rows
+  16–17→15–16), the four category READMEs, the plan's schedule row and
+  Deliverable B (marked retired, scoping text kept as the record), the
+  certified MM-feasibility report's exempt navigation §6 and its two
+  task-16 references (navigation-only amendment noted in its header;
+  claim ledger re-run byte-identical), and the top-level README's stale
+  "factsheet outstanding" status paragraph (repaired to the certified
+  state). Historical PROGRESS bullets keep their numbering. Submitted
+  as QMS #76.
 
 ## Current checkpoint
 
@@ -1509,12 +1532,10 @@ non-plan Chapters 3 and 7. Next first-pass reading: Chapters 13 and 14.
 
 1. Read Chapters 13 and 14 (Dealers; Bid/Ask Spreads) — they map directly onto
    factsheet families F1/F2 (spread, tick binding) and F9 (maker behavior).
-2. ~~Start the `market-factsheet` specification~~ — **v0.8 (m15-only) is
-   the controlling measurement contract** (QMS #37 APPROVE, 2026-08-10;
-   v0.7 preserved at d0b157a). Implementation (`build_factsheet.py` +
-   tests + outputs + report, m15-only) is UNBLOCKED and is the
-   outstanding Phase-1 work; the spread & depth study was its first
-   slice (task 5, certified QMS #27).
+2. ~~Start the `market-factsheet` specification~~ — **Phase 1 is complete**:
+   the m15 factsheet was certified at QMS #75 (2026-08-23) under contract
+   v0.8 (QMS #37; v0.7 preserved at d0b157a). Next research task: 7, the
+   post-fill markout study (Glosten–Milgrom), design review first.
 3. For each completed chapter, write one measurable prediction and map it to available data.
 4. Record any question the current dataset cannot answer without new collection.
    *(Historical, out of scope since the 2026-08-08 m15-only directive:

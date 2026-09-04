@@ -14,11 +14,13 @@ manifests.
 
 Current state: **the study is m15-only** (operator directive 2026-08-08;
 historical artifacts retain their m5 content). Harris chapters 1–10 read
-(next: 13–14). Audited analyses published: m15 market categorisation
-(synthesised over the March and July 2026 certified samples), market
-structure, and the spread & depth study. The factsheet measurement
-contract is at v0.8 (m15-only, controlling); factsheet implementation
-is unblocked and is the outstanding Phase-1 work.
+(next: 13–14); Glosten–Milgrom (1985) read. Phase 1 is complete: tasks
+1–6 are certified — m15 market categorisation (synthesised over the March
+and July 2026 certified samples), market structure, the measurement
+contract at v0.8 (m15-only, controlling), the m15 market factsheet, the
+spread & depth study, and the MM-feasibility checkpoint. Next task: 7,
+the post-fill markout study. The price-impact task was retired on
+2026-09-04 (see the retired-tasks note in TASKS.md).
 
 Supporting files: [READING_AND_PROJECT_PLAN.md](READING_AND_PROJECT_PLAN.md)
 (the market-microstructure curriculum),

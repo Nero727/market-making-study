@@ -6,7 +6,10 @@ checkpoint, 2026-08-14, over the certified outputs currently available
 from tasks 1–5; later task outputs are admitted only once certified, and
 each substantive revision of this one in-place report is audited.
 Definitional amendment 2026-08-19 (operator-directed): §2 now spells out
-what a CLOB is; no claim, number, or ledger change.*
+what a CLOB is; no claim, number, or ledger change. Navigation amendment
+2026-09-04 (operator-directed task-table change): the price-impact task was
+retired and the later tasks renumbered, so §6 and the two task-16 references
+now follow the renumbered table; no claim, number, or ledger change.*
 
 *Claim discipline: every **empirical claim about the market** below
 carries a bracketed claim ID and is present in
@@ -33,7 +36,7 @@ and hypotheses, never empirical confirmation* (exempt framing, not a
 ledger claim). This checkpoint is explicitly **not** an EV or go/no-go
 verdict: historical results are hypotheses and calibrations, and
 confirmatory economic evidence can come only from the preregistered
-untouched-forward evaluation (task 17).
+untouched-forward evaluation (task 16).
 
 ## 2. Is it possible? Structural feasibility
 
@@ -168,13 +171,13 @@ Each item ends with the economic link it does **not** establish.
 
 This section navigates the current task table (see
 [TASKS.md](../../../TASKS.md)) and asserts no empirical fact: task 7
-(markout — prices adverse selection), task 8 (price impact), tasks 9–11
-(inventory-skew, baseline maker, model comparison), tasks 12–13 (OFI,
-queue-depletion/fill probability), tasks 14–15 (binary-contract
-quoting, prediction-market adverse selection), task 16 (queue-aware
-backtester with P&L attribution), and task 17 — the preregistered
-untouched-forward evaluation, the only source of confirmatory economic
-evidence under the study's rules.
+(markout — prices adverse selection), tasks 8–10 (inventory-skew,
+baseline maker, model comparison), tasks 11–12 (OFI, queue-depletion/fill
+probability), tasks 13–14 (binary-contract quoting, prediction-market
+adverse selection), task 15 (queue-aware backtester with P&L
+attribution), and task 16 — the preregistered untouched-forward
+evaluation, the only source of confirmatory economic evidence under the
+study's rules.
 
 ## 7. Honesty box
 
@@ -199,5 +202,5 @@ evidence under the study's rules.
   establish nothing about venue-wide making. The population's window
   count is recorded as unknown (null) rather than guessed.
 - Historical findings are hypotheses and calibrations under the study's
-  working rules — the word "evidence" is reserved for task 17's
+  working rules — the word "evidence" is reserved for task 16's
   untouched-forward data, which does not exist yet.
