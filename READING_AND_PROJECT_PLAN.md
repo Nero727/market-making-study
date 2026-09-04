@@ -116,6 +116,7 @@ This report becomes the reference against which every simulator assumption is ca
 ### Reading
 
 1. [`02_Microstructure/02_Glosten_Milgrom_1985_Bid_Ask_and_Transaction_Prices.pdf`](02_Microstructure/02_Glosten_Milgrom_1985_Bid_Ask_and_Transaction_Prices.pdf)
+   — [section-by-section reading guide](notes/02_Glosten_Milgrom_1985_Reading_Guide.md)
 2. [`02_Microstructure/03_Kyle_1985_Continuous_Auctions_and_Insider_Trading.pdf`](02_Microstructure/03_Kyle_1985_Continuous_Auctions_and_Insider_Trading.pdf)
 
 ### Deliverable A: post-fill markouts

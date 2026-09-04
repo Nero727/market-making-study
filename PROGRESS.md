@@ -1,6 +1,6 @@
 # Progress
 
-Last updated: 2026-08-19
+Last updated: 2026-08-26
 
 ## Phase 1 research log
 
@@ -1469,6 +1469,17 @@ Last updated: 2026-08-19
   outputs/factsheet_m15.md under contract v0.8. TASKS row 4 ✅,
   Foundation README updated, pushed.
 
+
+- **2026-08-24:** Added the local Math Fundamentals PDF pack: ten
+  author/university-hosted probability and stochastic-process study files,
+  a reproducible downloader, source inventory, and a minimum reading order.
+  Commercial textbooks remain library references; PDFs remain local under the
+  repository's existing `*.pdf` ignore rule.
+
+- **2026-08-26:** Read the full 30-page Glosten–Milgrom (1985) paper and
+  added a section-by-section guide covering its model, six propositions,
+  example, assumptions, reading path, and careful connection to Task 7's
+  target-wallet post-fill markout study.
 
 ## Current checkpoint
 

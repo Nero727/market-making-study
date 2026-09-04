@@ -56,6 +56,47 @@ Obtain commercial books through the university library or another legal
 source. The lecture's own notes and exercise sheets take priority once they
 are available.
 
+## Local PDF pack
+
+Run the repository downloader from the project root:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\download_math_fundamentals.ps1
+```
+
+It places the following openly hosted study copies in this folder. PDFs are
+ignored by Git, so the source links and downloader are the reproducible record;
+the files themselves remain local.
+
+| Local file | Role in this plan | Official source |
+|---|---|---|
+| `01_Etheridge_Elementary_Probability.pdf` | Concise core for Weeks 2–4; Sections 7–8 also introduce Markov and birth/death processes | [Oxford lecture notes](https://www.stats.ox.ac.uk/~etheridg/finmath/2yprobn.pdf) |
+| `02_Grinstead_Snell_Introduction_to_Probability.pdf` | Gentler full reference; read selected chapters, not all 510 pages | [Dartmouth author-hosted book](https://chance.dartmouth.edu/teaching_aids/books_articles/probability_book/chapters1-12.pdf) |
+| `03_MIT_6.041SC_Poisson_Process_I.pdf` | Week 5 definition, counts, and inter-arrival times | [MIT OpenCourseWare](https://www.ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/9135c378ced3fd5f2709ab80d7d67818_MIT6_041SCF13_L14.pdf) |
+| `04_MIT_6.041SC_Poisson_Process_II.pdf` | Week 5 merging, splitting, and applications | [MIT OpenCourseWare](https://www.ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/92100e282f5ebf4991bb732cdf9d6902_MIT6_041SCF13_L15.pdf) |
+| `05_MIT_6.041SC_Markov_Chains_I.pdf` | Week 6 models and transition probabilities | [MIT OpenCourseWare](https://www.ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/290daad9889bbffb3b9c1c29f5028f98_MIT6_041SCF13_L16.pdf) |
+| `06_MIT_6.041SC_Markov_Chains_II.pdf` | Week 6 state classification and recurrence | [MIT OpenCourseWare](https://www.ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/0c0f13321d15596341420d11ce07fcc7_MIT6_041SCF13_L17.pdf) |
+| `07_MIT_6.041SC_Markov_Chains_III.pdf` | Week 6 steady-state behaviour | [MIT OpenCourseWare](https://www.ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/3dd39ef98a1da35dbe78dfbd702a4748_MIT6_041SCF13_L18.pdf) |
+| `08_Etheridge_Brownian_Motion.pdf` | Week 8 Brownian motion, reflection, and hitting-time intuition | [Oxford lecture notes](https://www.stats.ox.ac.uk/~etheridg/finmath/finan45.pdf) |
+| `09_Etheridge_Martingales_and_Ito.pdf` | Weeks 7–8 continuous-time martingales, stochastic integration, and Itô's formula | [Oxford lecture notes](https://www.stats.ox.ac.uk/~etheridg/finmath/finan67.pdf) |
+| `10_Etheridge_Problem_Sheets.pdf` | Exercises after the corresponding Etheridge sections | [Oxford problem sheets](https://www.stats.ox.ac.uk/~etheridg/finmath/finanq.pdf) |
+
+Suggested minimum reading order:
+
+1. Weeks 2–4: Etheridge elementary probability, Sections 1–6. Use
+   Grinstead–Snell Chapters 3–9 only where you need another explanation or
+   more exercises.
+2. Week 5: the two MIT Poisson-process notes.
+3. Week 6: Etheridge elementary probability, Sections 7–8; the three MIT
+   Markov-chain notes; then Grinstead–Snell Chapter 11 for reinforcement.
+4. Week 7: Grinstead–Snell Chapter 12, followed by the opening martingale
+   material in the Etheridge Sections 6–7 notes.
+5. Week 8: the Etheridge Brownian-motion and martingale/Itô notes. Treat the
+   formal proofs as previews; the lecture will supply the rigorous treatment.
+
+The PDFs are intentionally a compact preparation set. Shreve, Norris,
+Øksendal, and Cartea remain later library references and are not copied here.
+
 ## Eight-week preparation sequence
 
 ### Week 1 — algebra, calculus, and counting refresh
