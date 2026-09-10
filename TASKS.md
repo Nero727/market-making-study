@@ -6,7 +6,7 @@ outcomes are self-contained, human-readable MD reports with a rerunnable
 script beside them; task 3's outcome is an approved specification/manifest
 package. Status: ✅ done & audited · 🔨 in progress · 🗓 planned.*
 
-*Updated 2026-09-04. **Scope: the study is m15-only** (operator directive
+*Updated 2026-09-10. **Scope: the study is m15-only** (operator directive
 2026-08-08); historical artifacts retain their m5 content. Curriculum details:
 [READING_AND_PROJECT_PLAN.md](READING_AND_PROJECT_PLAN.md). Working log:
 [PROGRESS.md](PROGRESS.md).*

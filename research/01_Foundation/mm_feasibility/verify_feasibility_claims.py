@@ -86,9 +86,12 @@ SOURCES = {
     "input_manifest": {
         "path": f"{F}/measurement_contract/input_identity_manifest.json",
         "sha256": "a0c49f82186e4a801a9c9c402f48a2bb237b860f7484fa6a7d6fdbabb605d436"},
+    # AGENTS.md pin advanced 2026-09-10 (auditor rotation, QMS #77): the
+    # Roles entry now names Astra; the pinned data rules are byte-identical.
+    # Previous pin (through 9a3a813): 12aad9b2db4df1ee42a1006e6be2289fb3d6adc813321a2af5e49023c4fc9ff0
     "agents_md": {
         "path": "AGENTS.md",
-        "sha256": "12aad9b2db4df1ee42a1006e6be2289fb3d6adc813321a2af5e49023c4fc9ff0"},
+        "sha256": "8cca3b789658ee3c7831e0e1a4f64f575814df5a1a87d2eba12d3bcc6ff5fc55"},
 }
 
 WALLET_LEDGER_MANIFEST_PATH = "data/overlap_data_complete/true_per_window_ledger.csv"

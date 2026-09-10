@@ -1535,6 +1535,34 @@ Last updated: 2026-09-10
   rule, this bullet — no other file); #78 = the task-7 design review.
   Boot brief: `v10/ASTRA_QMS_SUCCESSOR_BRIEF_2026-09-10.md`. Historical
   references to Sol in reports, tests, and this log are unchanged.
+- 2026-09-10 — QMS #77 (Astra's boot; header-verified gpt-6-astra on
+  session 01a08ce0; its caveat: "Codex, based on GPT-6", cannot attest
+  the alias): **REVISE** — succession accepted; HEAD/pins/diff scope
+  reproduced; but the rotation commit BROKE the suite (64/2 both
+  modes): `verify_feasibility_claims.py` pins the whole AGENTS.md blob,
+  so the role-line edit tripped `ClaimRefused: source agents_md:
+  canonical sha256 mismatch`. My dispatch claim "suite unaffected by
+  construction" was FALSE — I had not re-run it. Two stale-status
+  findings: FABLE_GOAL still headed "Current milestone: Phase 1";
+  TASKS still dated 2026-09-04. Inventory error owned: the project
+  `.codex/config.toml` contains no Sol reference (my grep pattern
+  matched "Codex"). Brief corrections ruled: rule 1 keeps the
+  operator-override exception and "merely"; rule 2 keeps task 3's
+  spec/manifest exception; rule 8 is a reminder, not the contract
+  (distribution/share rows carry both denominators, scalar/count rows
+  neither; D8 CI eligibility does not decide task-7 statistics); rule
+  11 governs confirmatory ECONOMIC evidence only; the task-7 sketch
+  must separate fill-relative markout from post-fill reference-price
+  drift, separate wallet MAKER fills from wallet TAKER buys, drop
+  "adverse-selection discriminator" (no identification of private
+  information, no causal attribution), define event time as observed
+  snapshot events under a stated rule, and give resolution valuation
+  its own authoritative source and missingness rules. Repair
+  (revision 1): verifier pin advanced to the current AGENTS.md blob
+  (refusal gate unchanged), ledger regenerated — only
+  `sources.agents_md.sha256` differs, all 56 claims byte-identical;
+  FABLE_GOAL milestone section marked COMPLETED/historical; TASKS date
+  advanced; brief corrected. Suite re-run BEFORE dispatch this time.
 
 ## Current checkpoint
 

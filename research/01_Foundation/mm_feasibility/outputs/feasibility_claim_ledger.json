@@ -751,7 +751,7 @@
   "sources": {
     "agents_md": {
       "path": "AGENTS.md",
-      "sha256": "12aad9b2db4df1ee42a1006e6be2289fb3d6adc813321a2af5e49023c4fc9ff0"
+      "sha256": "8cca3b789658ee3c7831e0e1a4f64f575814df5a1a87d2eba12d3bcc6ff5fc55"
     },
     "depth_summary": {
       "path": "research/01_Foundation/spread_depth/outputs/depth_summary.json",

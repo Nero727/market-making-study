@@ -21,7 +21,11 @@ going forward; spec v0.8 (m15-only) is the controlling measurement
 contract (QMS #37, 2026-08-10). Historical certified artifacts retain
 their m5 content.
 
-## Current milestone: Phase 1 — market factsheet
+## Phase 1 — market factsheet (COMPLETED 2026-08-23, QMS #75; kept as the historical mandate)
+
+Phase 1 is complete: tasks 1–6 are certified (see TASKS.md). The sequence
+and completion criteria below are retained as the record of how it was
+run; the next research task is 7, the post-fill markout study.
 
 Working copy: this repository (`Quant_Market_Making_Study`, single checkout,
 branch `main`; the earlier `fable/*` worktree topology was retired at operator
