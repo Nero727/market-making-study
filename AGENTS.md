@@ -8,8 +8,12 @@ inside a task without explicit operator approval recorded in Git.
 
 - **Fable** — the research lead session. Works in this repository
   (`Quant_Market_Making_Study` is the single checkout, on `main`).
-- **Sol** — adversarial reviewer (dedicated Codex session). Findings and
-  deliverables go to Sol for audit before they are pushed or treated as locked.
+- **Astra** — adversarial reviewer (dedicated Codex session on `gpt-6-astra`;
+  succeeded Sol, the `gpt-5.6-sol` instance that audited QMS #1–#76, on
+  2026-09-10 by operator decision; the QMS dispatch numbering continues).
+  Findings and deliverables go to Astra for audit before they are pushed or
+  treated as locked. Historical references to Sol in reports, tests, and the
+  log are unchanged.
 - **Operator** — approves pushes, merges, scope changes, and anything live.
 
 Only one write-capable agent session works in this checkout at a time.

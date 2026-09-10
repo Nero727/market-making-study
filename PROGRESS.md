@@ -1,6 +1,6 @@
 # Progress
 
-Last updated: 2026-09-04
+Last updated: 2026-09-10
 
 ## Phase 1 research log
 
@@ -1522,6 +1522,19 @@ Last updated: 2026-09-04
   and direct modes, changed-document links resolve; D1–D4 approved; the
   operator commit afc623a acknowledged with no standing-rule collision.
   Post-approval: QMS reference added to the retired-tasks note; pushed.
+- 2026-09-10 — **AUDITOR ROTATION (operator decision, 2026-09-10):
+  Astra succeeds Sol as the study's certifying adversarial reviewer.**
+  Astra is a fresh dedicated Codex session on `gpt-6-astra` (a model
+  that appeared in the operator's Codex catalog on 2026-09-10; a
+  throwaway probe answered and, like Sol, cannot self-attest its
+  alias — the CLI header stays the provenance check). Sol
+  (`gpt-5.6-sol`; QMS #1–#76; sessions 019fcd8d and 019ffd35) is
+  retired and never resumed. QMS numbering continues: #77 = the
+  rotation re-seed, whose acknowledgement audits this very change
+  (AGENTS.md role line, FABLE_GOAL.md auditor note, TASKS.md working
+  rule, this bullet — no other file); #78 = the task-7 design review.
+  Boot brief: `v10/ASTRA_QMS_SUCCESSOR_BRIEF_2026-09-10.md`. Historical
+  references to Sol in reports, tests, and this log are unchanged.
 
 ## Current checkpoint
 

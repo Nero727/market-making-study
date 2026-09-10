@@ -82,6 +82,8 @@ package. Status: ✅ done & audited · 🔨 in progress · 🗓 planned.*
 
 v10 data files may serve as raw inputs, but every result is re-derived by
 our own readable code — no prior conclusion or label is imported. Every
-deliverable is Sol-audited before it is pushed. Historical results are
+deliverable is audited by the study's adversarial reviewer (Sol through
+QMS #76; Astra, on `gpt-6-astra`, from QMS #77) before it is pushed.
+Historical results are
 hypotheses and calibrations; evidence comes only from untouched forward
 data (plan Phase 7). Artifact hashes are canonical LF/git-blob sha256.

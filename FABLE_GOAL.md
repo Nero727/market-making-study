@@ -50,6 +50,13 @@ Sequence:
 - The spec was reviewed (Sol) and the review outcome is recorded.
 - `PROGRESS.md` reflects the milestone state.
 
+## Auditor
+
+The study's certifying adversarial reviewer was Sol (`gpt-5.6-sol`) for
+QMS #1–#76 and is Astra (`gpt-6-astra`) from QMS #77 (operator decision
+2026-09-10); see AGENTS.md. References to Sol above describe the Phase-1
+reviews as they happened.
+
 ## Standing constraints
 
 Fable may: read the study plan and PolyBot datasets; build research code and tests
