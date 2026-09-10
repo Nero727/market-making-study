@@ -1563,6 +1563,18 @@ Last updated: 2026-09-10
   `sources.agents_md.sha256` differs, all 56 claims byte-identical;
   FABLE_GOAL milestone section marked COMPLETED/historical; TASKS date
   advanced; brief corrected. Suite re-run BEFORE dispatch this time.
+- 2026-09-10 — 🏁 **QMS #77 revision 1: APPROVE** (header-verified
+  gpt-6-astra, session 01a08ce0) — the auditor rotation is certified at
+  1540071 (arc: #77 REVISE → revision 1 → APPROVE). Astra verified all
+  six pins, both diff scopes (5 files +39/−4; 6 files +69/−8), 66/66 in
+  both modes, the single-path ledger delta by its own recursive
+  comparison, the new ledger blob byte-for-byte by independent
+  derivation, the refusal gate refusing a tampered AGENTS.md, and the
+  FABLE_GOAL/TASKS/PROGRESS corrections; the six brief qualifications
+  read as ruled. Non-blocking: the Fable-side brief's boot-state wording
+  is now historical (maintained outside the repo). **QMS #78 (task-7
+  design review) is RESERVED, not queued** — the operator asked to see
+  the design sketch only; it stays outside the repository. Pushed.
 
 ## Current checkpoint
 
