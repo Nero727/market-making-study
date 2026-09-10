@@ -1575,6 +1575,21 @@ Last updated: 2026-09-10
   is now historical (maintained outside the repo). **QMS #78 (task-7
   design review) is RESERVED, not queued** — the operator asked to see
   the design sketch only; it stays outside the repository. Pushed.
+- 2026-09-10 — TASK 7 DESIGN DOCUMENT (operator request: a task-7 file
+  to read and work on alongside the paper, written by Fable and audited
+  by Astra; NO build authorized): `research/02_Microstructure/markout/
+  TASK7_MARKOUT_DESIGN_V0_1_2026-09-10.md` — the paper's claim used
+  (eq. 1, eq. 4, Proposition 1, the page-11 interpretation), the mapping
+  of the paper's objects onto the data, the two quantities kept apart
+  (post-fill drift `D_h` vs fill-relative markout `M_h = RS + D_h`),
+  populations (F9 behavioural fills, S3 book index, CTF outcomes; maker
+  buy / maker sell / taker buy never pooled), cuts, statistics (CI
+  eligibility stated by this design), packaging, binding boundaries
+  (target-wallet, snapshot, no identification, no economics,
+  historical), five pre-stated questions, eight open decisions, and a
+  page-by-page reading companion. Astra's #77 wording rulings folded
+  in. Navigation: 02_Microstructure README lists the module; TASKS row
+  7 → 🔨 (design under audit). Submitted as QMS #78 (design review).
 
 ## Current checkpoint
 
