@@ -1659,9 +1659,10 @@ Last updated: 2026-09-10
   revision itself.** The operator instructed that Astra apply its own
   findings directly rather than have Fable interpret them, and observed
   that the document had grown heavier than the job warrants. Fable's
-  own draft revision 2 was NOT committed and the working tree was
-  reverted to the audited ab45e02 before dispatch, so Astra edited its
-  own audited text and nothing of Fable's. Astra edited exactly one
+  own draft revision 2 was NOT committed. The working tree was
+  restored to the audited revision-1 state at ab45e02 before dispatch.
+  Astra edited that Fable-authored document; Fable's unsubmitted
+  revision-2 draft was not used. Astra edited exactly one
   file (`git diff --check` clean), left it uncommitted, and reported a
   canonical-LF sha256 of b57b327b… over 394 lines; Fable verified that
   hash against the working file, committed it VERBATIM at d43d79d, and
@@ -1678,10 +1679,29 @@ Last updated: 2026-09-10
   document longer, not shorter, which Astra states plainly. ⚠️ **Audit
   independence is reduced for revision 2: Astra is its author, so this
   revision has not received an independent audit** — disclosed in the
-  document header and in Astra's own reply, and recorded here. Precedent
-  for an auditor authoring binding text exists in the v10 arc. No
+  document header and in Astra's own reply, and recorded here. No
   implementation is authorized. Submitted as QMS #78 revision 2
   (confirmation of the committed state).
+- 2026-09-10 — QMS #78 revision 2 confirmation (header-verified
+  gpt-6-astra): **DOCUMENT APPROVED as the controlling task-7 design;
+  PACKAGE REVISE, log only.** Astra verified the committed blob is
+  byte-identical to its authored pin (b57b327b…, 394 lines), the diff
+  scope (2 files, +170/−80), the other pins, and re-ran both suite
+  modes 66/66 exit 0. It ruled that its authorship does not prevent
+  approval under the operator-directed arrangement, but does prevent
+  presenting revision 2 as independently audited — that disclosure
+  stays. Two log repairs dictated and applied verbatim: the sentence
+  calling revision 1 "its own audited text and nothing of Fable's" was
+  FALSE (Fable authored revision 1, Astra audited it) and is replaced
+  by Astra's exact wording; the cross-arc "precedent for an auditor
+  authoring binding text" sentence is deleted as importing another arc
+  into the study log. Also per its ruling: TASKS row 7 keeps 🔨 with the
+  dictated outcome cell and "design approved; implementation awaits
+  separate operator decision"; the document's status line and the
+  02_Microstructure README now carry the same bounded approval with the
+  authorship disclosure preserved. The design's substantive text needs
+  no further revision. Push held until this metadata/log package is
+  confirmed. Submitted as QMS #78 revision 3.
 
 ## Current checkpoint
 

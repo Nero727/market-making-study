@@ -9,6 +9,9 @@ status.
 Existing artifacts:
 
 - [markout/TASK7_MARKOUT_DESIGN_V0_1_2026-09-10.md](markout/TASK7_MARKOUT_DESIGN_V0_1_2026-09-10.md)
-  — task 7's design document (v0.1, under audit as QMS #78): how the paper's
-  model is applied to the study's data, the measurements, populations, cuts,
-  boundaries, and the open decisions. No script or outputs exist yet.
+  — task 7's design document (v0.1, revision 2; approved at QMS #78 as the
+  controlling task-7 design, auditor-authored revision, not independently
+  audited): how the paper's model is applied to the study's data, the
+  measurements, populations, cuts, boundaries, and the recorded rulings.
+  No script or outputs exist yet; implementation awaits a separate operator
+  decision.

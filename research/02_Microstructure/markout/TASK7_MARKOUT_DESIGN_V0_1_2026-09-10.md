@@ -1,8 +1,8 @@
 # Task 7 — the post-fill markout study: design v0.1
 
-*Status: DESIGN DRAFT, revision 2, authored by Astra at the operator's
-request to close the QMS #78 revision-1 findings; awaiting committed-state
-confirmation. Astra is author as well as reviewer for this revision, so
+*Status: CONTROLLING TASK-7 DESIGN, revision 2, authored by Astra at the
+operator's request to close the QMS #78 revision-1 findings; approved at
+QMS #78. Astra is author as well as reviewer for this revision, so
 this revision has not received an independent audit. **Approval certifies this design
 document only; implementation requires a separate operator decision.**
 Read sections 1-5 alongside the paper; sections 6-7 record later build details.
