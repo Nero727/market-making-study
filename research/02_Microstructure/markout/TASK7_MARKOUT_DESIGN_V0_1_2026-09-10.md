@@ -1,10 +1,12 @@
 # Task 7 — the post-fill markout study: design v0.1
 
-*Status: DESIGN DRAFT, revision 1 (the QMS #78 findings and rulings
-applied), under audit for confirmation. **Approval certifies this design
+*Status: DESIGN DRAFT, revision 2, authored by Astra at the operator's
+request to close the QMS #78 revision-1 findings; awaiting committed-state
+confirmation. Astra is author as well as reviewer for this revision, so
+this revision has not received an independent audit. **Approval certifies this design
 document only; implementation requires a separate operator decision.**
-This file is the working document the operator reads alongside the
-paper. Author: Fable, 2026-09-10; auditor: Astra. Task 7 in
+Read sections 1-5 alongside the paper; sections 6-7 record later build details.
+Original author: Fable; revision-2 author/reviewer: Astra, 2026-09-10. Task 7 in
 [TASKS.md](../../../TASKS.md); reading pair: Glosten and Milgrom (1985),
 "Bid, Ask and Transaction Prices in a Specialist Market with
 Heterogeneously Informed Traders", read through Proposition 1 (statement
@@ -98,16 +100,15 @@ itself does not:
   at `τ⁻`. Otherwise undefined, counted.
 - **Post-fill reference at clock horizon `h`.** `R_L(t_f + h)` is the mid
   of the latest valid row with timestamp `≤ t_f + h` and age `≤ 5 s` (a
-  declared convention, not an accuracy claim). If that row's timestamp is
-  `≤ t_f`, the as-of match has **reused a pre-fill observation**: the value
-  is used, flagged, and the share of such cases is reported per horizon,
-  because it is not an observed post-fill update. Undefined, counted, if
-  `t_f + h` exceeds the window end or no row lies within the cap. Observed
-  reference ages (median, p90) are reported per horizon.
-- **Event horizon `k`.** The reference is the `k`-th valid row (after tie
-  collapse) with timestamp *strictly greater* than `t_f`; the elapsed time
-  `t_k − t_f` is reported per `k` (median, p90). Undefined, counted, if
-  fewer than `k` such rows remain before the window end.
+  declared convention, not an accuracy claim). Report matches at `< t_f`
+  (pre-fill reuse) separately from `= t_f` (ordering unknown); neither is
+  a strictly post-fill observation. Values are retained. Report each
+  share among matched references, and reference ages (median, p90), per
+  horizon. Undefined, counted, if the target exceeds the window end or
+  no row lies within the cap.
+- **Event horizon `k`.** Use the `k`-th valid row after tie collapse with
+  `t_f < t_k <= window_ts + 900`. Report elapsed time `t_k - t_f`
+  (median, p90). Undefined, counted, if fewer than `k` rows qualify.
 - **Resolution.** `π_L ∈ {0, 1}` from `outcomes.csv`: UP pays 1 if
   `winning_outcome = UP`, DN the complement. Gates, each refusing the run:
   every roster question has exactly one outcome row; the label is in
@@ -131,16 +132,17 @@ UP leg, `l = −1` for DN.
 | `D_T` | `s · (π_L − R⁻)` | drift to settlement |
 | `M_T` | `s · (π_L − p)` | markout to settlement |
 
-The identity `M_h = G + D_h` holds exactly where all three are defined
-and is gated per fill. `G` is *not* called a captured half-spread: a
+For event horizons, define `D_k` and `M_k` by replacing `R_L(t_f+h)`
+with `R_L(t_k)`. Gate `M = G + D` per fill wherever all three exist,
+separately at every clock horizon, event horizon, and settlement. `G` is *not* called a captured half-spread: a
 stale reference, an off-touch execution, or a taker fill need not
 produce half the contemporaneous quoted spread, and "captured" would
 claim execution economics this comparison does not establish.
 
 **Reading the signs.** Positive `D_h` means the reference moved in the
 wallet's favour *from where it stood before the fill*. Positive `M_h`
-means the wallet's position is worth more than it paid *relative to the
-fill price*. The two can have opposite signs. A hypothetical example: a
+means a favourable comparison with the fill price: the reference is
+above the purchase price for buys, or below the sale price for sells. The two can have opposite signs. A hypothetical example: a
 maker buy at 0.49 when the pre-fill mid is 0.50, and the mid five seconds
 later is 0.495. Then `G = +0.01` (bought below the reference),
 `D_5 = −0.005` (the reference fell), `M_5 = +0.005` (still ahead of the
@@ -148,21 +150,30 @@ fill price).
 
 ### 3.3 Availability, per quantity
 
-Each quantity has its own eligible set; nothing is thrown away wholesale:
+After the base exclusions in section 4, availability depends on the quantity:
 
-| quantity | needs | does not need |
-|---|---|---|
-| `M_T` | the fill and the payoff | any book row |
-| `G`, `D_h`, `D_T` | `R⁻` | — |
-| `M_h` | the post-fill reference | `R⁻` |
+| quantity | required inputs |
+|---|---|
+| `G` | fill price/sign and `R⁻` |
+| `D_h` or `D_k` | sign, `R⁻`, and the clock/event reference |
+| `M_h` or `M_k` | fill price/sign and the clock/event reference |
+| `D_T` | sign, `R⁻`, and payoff |
+| `M_T` | fill price/sign and payoff; no book needed |
 
-The identity is gated only where `G`, `D_h`, `M_h` all exist. Decomposition
-comparisons are reported on that **common eligible set**; means computed
-on different eligible sets are never equated. Horizon comparisons are
-reported two ways: horizon-specific coverage (each horizon on its own
-eligible set) and a **common-population comparison** on the fills eligible
-at every clock horizon — noting that the 300-second set excludes late
-fills that remain eligible at settlement.
+Use these four `eligibility_basis` values, within each group, leg,
+segment, and reference variant. Recompute weights on each selected set:
+
+| value | membership and use |
+|---|---|
+| `own` | Fills where the individual quantity is defined; ordinary coverage and summaries. |
+| `decomposition` | At the named clock/event/settlement horizon, fills where `G`, `D`, and `M` all exist; compare their means and gate the identity here. |
+| `clock_common` | Fills where both `D_h` and `M_h` exist at **all eight** clock horizons; compare clock profiles on this fixed set. |
+| `settlement_common` | Fills where `D_300`, `M_300`, `D_T`, and `M_T` all exist; compare 300 seconds with settlement on this fixed set. |
+
+Emit `G` on each comparison set too. Its value does not change with the
+horizon, but the fills contributing to its mean can. Never equate means
+from different sets. Keep `own` summaries beside comparisons: requiring
+300 seconds excludes late fills that can still have settlement markouts.
 
 ## 4. Populations
 
@@ -206,7 +217,7 @@ stated for every threshold.
 | group | maker buy / maker sell / taker buy | fill |
 | leg | up / dn | fill token |
 | time to resolution | `12_15, 9_12, 6_9, 3_6, 0_3` | seconds left at the fill, the frozen D7 edges |
-| contract probability | the seven v0.8 bands of the **UP-leg mid** | for both legs (contract rule); the UP-leg row is the latest UP-valid row with timestamp `≤ τ⁻` within the same 2 s cap; undefined otherwise |
+| contract probability | the seven v0.8 bands of the **UP-leg mid** | for both legs (contract rule); use the latest UP-valid row at `tau_UP <= tau_pre`, requiring `t_f - tau_UP <= cap`; `tau_pre` denotes `τ⁻`; cap is 2 for `age2` and 5 for `age5`; undefined if either reference is missing |
 | quoted spread at `τ⁻`, same leg | `< 0.01` / `= 0.01` / `> 0.01` / undefined | exhaustive |
 | fill size (shares) | `(0, 10]`, `(10, 50]`, `(50, 200]`, `(200, ∞)` | upper bounds inclusive; declared bins. For scale, task 4's F9 primary means are 56.61 (UP buys), 56.85 (DN buys), 65.35 (UP sells), 65.84 (DN sells), and the primary p99 values lie between 354 and 365 shares |
 | BTC volatility | the window's F7 tercile | certified task-4 machinery |
@@ -227,42 +238,52 @@ Displayed depth is deferred (ruling 5).
 
 ## 6. Statistics
 
-**Cell.** A cell is one combination of (group, leg, quantity, horizon type,
-horizon value, segment axis, segment, reference variant). Leg is always
-retained in the key. The reference variant is `age2` (primary) or `age5`.
+**Cells and coverage.** Keep group and leg separate. For each reference
+variant (`age2`, `age5`), emit an overall cut `segment_axis=all,
+segment=all` and each axis in section 5 separately, not their Cartesian product.
+A missing cut label goes to segment `undefined`; it never removes a fill
+from the overall cut. Labels depending on `τ⁻` are computed per variant.
 
-**Eligible set and denominators.** The cell's eligible set is the fills in
-that group, leg, and segment for which the quantity is defined (§3.3).
-`W` is the number of windows with at least one eligible fill; `n_w` is
-the number of eligible fills in window `w`; `n = Σ n_w`. Both are
-reported on every distribution and share row; scalar and count rows
-carry neither. The undefined count of a cell is the number of fills of
-that group, leg, and segment for which the quantity is undefined.
+Select the cell's fills using section 3.3. Let `n_w` be its eligible fills in
+window `w`, `W` the number of contributing windows, and `n=sum_w n_w`.
+Distribution/share rows carry `n_windows=W` and `n_observations=n`,
+including zeros for empty sets. `undefined_count` counts fills in the
+same group/leg/segment failing that row's eligibility rule; on comparison
+rows it includes failure of any required quantity. These counts do not
+include the earlier base exclusions, which are reported separately.
 
-**Bases.** Primary = the equal-window mixture: each fill carries weight
-`1 / (W · n_w)`; the primary mean is `Σ_w (1/W) · (Σ_i x_i / n_w)`;
-primary quantiles (median, p25, p75) are weighted Hazen quantiles with
-those weights; the primary positive share is the mixture-weighted share
-of fills with `x > 0`. Pooled = uniform weights over the `n` fills, Hazen
-with uniform weights. Secondary weighting: share weights normalized
-within each contributing window, then windows equally weighted; any
-globally share-weighted figure, if reported, is labelled as such.
+**Statistics and weights.** Report `mean`, `median`, `p25`, `p75`, and
+`positive_share` (strictly `x>0`) for each of these `basis` values:
 
-**Empty and small cells.** An empty eligible set gives status `undefined`
-(no value). A cell with `W < 2` carries a value but no interval, status
-`ci_unavailable`.
+| basis | weight of fill `i` in window `w` |
+|---|---|
+| `primary` | `1/(W*n_w)`; windows equal, then fills equal |
+| `pooled` | `1/n`; all eligible fills equal |
+| `share_within_window` | `shares_i/(W*sum_j shares_j)`; windows equal, then shares within each window |
 
-**Intervals.** CI-eligible statistics: the **primary mean** of each
-quantity, in cells with `W ≥ 2`. Window-level block bootstrap, B = 2,000
-replicates of the equal-window mean over resampled windows, percentile
-2.5/97.5 by Hazen-uniform over the replicates. Seed: the first eight
-bytes, big-endian, of sha256 over the canonical compact JSON array
-`["markout", group, leg, quantity, horizon_type, horizon_value,
-segment_axis, segment, basis, reference_variant, statistic]` encoded
-UTF-8 (fields in that order, strings; horizon value as a string). The
-intervals are **pointwise exploratory summaries**: no simultaneous
-inference across cuts is claimed, and clustering by window does not
-remove dependence between windows.
+Use weighted means, weighted Hazen quantiles, and weighted positive
+shares. The secondary basis changes weights, not eligibility. No globally
+share-weighted output is specified in this version; any later addition
+must be labelled separately, as ruling 4 requires.
+
+**Values and intervals.** These rules apply to each output row:
+
+| case | status | value | CI |
+|---|---|---|---|
+| Empty eligible set | `undefined` | blank | blank |
+| Defined `primary` mean, `W=1` | `ci_unavailable` | present | blank |
+| Defined `primary` mean, `W>=2` | `ok` | present | present |
+| Any other defined statistic | `ok` | present | blank |
+
+Only primary means receive intervals: resample the `W` contributing
+windows with replacement, drawing `W` each time; average their within-
+window means. Use B=2,000 replicates and 2.5/97.5 percentiles by Hazen
+with uniform replicate weights. The seed is the first eight bytes,
+big-endian, of SHA-256 of `["markout", <the eleven key fields in section 7>]`.
+All entries are strings, in key order; encode compact JSON with
+`ensure_ascii=False`, separators `(',', ':')`, UTF-8, and no newline.
+Intervals are pointwise exploratory summaries, not simultaneous inference
+across cuts. Window clustering does not remove between-window dependence.
 
 ## 7. Prospective artifacts (none exists; listed so the reader knows the shape)
 
@@ -275,14 +296,29 @@ would hold:
   factsheet builder, with the factsheet outputs required unchanged and
   regression-checked (ruling 1); obtains the book index from the certified
   S3 stage; two independent passes must serialize byte-identically.
-- `outputs/markouts_m15.csv` — a task-specific schema (ruling 8):
-  columns `group, leg, quantity, horizon_type, horizon_value, segment_axis,
-  segment, basis, reference_variant, statistic, value, n_windows,
-  n_observations, undefined_count, ci_lo, ci_hi, status`; primary key =
-  the first ten; `status ∈ {ok, undefined, ci_unavailable}` with the
-  semantics of §6; RFC 4180, LF, bytewise key sort.
+- `outputs/markouts_m15.csv`: the eleven-field primary key is
+  `group, leg, quantity, horizon_type, horizon_value, segment_axis,
+  segment, basis, reference_variant, eligibility_basis, statistic`.
+  Append `value, n_windows, n_observations, undefined_count, ci_lo, ci_hi,
+  status`. Groups are `maker_buy, maker_sell, taker_buy`; legs `up, dn`;
+  quantities `G, D, M`. Clock horizons use `clock` and integer seconds
+  as strings; event horizons use `event` and `k` as strings; settlement
+  uses `settlement, none`. For `G` on `own`, use `none, none`; on
+  `decomposition`, use the compared horizon; on `clock_common`, use
+  `none, none` (emit once); on `settlement_common`, use `none, none`
+  (emit once). `D/M` on `clock_common` use all eight clock horizons;
+  on `settlement_common` use only `clock, 300` and `settlement, none`.
+  Other field vocabularies and row states are fixed in sections 3.3 and 6.
+  Serialize UTF-8 without BOM, RFC 4180, LF, bytewise key sort; refuse
+  duplicate keys or nonfinite numbers. Blank fields are empty strings,
+  never NaN or null. Counts are nonnegative integers; numeric values use
+  deterministic round-trip float text, with either signed zero written
+  `0`; exact rational calculations precede conversion for serialization.
+  All CSV statistics are distribution/share rows with both counts;
+  separate scalar/count diagnostics carry neither population field.
+  CI fields are both present or both blank according to section 6.
 - `outputs/markout_gates.json` — every gate value and count, including the
-  pre-fill-reuse shares and reference ages of §3.1.
+  separate pre-fill and same-time match shares and reference ages of section 3.1.
 - `MARKOUT_<date>.md` — the report: one table per question in §9, the
   honesty box, the binding boundaries of §8; quotes only emitted rows.
 - Regression tests: sign convention; the identity on the common set;
@@ -302,8 +338,9 @@ would hold:
   expectation and not an order-by-order book; horizons below the cadence
   are not interpretable.
 - **No identification, no prediction.** A negative drift shows the
-  reference moved against the wallet after its fills. It does not show
-  that counterparties held private information, does not attribute cause,
+  reference moved against the wallet between the selected references.
+  That movement need not have occurred entirely after execution. It does
+  not show that counterparties held private information, attribute cause,
   and is not the test of a prediction the paper makes about this market.
 - **No economics.** These are per-share price movements. The wallet's
   economics are the ledger's (task 4, F10 boundary); no fees are netted
@@ -337,8 +374,10 @@ would hold:
 | 7. thresholds | accepted as declared exploratory choices, not paper-derived or calibrated; boundary equality defined in §5 |
 | 8. output schema | task-specific schema of §7; the factsheet key is not overloaded |
 
-Open: nothing in the design. Implementation remains a separate operator
-decision.
+The four revision-1 findings are addressed by Astra's revision-2 text.
+Confirmation of the committed document is pending; implementation remains
+a separate operator decision. This is not an independent audit of Astra's
+own additions.
 
 ## 11. Reading companion — where each element comes from
 
