@@ -1631,6 +1631,57 @@ Last updated: 2026-09-10
   normalization, (5) depth deferred, (6) horizons accepted, (7)
   thresholds accepted as declared, (8) task-specific schema. Revision 1
   submitted for confirmation (same filename; single-version convention).
+- 2026-09-10 — QMS #78 revision 1 (header-verified gpt-6-astra):
+  **REVISE, narrower** — the paper interpretation ruled substantially
+  repaired (no residual zero-markout prediction; midpoint prediction,
+  captured-half-spread reading, later-proposition preview and implied
+  build authorization all confirmed removed; corrected figures and the
+  eight rulings present; the 1,172/318/127 = 1,617 bookless split
+  independently reproduced). Four completions required: (1) the
+  per-quantity availability table was incomplete (`D_h` needs the
+  horizon reference too), event-horizon quantities and the event and
+  settlement forms of the identity must be explicit, and each
+  comparison population must be specified separately with membership
+  requiring the quantities actually compared; (2) the output key could
+  not distinguish horizon-specific from common-population means and had
+  no encoding for the within-window share-weighted secondary — an
+  `eligibility_basis` field and distinct `basis` values are required in
+  both the primary key and the seed identity, plus horizon encodings,
+  blank-field serialization, an `all` segment and explicit undefined
+  segments; (3) the status rules were contradictory (`W < 2` included
+  `W = 0` and assigned `ci_unavailable` to statistics that never carry
+  CIs) — four exhaustive bindings dictated; (4) residual timing and
+  sign items: the UP-reference cap origin and variant, `=t_f` ordering
+  ambiguity reported apart from `<t_f` reuse, the §8 as-of
+  qualification, closed-interval event eligibility, and two-sided sign
+  wording for `M`. "Open: nothing in the design" ruled premature.
+- 2026-09-10 — **OPERATOR-DIRECTED ROLE CHANGE: Astra implemented the
+  revision itself.** The operator instructed that Astra apply its own
+  findings directly rather than have Fable interpret them, and observed
+  that the document had grown heavier than the job warrants. Fable's
+  own draft revision 2 was NOT committed and the working tree was
+  reverted to the audited ab45e02 before dispatch, so Astra edited its
+  own audited text and nothing of Fable's. Astra edited exactly one
+  file (`git diff --check` clean), left it uncommitted, and reported a
+  canonical-LF sha256 of b57b327b… over 394 lines; Fable verified that
+  hash against the working file, committed it VERBATIM at d43d79d, and
+  re-verified the committed blob equals the same hash. Suite 66/66 both
+  modes, exit codes captured directly. Astra's report: availability
+  table completed with clock/event/settlement identities and four
+  explicit comparison populations; UP-reference freshness measured from
+  fill time with the cap by variant; §§6–7 rewritten as compact tables
+  with distinct eligibility and weighting keys, the complete seed
+  identity, horizon encodings, missing-segment and serialization rules;
+  §8 gains the as-of qualification; affected prose simplified into
+  tables with a reading pointer separating the conceptual sections from
+  the implementation detail — but the added definitions made the
+  document longer, not shorter, which Astra states plainly. ⚠️ **Audit
+  independence is reduced for revision 2: Astra is its author, so this
+  revision has not received an independent audit** — disclosed in the
+  document header and in Astra's own reply, and recorded here. Precedent
+  for an auditor authoring binding text exists in the v10 arc. No
+  implementation is authorized. Submitted as QMS #78 revision 2
+  (confirmation of the committed state).
 
 ## Current checkpoint
 
