@@ -1590,6 +1590,47 @@ Last updated: 2026-09-10
   page-by-page reading companion. Astra's #77 wording rulings folded
   in. Navigation: 02_Microstructure README lists the module; TASKS row
   7 → 🔨 (design under audit). Submitted as QMS #78 (design review).
+- 2026-09-10 — QMS #78 (header-verified gpt-6-astra): **REVISE, seven
+  findings + binding rulings on all eight design questions** (pins, diff
+  scope, suite 66/66 all verified; every quoted certified figure
+  independently checked). Blocking: §§1–3 turned equation (4)'s
+  conditional expectation into a prediction about this book's midpoint
+  ("should sit at A", "narrower/wider than the information") — struck;
+  the mid is an observable reference-price proxy and the study
+  describes fill-conditioned movements the model motivates asking
+  about. Paper statements corrected: ρ may differ by type (p. 8) so
+  "separate draws" was too strong; Proposition 1's strictness needs its
+  stated positive-probability conditions; "zero expected profit
+  conditional on each trade direction", not "no profit"; binary V is a
+  specialization, not a mismatch; taker buys FIT the arriving-trader
+  side; the formulas are our definitions motivated by pp. 9–11;
+  Proposition 1 starts at the bottom of p. 10; the later-propositions
+  preview row removed. "Captured half-spread" renamed the signed
+  fill-to-pre-fill-reference gap G, with the sign reading and a
+  hypothetical example (0.49 / 0.50 / 0.495 → G +0.01, D −0.005,
+  M +0.005). Populations: F9 gates first, then task-7 exclusions;
+  eligibility per quantity (M_T needs no book; the ten bookless windows
+  hold 1,617 behavioural fills, 1,172/318/127); identity gated on the
+  common set; outcome gates (uniqueness, labels, payout consistency,
+  roster winner) named as gates. Timing rules added: tie collapse /
+  ambiguous refusal, carry convention, τ⁻ named separately from R⁻, 2 s
+  pre-fill primary with 5 s sensitivity, pre-fill-reuse flag and
+  reference ages per horizon, strictly-later event rows with elapsed
+  time, exhaustive spread partition, a separately specified BTC series
+  with s·l·r alignment and boundary equality. Statistics contract: per-
+  cell W/n_w, bases, empty/one-window cells, CI eligibility = primary
+  mean with W ≥ 2, frozen seed identity fields, pointwise-exploratory
+  caveat, common-population horizon comparison. Authorization boundary
+  in the document: approval certifies the design only; §7 prospective.
+  Figures re-derived before pinning (all matched Astra): groups
+  75,445/13,620/4,794; 1,617 D2-window fills; 69 outside nominal;
+  478/478 unique outcomes, 0 roster-winner disagreements; task-2 maker
+  rows 350,409/368,937 = 94.98%; F9 sizes re-scoped to primary basis by
+  leg/side. Rulings recorded in the document's §10: (1) expose F9's
+  records, (2) S3 index, (3) 2 s/5 s, (4) within-window share
+  normalization, (5) depth deferred, (6) horizons accepted, (7)
+  thresholds accepted as declared, (8) task-specific schema. Revision 1
+  submitted for confirmation (same filename; single-version convention).
 
 ## Current checkpoint
 
