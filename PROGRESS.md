@@ -1718,6 +1718,128 @@ Last updated: 2026-09-10
   recording its deletion, which Astra ruled acceptable as a historical
   correction. Pushed.
 
+- 2026-09-17 — **QMS #80 r15: task-7 scope and data chapter authored by Astra**
+  at the operator's request. Implements the QMS #79 market-level reframe:
+  [working design and data chapter](research/02_Microstructure/markout/TASK7_GM_APPLICATION_AND_DATA_2026-09-17.md)
+  replaces the wallet design as current navigation; r16 removes the old file
+  from the tree and cites its approved Git blob in the single task-7 report.
+  theory first, then bounded source audit, then empirical contract and data
+  amendment. Row 7 alone changed in TASKS; r16 also updates the module README.
+  Candidate-source quality is not
+  source certification or confirmatory economic evidence. At write time the
+  Drive basenames contained larger files than the r14 upload: the chapter
+  records both identities and re-derives the first inspection from prefixes
+  ending at the recorded r14 endpoints; original compressed-byte identity
+  is not claimed. Timing inversions, incomplete source agreement, capture
+  boundaries, operational qualifications and daily QA are explicit. Full
+  theory, source audit and empirical contract remain unfinished. Pytest from
+  the repo root: 66 passed, exit 0; direct test_regressions.py: 66 passed,
+  exit 0; feasibility verifier build_ledger: all gates passed, 56 claims,
+  serialization byte-identical to the existing ledger without rewriting it.
+  Astra is author and self-reviewer, not an independent auditor of this
+  revision. No implementation, Dune spend, outputs, commit or push authorized
+  by this document update; changes left uncommitted for operator review.
+
+- 2026-09-17 ? **QMS #80 r16: one task-7 report file**, operator-directed.
+  Removed the superseded wallet design with a staged deletion; its approved
+  394-line body remains at commit 2a38edef1a233b472dd9b111b7b329eb273becf6,
+  SHA-256 c120cd911df93259c25fcd926a8fa53eac5f161e40697a4d9d0be7582b4a1b0e.
+  The remaining report cites that historical path and pin without a dead link;
+  module navigation now points to it. Corrected the uncommitted r15 entry;
+  the dated QMS #78 historical entry remains unchanged. Pytest from the root:
+  66 passed, exit 0; feasibility verifier: all gates passed, 56 claims, ledger
+  serialization unchanged without rewriting the output. No commit or push.
+
+- 2026-10-05 — **QMS #81–#84: task-7 measurement contract APPROVED for
+  implementation; quality report under revision; no admission, no result.**
+  Frozen archive `C:\polybot_recorder\task7_archive\snapshot_2026-10-04\`
+  (SHA256SUMS self-pin c9f78461f92891a3f646a1945b623ff63b82faa281797106ee1ef2d7327df970;
+  22 v3 recorder files spanning 19 UTC dates 2026-09-16 → 2026-10-04 with
+  boundary partials, 20 sidecar files, 8 listed files excluded) verified by
+  Astra at #82. The single task-7 report gained §2.1 (binary illustration),
+  §2.2 (where GM falls short — rewritten as model-versus-observation
+  limitations after #82 found false attributions to the paper), §3.6a
+  (archive and measured session-boundary ledger; maturation check recorded
+  as unavailable), §3.8 (bounded-admission PLACEHOLDER — grants nothing),
+  §4 (E1-first measurement contract) and §5–§7. Astra #84 ruling: §4
+  APPROVED for implementation with four bindings (book eligibility = finite
+  non-boolean `0 <= bid < ask <= 1`; clock order, never file order, for every
+  elapsed-time and silence computation; unorderable stamps counted and
+  excluded per clock; era split at exactly 2026-09-20T00:00:00Z); §2.2
+  accepted; `task7_gm_measurement.py` and its synthetic fixtures may be
+  written. Approval grants NO source admission and authorizes NO empirical
+  result: E1 refuses to run unless the input manifest carries an operator-
+  granted admission block (§3.8). `task7_quality_report.py` (authorized at
+  #82(d)) was built and revised twice: #83 reproduced eight failures (all
+  repaired, counterexample fixtures added); #84 reproduced six more
+  (hard-link write path into the archive, expected-window denominator
+  derived from surviving rows, file-order silence, reap identity and
+  counter types, boolean normalization bypass, cross-source coverage
+  labels) — repair in progress. The two-day diagnostic run (Sep 17–18) is
+  byte-identical across independent runs; its outputs are uncertified and
+  do not constitute the bounded source audit. Pytest from the root: 102
+  passed, exit 0. No commit or push; all changes uncommitted for operator
+  review.
+
+- 2026-10-06 — **QMS #85–#90: task-7 implementation certified; full-archive QA and the first
+  E1 results computed (results review pending).** #85 REVISE (seven findings; A1 ruled: a
+  same-stamp book never hides an older reference). The operator then made Astra the builder
+  and a fresh Astra session the independent reviewer (Opus checks every pin, test and run):
+  #86 build (shared revision-free `task7_eligibility.py`; QA and E1 on one complete-window path;
+  engine-level admission guard), #87 independent REVISE (nine findings; core arithmetic matched
+  32,000 + 3,000 independent oracle checks), #88 repairs, #90 CERTIFY under the operator's rule that
+  only findings demonstrated on the real archive block. Source: the operator listed the frozen
+  archive as AUTHORITATIVE for task 7 in DATA_MAP.md on 2026-10-05 (no second sign-off; Astra #89).
+  Archive scan: 49/49 gzip files complete, zero malformed lines. Full-archive QA (22 v3 files, 19
+  UTC dates): 1,535,441 notifications, 1,752 windows, 15 excluded, 1,737 retained, 51/51 ledger
+  identities; recall on the eleven named 2026-09-19 windows 8/11 (three retained under the 60 s
+  rule, disclosed). `outputs/admission.json` generated mechanically (qms 90). E1 ran on the bound
+  population (4,542 s); its population ledger equals the QA ledger. Report §5/§6 written from the
+  outputs: the midpoint moves toward the reported trade at the first recorded book update in 161 of
+  163 strata (rule R), with sign consistency falling with the horizon; R and V agree within 0.09 ¢
+  from 2026-09-20. Descriptive only (§6). Pytest from the root: 252 passed. Nothing committed or
+  pushed; old outputs backed up outside the repo.
+
+- 2026-10-06 (later) — **QMS #91 results review BLOCKED the first E1 results; repaired and
+  re-issued under the operator's rule (no further full review round).** B1: binary floating-point
+  midpoints made exactly-zero revisions slightly positive (real example: quotes 0.39/0.44 then
+  0.41/0.42, both midpoint 0.415), changing 24 of the reviewer's 96 independently reconstructed
+  cells. Fix confined to `task7_gm_measurement.py` (revision and spread in exact decimal arithmetic
+  from the recorded quotes; the shared eligibility module is unchanged, so the population is
+  unchanged); five regression tests from the real quote pairs (four failed before the fix). The
+  full E1 rerun (4,600 s) matches the reviewer's exact values in all 96 cells on all eight
+  statistics; its population ledger again equals the QA ledger; across all 172,032 table rows no
+  count changed and 3,774 share_positive, 9 median, 10 q25, 5 mean and 4 mean_rev_over_spread
+  values changed. B2–B4: report §5/§6 rewritten from the repaired outputs — inclusive signed-median
+  census (127 of 163), no tick-size or move-size claim from signed medians, endpoint-loss causes
+  derived (ineligible books at short horizons, window end at 300 s), cross-horizon statements on
+  the `horizon_common` population, §4.4 timing wording. The superseded run is preserved at
+  `C:\polybot_recorder\task7_runs\e1_run1_superseded_2026-10-06`; the admission-bound report version is
+  preserved as `outputs/admission_bound_report_r6.md`. Pytest from the root: 257 passed. Nothing
+  committed or pushed.
+
+- 2026-10-06 — **Task-7 folder sorted into subfolders** (operator request). `markout/summary/`
+  holds the report and `E1_SUMMARY.md`; `markout/code/` holds the scripts by role (`shared/`,
+  `quality_check/`, `measurement/`, `presentation/`); `markout/tests/` holds the five test files
+  plus a `conftest.py`; `markout/outputs/` is split into `quality_check/`, `measurement/` and
+  `admission/`. Of 55 files, 48 are byte-identical; the seven edits are path-only (report paths and
+  §7 layout, one commented import-path line in the QA and E1 scripts, the test path setup, the
+  summary script's usage note). README and TASKS links updated. Pytest from the root: 257 passed;
+  both scripts start from their new folders; the summary regenerates byte-identically.
+
+- 2026-10-06 — **Task-7 paper written and reviewed (QMS #92).** At the operator's request the
+  results were written up as a paper focused on applying Glosten–Milgrom to the Polymarket data:
+  `markout/summary/TASK7_PAPER.md` (about 3,760 words, two figures in `summary/figures/` drawn by
+  `code/presentation/task7_paper_figures.py`, three tables). It derives four benchmarks from the
+  binary illustration, maps the model to the order book, reports results per benchmark, and lists
+  shortcomings. Astra's review blocked the first wording (numbers all passed): R/V agreement holds
+  only on matched populations; the belief revision is not the quoted-midpoint revision and the
+  normalized price shape is linear, not humped; permanence and a common price movement are not
+  identified; zero signed medians do not show unchanged midpoints; capture completeness and
+  maker-loss measurement were overstated. All 46 exact replacements were applied, the figures were
+  relabelled, Astra's number audit re-run passes, and the paper is linked from the outputs README and
+  the report's layout. Paper sha256 e5f5851eee1ccc4a…. Nothing committed or pushed.
+
 ## Current checkpoint
 
 Reported milestone (2026-08-04): everything up to Chapter 11 of Larry Harris's

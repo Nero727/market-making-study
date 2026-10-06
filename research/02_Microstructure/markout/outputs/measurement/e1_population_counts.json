@@ -1,0 +1,620 @@
+{
+ "identities": [
+  {
+   "closed": true,
+   "identity": "windows: n_windows = excluded_union + retained",
+   "lhs": 1752,
+   "rhs": 1752
+  },
+  {
+   "closed": true,
+   "identity": "R: archive = excluded_union + eligible",
+   "lhs": 1535441,
+   "rhs": 1535441
+  },
+  {
+   "closed": true,
+   "identity": "R: eligible = baseline_undefined + baseline_defined",
+   "lhs": 1505339,
+   "rhs": 1505339
+  },
+  {
+   "closed": true,
+   "identity": "R: baseline_undefined = sum by reason",
+   "lhs": 22313,
+   "rhs": 22313
+  },
+  {
+   "closed": true,
+   "identity": "R: archive = notifications",
+   "lhs": 1535441,
+   "rhs": 1535441
+  },
+  {
+   "closed": true,
+   "identity": "R clock_1: baseline_defined = h_undefined + h_defined",
+   "lhs": 1483026,
+   "rhs": 1483026
+  },
+  {
+   "closed": true,
+   "identity": "R clock_1: h_undefined = sum by reason",
+   "lhs": 8727,
+   "rhs": 8727
+  },
+  {
+   "closed": true,
+   "identity": "R clock_1: own = h_defined",
+   "lhs": 1474299,
+   "rhs": 1474299
+  },
+  {
+   "closed": true,
+   "identity": "R clock_10: baseline_defined = h_undefined + h_defined",
+   "lhs": 1483026,
+   "rhs": 1483026
+  },
+  {
+   "closed": true,
+   "identity": "R clock_10: h_undefined = sum by reason",
+   "lhs": 43287,
+   "rhs": 43287
+  },
+  {
+   "closed": true,
+   "identity": "R clock_10: own = h_defined",
+   "lhs": 1439739,
+   "rhs": 1439739
+  },
+  {
+   "closed": true,
+   "identity": "R clock_60: baseline_defined = h_undefined + h_defined",
+   "lhs": 1483026,
+   "rhs": 1483026
+  },
+  {
+   "closed": true,
+   "identity": "R clock_60: h_undefined = sum by reason",
+   "lhs": 214961,
+   "rhs": 214961
+  },
+  {
+   "closed": true,
+   "identity": "R clock_60: own = h_defined",
+   "lhs": 1268065,
+   "rhs": 1268065
+  },
+  {
+   "closed": true,
+   "identity": "R clock_300: baseline_defined = h_undefined + h_defined",
+   "lhs": 1483026,
+   "rhs": 1483026
+  },
+  {
+   "closed": true,
+   "identity": "R clock_300: h_undefined = sum by reason",
+   "lhs": 735508,
+   "rhs": 735508
+  },
+  {
+   "closed": true,
+   "identity": "R clock_300: own = h_defined",
+   "lhs": 747518,
+   "rhs": 747518
+  },
+  {
+   "closed": true,
+   "identity": "R event_1: baseline_defined = h_undefined + h_defined",
+   "lhs": 1483026,
+   "rhs": 1483026
+  },
+  {
+   "closed": true,
+   "identity": "R event_1: h_undefined = sum by reason",
+   "lhs": 4019,
+   "rhs": 4019
+  },
+  {
+   "closed": true,
+   "identity": "R event_1: own = h_defined",
+   "lhs": 1479007,
+   "rhs": 1479007
+  },
+  {
+   "closed": true,
+   "identity": "R event_5: baseline_defined = h_undefined + h_defined",
+   "lhs": 1483026,
+   "rhs": 1483026
+  },
+  {
+   "closed": true,
+   "identity": "R event_5: h_undefined = sum by reason",
+   "lhs": 7290,
+   "rhs": 7290
+  },
+  {
+   "closed": true,
+   "identity": "R event_5: own = h_defined",
+   "lhs": 1475736,
+   "rhs": 1475736
+  },
+  {
+   "closed": true,
+   "identity": "R event_20: baseline_defined = h_undefined + h_defined",
+   "lhs": 1483026,
+   "rhs": 1483026
+  },
+  {
+   "closed": true,
+   "identity": "R event_20: h_undefined = sum by reason",
+   "lhs": 14725,
+   "rhs": 14725
+  },
+  {
+   "closed": true,
+   "identity": "R event_20: own = h_defined",
+   "lhs": 1468301,
+   "rhs": 1468301
+  },
+  {
+   "closed": true,
+   "identity": "V: archive = excluded_union + eligible",
+   "lhs": 1535441,
+   "rhs": 1535441
+  },
+  {
+   "closed": true,
+   "identity": "V: eligible = baseline_undefined + baseline_defined",
+   "lhs": 1505336,
+   "rhs": 1505336
+  },
+  {
+   "closed": true,
+   "identity": "V: baseline_undefined = sum by reason",
+   "lhs": 22275,
+   "rhs": 22275
+  },
+  {
+   "closed": true,
+   "identity": "V: archive = notifications",
+   "lhs": 1535441,
+   "rhs": 1535441
+  },
+  {
+   "closed": true,
+   "identity": "V clock_1: baseline_defined = h_undefined + h_defined",
+   "lhs": 1483061,
+   "rhs": 1483061
+  },
+  {
+   "closed": true,
+   "identity": "V clock_1: h_undefined = sum by reason",
+   "lhs": 8819,
+   "rhs": 8819
+  },
+  {
+   "closed": true,
+   "identity": "V clock_1: own = h_defined",
+   "lhs": 1474242,
+   "rhs": 1474242
+  },
+  {
+   "closed": true,
+   "identity": "V clock_10: baseline_defined = h_undefined + h_defined",
+   "lhs": 1483061,
+   "rhs": 1483061
+  },
+  {
+   "closed": true,
+   "identity": "V clock_10: h_undefined = sum by reason",
+   "lhs": 44119,
+   "rhs": 44119
+  },
+  {
+   "closed": true,
+   "identity": "V clock_10: own = h_defined",
+   "lhs": 1438942,
+   "rhs": 1438942
+  },
+  {
+   "closed": true,
+   "identity": "V clock_60: baseline_defined = h_undefined + h_defined",
+   "lhs": 1483061,
+   "rhs": 1483061
+  },
+  {
+   "closed": true,
+   "identity": "V clock_60: h_undefined = sum by reason",
+   "lhs": 219527,
+   "rhs": 219527
+  },
+  {
+   "closed": true,
+   "identity": "V clock_60: own = h_defined",
+   "lhs": 1263534,
+   "rhs": 1263534
+  },
+  {
+   "closed": true,
+   "identity": "V clock_300: baseline_defined = h_undefined + h_defined",
+   "lhs": 1483061,
+   "rhs": 1483061
+  },
+  {
+   "closed": true,
+   "identity": "V clock_300: h_undefined = sum by reason",
+   "lhs": 750100,
+   "rhs": 750100
+  },
+  {
+   "closed": true,
+   "identity": "V clock_300: own = h_defined",
+   "lhs": 732961,
+   "rhs": 732961
+  },
+  {
+   "closed": true,
+   "identity": "V event_1: baseline_defined = h_undefined + h_defined",
+   "lhs": 1483061,
+   "rhs": 1483061
+  },
+  {
+   "closed": true,
+   "identity": "V event_1: h_undefined = sum by reason",
+   "lhs": 4076,
+   "rhs": 4076
+  },
+  {
+   "closed": true,
+   "identity": "V event_1: own = h_defined",
+   "lhs": 1478985,
+   "rhs": 1478985
+  },
+  {
+   "closed": true,
+   "identity": "V event_5: baseline_defined = h_undefined + h_defined",
+   "lhs": 1483061,
+   "rhs": 1483061
+  },
+  {
+   "closed": true,
+   "identity": "V event_5: h_undefined = sum by reason",
+   "lhs": 7516,
+   "rhs": 7516
+  },
+  {
+   "closed": true,
+   "identity": "V event_5: own = h_defined",
+   "lhs": 1475545,
+   "rhs": 1475545
+  },
+  {
+   "closed": true,
+   "identity": "V event_20: baseline_defined = h_undefined + h_defined",
+   "lhs": 1483061,
+   "rhs": 1483061
+  },
+  {
+   "closed": true,
+   "identity": "V event_20: h_undefined = sum by reason",
+   "lhs": 15127,
+   "rhs": 15127
+  },
+  {
+   "closed": true,
+   "identity": "V event_20: own = h_defined",
+   "lhs": 1467934,
+   "rhs": 1467934
+  }
+ ],
+ "rules": {
+  "R": {
+   "archive": 1535441,
+   "baseline_defined": 1483026,
+   "baseline_undefined": 22313,
+   "baseline_undefined_by_reason": {
+    "freshness": 11,
+    "ineligible_book": 22302,
+    "no_row": 0
+   },
+   "diagnostics": {
+    "baseline_ts_tie_notifications": 0,
+    "baseline_ts_tie_rows": 0,
+    "inversion_present_archive": {
+     "false": 1509974,
+     "true": 25467,
+     "undetermined": 0
+    },
+    "inversion_present_eligible": {
+     "false": 1480089,
+     "true": 25250,
+     "undetermined": 0
+    },
+    "leg_not_up_dn_eligible": 0,
+    "pre_window_reference": 6,
+    "retrospective": {
+     "false": 0,
+     "true": 0,
+     "undetermined": 0
+    },
+    "side_not_buy_sell_eligible": 0
+   },
+   "eligible": 1505339,
+   "excluded_union": 30102,
+   "flags": {
+    "cutover": 173,
+    "identity_conflict": 0,
+    "observation_silence": 446,
+    "outside_nominal": 26807,
+    "session_boundary": 3151,
+    "ts_missing": 0
+   },
+   "horizon_common": 744737,
+   "horizons": {
+    "clock_1": {
+     "h_defined": 1474299,
+     "h_undefined": 8727,
+     "h_undefined_by_reason": {
+      "beyond_window": 49,
+      "freshness": 0,
+      "ineligible_book": 8410,
+      "no_row": 268,
+      "path_gap": 0
+     },
+     "horizon_common": 744737,
+     "own": 1474299,
+     "rule_common": 1473872
+    },
+    "clock_10": {
+     "h_defined": 1439739,
+     "h_undefined": 43287,
+     "h_undefined_by_reason": {
+      "beyond_window": 1972,
+      "freshness": 168,
+      "ineligible_book": 39582,
+      "no_row": 0,
+      "path_gap": 1565
+     },
+     "horizon_common": 744737,
+     "own": 1439739,
+     "rule_common": 1437948
+    },
+    "clock_300": {
+     "h_defined": 747518,
+     "h_undefined": 735508,
+     "h_undefined_by_reason": {
+      "beyond_window": 589995,
+      "freshness": 128,
+      "ineligible_book": 121108,
+      "no_row": 0,
+      "path_gap": 24277
+     },
+     "horizon_common": 744737,
+     "own": 747518,
+     "rule_common": 727930
+    },
+    "clock_60": {
+     "h_defined": 1268065,
+     "h_undefined": 214961,
+     "h_undefined_by_reason": {
+      "beyond_window": 81704,
+      "freshness": 171,
+      "ineligible_book": 125444,
+      "no_row": 0,
+      "path_gap": 7642
+     },
+     "horizon_common": 744737,
+     "own": 1268065,
+     "rule_common": 1260546
+    },
+    "event_1": {
+     "h_defined": 1479007,
+     "h_undefined": 4019,
+     "h_undefined_by_reason": {
+      "beyond_window": 3,
+      "ineligible_book": 3987,
+      "no_row": 0,
+      "path_gap": 29
+     },
+     "horizon_common": 744737,
+     "own": 1479007,
+     "rule_common": 1478883
+    },
+    "event_20": {
+     "h_defined": 1468301,
+     "h_undefined": 14725,
+     "h_undefined_by_reason": {
+      "beyond_window": 202,
+      "ineligible_book": 13913,
+      "no_row": 2,
+      "path_gap": 608
+     },
+     "horizon_common": 744737,
+     "own": 1468301,
+     "rule_common": 1467580
+    },
+    "event_5": {
+     "h_defined": 1475736,
+     "h_undefined": 7290,
+     "h_undefined_by_reason": {
+      "beyond_window": 28,
+      "ineligible_book": 7094,
+      "no_row": 0,
+      "path_gap": 168
+     },
+     "horizon_common": 744737,
+     "own": 1475736,
+     "rule_common": 1475361
+    }
+   }
+  },
+  "V": {
+   "archive": 1535441,
+   "baseline_defined": 1483061,
+   "baseline_undefined": 22275,
+   "baseline_undefined_by_reason": {
+    "freshness": 4,
+    "ineligible_book": 22271,
+    "no_row": 0
+   },
+   "diagnostics": {
+    "baseline_ts_tie_notifications": 14703,
+    "baseline_ts_tie_rows": 14704,
+    "inversion_present_archive": {
+     "false": 1509974,
+     "true": 25467,
+     "undetermined": 0
+    },
+    "inversion_present_eligible": {
+     "false": 1480087,
+     "true": 25249,
+     "undetermined": 0
+    },
+    "leg_not_up_dn_eligible": 0,
+    "pre_window_reference": 4,
+    "retrospective": {
+     "false": 1480154,
+     "true": 2907,
+     "undetermined": 0
+    },
+    "side_not_buy_sell_eligible": 0
+   },
+   "eligible": 1505336,
+   "excluded_union": 30105,
+   "flags": {
+    "cutover": 173,
+    "identity_conflict": 0,
+    "observation_silence": 446,
+    "outside_nominal": 26810,
+    "session_boundary": 3151,
+    "ts_missing": 0
+   },
+   "horizon_common": 730222,
+   "horizons": {
+    "clock_1": {
+     "h_defined": 1474242,
+     "h_undefined": 8819,
+     "h_undefined_by_reason": {
+      "beyond_window": 45,
+      "freshness": 0,
+      "ineligible_book": 8444,
+      "no_row": 330,
+      "path_gap": 0
+     },
+     "horizon_common": 730222,
+     "own": 1474242,
+     "rule_common": 1473872
+    },
+    "clock_10": {
+     "h_defined": 1438942,
+     "h_undefined": 44119,
+     "h_undefined_by_reason": {
+      "beyond_window": 1965,
+      "freshness": 177,
+      "ineligible_book": 39671,
+      "no_row": 1,
+      "path_gap": 2305
+     },
+     "horizon_common": 730222,
+     "own": 1438942,
+     "rule_common": 1437948
+    },
+    "clock_300": {
+     "h_defined": 732961,
+     "h_undefined": 750100,
+     "h_undefined_by_reason": {
+      "beyond_window": 590013,
+      "freshness": 130,
+      "ineligible_book": 121109,
+      "no_row": 0,
+      "path_gap": 38848
+     },
+     "horizon_common": 730222,
+     "own": 732961,
+     "rule_common": 727930
+    },
+    "clock_60": {
+     "h_defined": 1263534,
+     "h_undefined": 219527,
+     "h_undefined_by_reason": {
+      "beyond_window": 81685,
+      "freshness": 179,
+      "ineligible_book": 125439,
+      "no_row": 0,
+      "path_gap": 12224
+     },
+     "horizon_common": 730222,
+     "own": 1263534,
+     "rule_common": 1260546
+    },
+    "event_1": {
+     "h_defined": 1478985,
+     "h_undefined": 4076,
+     "h_undefined_by_reason": {
+      "beyond_window": 2,
+      "ineligible_book": 4033,
+      "no_row": 0,
+      "path_gap": 41
+     },
+     "horizon_common": 730222,
+     "own": 1478985,
+     "rule_common": 1478883
+    },
+    "event_20": {
+     "h_defined": 1467934,
+     "h_undefined": 15127,
+     "h_undefined_by_reason": {
+      "beyond_window": 201,
+      "ineligible_book": 13960,
+      "no_row": 2,
+      "path_gap": 964
+     },
+     "horizon_common": 730222,
+     "own": 1467934,
+     "rule_common": 1467580
+    },
+    "event_5": {
+     "h_defined": 1475545,
+     "h_undefined": 7516,
+     "h_undefined_by_reason": {
+      "beyond_window": 28,
+      "ineligible_book": 7149,
+      "no_row": 0,
+      "path_gap": 339
+     },
+     "horizon_common": 730222,
+     "own": 1475545,
+     "rule_common": 1475361
+    }
+   }
+  }
+ },
+ "windows": {
+  "excluded_union": 15,
+  "flags": {
+   "cutover": 1,
+   "identity_conflict": 0,
+   "observation_silence": 10,
+   "session_boundary": 7
+  },
+  "flags_undetermined": {
+   "cutover": 0,
+   "identity_conflict": 0,
+   "observation_silence": 0,
+   "session_boundary": 0
+  },
+  "keepalive_anomaly_rows": 0,
+  "n_windows": 1752,
+  "notifications": 1535441,
+  "notifications_in_excluded_windows": 3417,
+  "retained": 1737,
+  "session_boundary_reasons": {
+   "interval_outside_session_span": 2,
+   "no_observations": 0,
+   "observations_split_across_sessions": 3,
+   "reap_duplicated": 0,
+   "reap_missing": 3,
+   "reap_unreconciled": 0
+  }
+ }
+}
