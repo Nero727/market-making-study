@@ -50,7 +50,7 @@ The mapping from GM to a Polymarket window is imperfect, and the gaps matter for
 | The asset value `V`, revealed at `T_0` | The token's payoff under its resolution rules | Window end, public revelation and confirmed settlement need not coincide; outcomes are not verified here |
 | The informed share `θ` | Unobserved | Cannot be estimated from these data |
 
-Two venue features complicate the illustration. About 90% of notifications are buys, unlike its assumed 50/50 uninformed flow; the cause of this imbalance is unestablished. UP and DN have complementary binary payoffs, so buying DN and selling UP have similar directional exposure but different transactions and inventory requirements. We retain all four side-and-token groups separately.
+Two venue features complicate the illustration. About 90% of notifications are buys, unlike its assumed 50/50 uninformed flow. An on-chain sample check found no side-label disagreements (Section 4), but the cause of this imbalance is unestablished. UP and DN have complementary binary payoffs, so buying DN and selling UP have similar directional exposure but different transactions and inventory requirements. We retain all four side-and-token groups separately.
 
 ## 4. Data
 
@@ -66,9 +66,12 @@ The frozen capture spans 2026-09-16 to 2026-10-04 and contains sampled order-boo
 | windows excluded / retained | 15 / 1,737 |
 | trade-notification receipt timestamp minus exchange timestamp | median 12 ms; 99th percentile 356 ms |
 | buy share of trade notifications | 89.6% |
+| sampled labels agreeing with the on-chain taker side | 2,050 / 2,050 |
 | transaction-group reconciliation of feed and trade API | 1,225,553 shared; 309,888 feed-only; 33,207 API-only |
 
 Fifteen windows were excluded before any result was computed, by rules fixed in advance: the window in which the recorder was upgraded, four windows affected by recorder restarts, two at the end of the recording, and eight in which the book went silent for more than 60 seconds. The timing diagnostic also differs by era: the notification-count-weighted daily share whose tape-preceding book has a later exchange timestamp is 8.1% before September 20 and 0.4% from that date. We report the two periods separately and treat the later one as the cleaner.
+
+Trade direction uses the venue-provided BUY/SELL label, interpreted here as the taker's side. The recorder preserves that label, and it agrees with Polymarket's trade API in all 1,225,111 unambiguous matched pairs. Because both feeds come from Polymarket, we also checked the label against the blockchain, where each notification's settlement transaction is recorded. We drew a simple random sample of 1,000 of the 1,535,441 notifications, a further 1,000 SELL-labelled notifications, and 50 of the 442 whose trade-API match is ambiguous. Two independently written decoders read each transaction's settlement events and agreed on all nine compared candidate fields in all 2,050 cases; one of them was run without access to the labels. Each of the 2,050 transactions contained exactly one settlement group for the notification's token, and its share amount equalled the notification's size exactly. The side of the taker order recorded on-chain agreed with the label in all 2,050 cases, and none was unresolved. Individual one-sided 95% upper confidence bounds on the mislabelled share are 0.30% overall, 0.33% for BUY labels (904 in the random sample) and 0.27% for SELL labels (1,096), using a binomial approximation for the captured frame; they do not bound errors in window-weighted midpoint revisions or individual result cells. In the random sample, 90.4% of notifications were buys on-chain (95% interval 88.4–92.1%), and 80.1% settled at least partly by minting a new token pair, which matches a buyer of one token with buyers of the other. This is consistent with, but does not establish, an explanation of the buy share. The check found no label disagreement in the sample and supports interpreting the recorded side as the contract-designated taker's side; it does not establish off-chain order-arrival priority or reveal trades missing from the capture.
 
 ## 5. Measurement
 
@@ -154,7 +157,7 @@ The results above are descriptive. They show quote movements consistent with GM;
 - *Many makers, not one dealer.* GM's quotes are one dealer's conditional expectations. Polymarket's best quotes come from whichever resting order is most aggressive, each with its own information, inventory and risk limits. There is no single belief whose revision we could observe.
 - *Inventory, risk and costs.* Real quotes can reflect inventory management, fees and rebates as well as information. An inventory explanation cannot be accepted or rejected from a ten-second comparison without inventory observations and a calibrated adjustment model.
 - *Size and order scheduling.* The illustration assumes unit arrivals and equally likely uninformed buys and sells. GM's general model is broader and permits multiple orders. We do not stratify notifications by size or identify parent orders.
-- *Paired tokens.* A trade in UP can be matched against a trade in DN through the exchange creating or redeeming a token pair, so who bears the adverse selection of a given trade is not observed.
+- *Paired tokens.* A trade in UP can be matched against a trade in DN through the exchange minting or merging a token pair, so who bears the adverse selection of a given trade is not observed. In the random on-chain sample of Section 4, 80.1% of notifications involved minting and 2.5% involved merging; either route could also include direct fills.
 
 **The measurement cannot isolate information.**
 
@@ -165,13 +168,13 @@ The results above are descriptive. They show quote movements consistent with GM;
 
 **The data have limits.**
 
-- *Notifications, not executions.* The unit is a message from Polymarket's live feed. Matched by transaction against Polymarket's trade API, 309,888 transaction groups appear only in the feed and 33,207 only in the API. Neither source certifies that every execution was captured.
+- *Notifications, not executions.* The unit is a message from Polymarket's live feed. Matched by transaction against Polymarket's trade API, 309,888 transaction groups appear only in the feed and 33,207 only in the API. Neither source certifies that every execution was captured. The on-chain check in Section 4 found no side-label disagreements in the sampled notifications; it does not establish the completeness of the capture.
 - *One snapshot, one period.* The capture spans 19 UTC dates with partial boundary dates, one asset and one market type. The trade API's finality per window is unestablished.
 - *Timing.* The book stream is throttled to about one update per 100 ms, so the next recorded update need not be the exchange's next change. Receipt and venue clocks can select different references; the pre-September-20 inversion diagnostic is 8.1%, and timestamp differences are not pure network-latency measurements.
 
 **The statistics are descriptive.**
 
-- *No uncertainty intervals.* Notifications share quote paths, and dependence may extend across windows. No uncertainty intervals are reported. Equal window weighting describes the average contributing window, rather than the average notification across the full sample. The positive-cell census is descriptive, not a significance test.
+- *No uncertainty intervals for midpoint revisions.* Notifications share quote paths, and dependence may extend across windows. The side-validation intervals in Section 4 do not quantify uncertainty in the midpoint-revision estimates. Equal window weighting describes the average contributing window, rather than the average notification across the full sample. The positive-cell census is descriptive, not a significance test.
 - *Many cells and an exploratory sample.* Seven horizons, four side-and-token groups, seven price bands, three time bands and two periods produce many comparisons. The measurement contract preceded E1 computation but followed data inspection, including the timing-era split. There is no untouched validation sample.
 - *Selection and normalization.* The common-horizon sample excludes the last five minutes and requires usable future quotes at every horizon. Such selection can depend on market conditions, so these averages need not represent all notifications. Revision-to-spread statistics average individual ratios and can be sensitive to narrow spreads.
 
@@ -194,4 +197,4 @@ Useful extensions are verified execution and settlement comparisons, controls fo
 
 ## Appendix: data and reproducibility
 
-The analysis reads only a frozen, hash-verified copy of the recorded capture, approved for this task by the study owner. The quality check, the measurement and the figures are produced by scripts in `../code/`, and all result tables are in `../outputs/` (see `../outputs/README.md`). The implementation was independently reviewed before the results were computed, and the results were independently re-derived for a sample of cells. The raw capture is not distributed with this paper; the archived inputs and their hashes are retained for reproducibility.
+The analysis reads only a frozen, hash-verified copy of the recorded capture, approved for this task by the study owner. The quality check, the measurement and the figures are produced by scripts in `../code/`, and all result tables are in `../outputs/` (see `../outputs/README.md`). The implementation was independently reviewed before the results were computed, and the results were independently re-derived for a sample of cells. The trade-side labels were checked against the blockchain for a random sample (Section 4; `../outputs/quality_check/side_chain_check/`). The raw capture is not distributed with this paper; the archived inputs and their hashes are retained for reproducibility.

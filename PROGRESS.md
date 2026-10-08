@@ -1840,6 +1840,29 @@ Last updated: 2026-09-10
   relabelled, Astra's number audit re-run passes, and the paper is linked from the outputs README and
   the report's layout. Paper sha256 e5f5851eee1ccc4a…. Nothing committed or pushed.
 
+- 2026-10-08 — **Task-7 trade-side labels checked on-chain: PASS (QMS #93–#95).** The operator
+  challenged two things after reading the paper. The 1,752 windows are correct: 96 back-to-back
+  15-minute windows per day over 18¼ days. The second was the 89.6% BUY share, whose labels had been
+  compared only with Polymarket's own trade API; chain data had been judged unnecessary on
+  2026-09-15. Astra agreed a sampled on-chain check with changes (QMS #93).
+  `code/quality_check/task7_side_chain_check.py` reproduces the QA census exactly: 1,535,441
+  notifications (1,376,101 BUY), every daily and side-by-token count, the trade-API status counts,
+  and one settlement hash per notification. Its samples were hash-rank simple random samples, seed
+  20261008, sealed before any chain data: R 1,000 random, S 1,000 SELL, D 50 ambiguous. It fetched
+  2,050 receipts from a public Polygon RPC with no failures; the exchange code equals July's. Opus's
+  decoder and Astra's independent, blind decoder (QMS #94) agree on every compared field. All 2,050
+  recorded labels agree with the on-chain taker side, none unresolved, with the size equal to
+  the terminal shares exactly. One-sided 95% bounds on the mislabelled share: 0.30% overall, 0.33%
+  BUY, 0.27% SELL. The chain BUY share in R is 90.4% (88.4–92.1%); 80.1% of R involved minting. The
+  check covers recorded notifications only, not capture completeness. Astra's result review
+  (QMS #95) re-derived every number and approved with 12 exact wording edits, all applied (paper
+  §4 and shortcomings, report §3.5a, outputs README). Outputs are in
+  `outputs/quality_check/side_chain_check/`; the receipts are outside git under
+  `C:\polybot_recorder\task7_runs\`. DATA_MAP gained a narrow entry, and the admission-bound DATA_MAP
+  version is preserved there for E1 re-runs. A task-1 test shadows the stdlib `struct` module in
+  root pytest runs; it is guarded in the task-7 `conftest.py` and task 1 is not edited. Pytest from
+  the root: 274 passed.
+
 ## Current checkpoint
 
 Reported milestone (2026-08-04): everything up to Chapter 11 of Larry Harris's

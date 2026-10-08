@@ -1,0 +1,61 @@
+{
+ "address": "0xe111180000d2663c0091e4f400237545b87b996b",
+ "generated_utc": "2026-10-08T08:19:22.666944Z",
+ "july_reference": "RECEIPT_ROLE_DECODER_2026-07-20.md: v2_exchange code keccak 0xa08da89bbac2063d... (21037 B)",
+ "queries": [
+  {
+   "block": "0x598d1d2",
+   "error": {
+    "error": {
+     "code": -32000,
+     "message": "historical state a59c92cca8273630c472b10203b614db7bc356c847761c64d48d0540f3bc8abe is not available"
+    },
+    "id": 1,
+    "jsonrpc": "2.0"
+   },
+   "label": "first_sampled_block",
+   "provider": "https://polygon-bor-rpc.publicnode.com"
+  },
+  {
+   "block": "0x5a8d33a",
+   "error": {
+    "error": {
+     "code": -32000,
+     "message": "historical state 2dfce8526c1fc84434e9e157f0b31875e240d2c7c4c01eb95baa2539f6b4c155 is not available"
+    },
+    "id": 1,
+    "jsonrpc": "2.0"
+   },
+   "label": "last_sampled_block",
+   "provider": "https://polygon-bor-rpc.publicnode.com"
+  },
+  {
+   "block": "latest",
+   "bytes": 21037,
+   "keccak": "0xa08da89bbac2063dfa6a705e70314d218d40fb2b2a6405442297c241fcd58401",
+   "label": "latest",
+   "provider": "https://polygon-bor-rpc.publicnode.com"
+  },
+  {
+   "block": "0x598d1d2",
+   "bytes": 21037,
+   "keccak": "0xa08da89bbac2063dfa6a705e70314d218d40fb2b2a6405442297c241fcd58401",
+   "label": "first_sampled_block",
+   "provider": "https://polygon.drpc.org"
+  },
+  {
+   "block": "0x5a8d33a",
+   "bytes": 21037,
+   "keccak": "0xa08da89bbac2063dfa6a705e70314d218d40fb2b2a6405442297c241fcd58401",
+   "label": "last_sampled_block",
+   "provider": "https://polygon.drpc.org"
+  },
+  {
+   "block": "latest",
+   "bytes": 21037,
+   "keccak": "0xa08da89bbac2063dfa6a705e70314d218d40fb2b2a6405442297c241fcd58401",
+   "label": "latest",
+   "provider": "https://polygon.drpc.org"
+  }
+ ]
+}

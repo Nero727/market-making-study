@@ -1,0 +1,819 @@
+{
+ "R": {
+  "chain_buy_confidence_envelope": [
+   0.8841648792420682,
+   0.9207430999016033
+  ],
+  "chain_buy_identification_range": [
+   0.904,
+   0.904
+  ],
+  "chain_buy_resolved_only": {
+   "denominator": 1000,
+   "share": 0.904,
+   "wilson95": [
+    0.8841648792420682,
+    0.9207430999016033
+   ]
+  },
+  "chain_buy_wilson95_if_all_resolved": [
+   0.8841648792420682,
+   0.9207430999016033
+  ],
+  "note": "the interval is an approximate sampling interval for the captured notification frame (sampling without replacement from a finite archive); comparison with the frame's 89.6% is descriptive",
+  "paired_ws_vs_chain": {
+   "BUY|BUY": 904,
+   "SELL|SELL": 96
+  },
+  "ws_buy_share": 0.904,
+  "ws_buy_wilson95": [
+   0.8841648792420682,
+   0.9207430999016033
+  ]
+ },
+ "breakdowns": {
+  "D": {
+   "era_venue": {
+    "from_0920": {
+     "AGREE": 50,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 50,
+     "selected": 50,
+     "unresolved_reasons": {}
+    }
+   },
+   "file_date": {
+    "20260925": {
+     "AGREE": 4,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 4,
+     "selected": 4,
+     "unresolved_reasons": {}
+    },
+    "20261001": {
+     "AGREE": 46,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 46,
+     "selected": 46,
+     "unresolved_reasons": {}
+    }
+   },
+   "join": {
+    "single_candidate": {
+     "AGREE": 50,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 50,
+     "selected": 50,
+     "unresolved_reasons": {}
+    }
+   },
+   "leg": {
+    "DN": {
+     "AGREE": 20,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 20,
+     "selected": 20,
+     "unresolved_reasons": {}
+    },
+    "UP": {
+     "AGREE": 30,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 30,
+     "selected": 30,
+     "unresolved_reasons": {}
+    }
+   },
+   "route": {
+    "DIRECT_ONLY": 24,
+    "MERGE_CONTAINING": 6,
+    "MINT_CONTAINING": 20
+   },
+   "sidecar_status": {
+    "ambiguous": {
+     "AGREE": 50,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 50,
+     "selected": 50,
+     "unresolved_reasons": {}
+    }
+   },
+   "trade_price_band": {
+    "[0.05,0.20)": {
+     "AGREE": 14,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 14,
+     "selected": 14,
+     "unresolved_reasons": {}
+    },
+    "[0.20,0.40)": {
+     "AGREE": 10,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 10,
+     "selected": 10,
+     "unresolved_reasons": {}
+    },
+    "[0.40,0.60)": {
+     "AGREE": 10,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 10,
+     "selected": 10,
+     "unresolved_reasons": {}
+    },
+    "[0.60,0.80)": {
+     "AGREE": 3,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 3,
+     "selected": 3,
+     "unresolved_reasons": {}
+    },
+    "[0.80,0.95)": {
+     "AGREE": 13,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 13,
+     "selected": 13,
+     "unresolved_reasons": {}
+    }
+   },
+   "ws_side": {
+    "BUY": {
+     "AGREE": 25,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 25,
+     "selected": 25,
+     "unresolved_reasons": {}
+    },
+    "SELL": {
+     "AGREE": 25,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 25,
+     "selected": 25,
+     "unresolved_reasons": {}
+    }
+   }
+  },
+  "R": {
+   "era_venue": {
+    "from_0920": {
+     "AGREE": 834,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 834,
+     "selected": 834,
+     "unresolved_reasons": {}
+    },
+    "pre_0920": {
+     "AGREE": 166,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 166,
+     "selected": 166,
+     "unresolved_reasons": {}
+    }
+   },
+   "file_date": {
+    "20260916": {
+     "AGREE": 26,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 26,
+     "selected": 26,
+     "unresolved_reasons": {}
+    },
+    "20260917": {
+     "AGREE": 42,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 42,
+     "selected": 42,
+     "unresolved_reasons": {}
+    },
+    "20260918": {
+     "AGREE": 52,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 52,
+     "selected": 52,
+     "unresolved_reasons": {}
+    },
+    "20260919": {
+     "AGREE": 46,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 46,
+     "selected": 46,
+     "unresolved_reasons": {}
+    },
+    "20260920": {
+     "AGREE": 42,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 42,
+     "selected": 42,
+     "unresolved_reasons": {}
+    },
+    "20260921": {
+     "AGREE": 50,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 50,
+     "selected": 50,
+     "unresolved_reasons": {}
+    },
+    "20260922": {
+     "AGREE": 53,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 53,
+     "selected": 53,
+     "unresolved_reasons": {}
+    },
+    "20260923": {
+     "AGREE": 58,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 58,
+     "selected": 58,
+     "unresolved_reasons": {}
+    },
+    "20260924": {
+     "AGREE": 46,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 46,
+     "selected": 46,
+     "unresolved_reasons": {}
+    },
+    "20260925": {
+     "AGREE": 45,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 45,
+     "selected": 45,
+     "unresolved_reasons": {}
+    },
+    "20260926": {
+     "AGREE": 69,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 69,
+     "selected": 69,
+     "unresolved_reasons": {}
+    },
+    "20260927": {
+     "AGREE": 67,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 67,
+     "selected": 67,
+     "unresolved_reasons": {}
+    },
+    "20260928": {
+     "AGREE": 44,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 44,
+     "selected": 44,
+     "unresolved_reasons": {}
+    },
+    "20260929": {
+     "AGREE": 39,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 39,
+     "selected": 39,
+     "unresolved_reasons": {}
+    },
+    "20260930": {
+     "AGREE": 47,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 47,
+     "selected": 47,
+     "unresolved_reasons": {}
+    },
+    "20261001": {
+     "AGREE": 63,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 63,
+     "selected": 63,
+     "unresolved_reasons": {}
+    },
+    "20261002": {
+     "AGREE": 74,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 74,
+     "selected": 74,
+     "unresolved_reasons": {}
+    },
+    "20261003": {
+     "AGREE": 87,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 87,
+     "selected": 87,
+     "unresolved_reasons": {}
+    },
+    "20261004": {
+     "AGREE": 50,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 50,
+     "selected": 50,
+     "unresolved_reasons": {}
+    }
+   },
+   "join": {
+    "single_candidate": {
+     "AGREE": 1000,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 1000,
+     "selected": 1000,
+     "unresolved_reasons": {}
+    }
+   },
+   "leg": {
+    "DN": {
+     "AGREE": 480,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 480,
+     "selected": 480,
+     "unresolved_reasons": {}
+    },
+    "UP": {
+     "AGREE": 520,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 520,
+     "selected": 520,
+     "unresolved_reasons": {}
+    }
+   },
+   "route": {
+    "DIRECT_ONLY": 174,
+    "MERGE_CONTAINING": 25,
+    "MINT_CONTAINING": 801
+   },
+   "sidecar_status": {
+    "shared_1to1": {
+     "AGREE": 783,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 783,
+     "selected": 783,
+     "unresolved_reasons": {}
+    },
+    "ws_only": {
+     "AGREE": 217,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 217,
+     "selected": 217,
+     "unresolved_reasons": {}
+    }
+   },
+   "trade_price_band": {
+    "[0.00,0.05)": {
+     "AGREE": 26,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 26,
+     "selected": 26,
+     "unresolved_reasons": {}
+    },
+    "[0.05,0.20)": {
+     "AGREE": 91,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 91,
+     "selected": 91,
+     "unresolved_reasons": {}
+    },
+    "[0.20,0.40)": {
+     "AGREE": 182,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 182,
+     "selected": 182,
+     "unresolved_reasons": {}
+    },
+    "[0.40,0.60)": {
+     "AGREE": 249,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 249,
+     "selected": 249,
+     "unresolved_reasons": {}
+    },
+    "[0.60,0.80)": {
+     "AGREE": 220,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 220,
+     "selected": 220,
+     "unresolved_reasons": {}
+    },
+    "[0.80,0.95)": {
+     "AGREE": 130,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 130,
+     "selected": 130,
+     "unresolved_reasons": {}
+    },
+    "[0.95,1.00]": {
+     "AGREE": 102,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 102,
+     "selected": 102,
+     "unresolved_reasons": {}
+    }
+   },
+   "ws_side": {
+    "BUY": {
+     "AGREE": 904,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 904,
+     "selected": 904,
+     "unresolved_reasons": {}
+    },
+    "SELL": {
+     "AGREE": 96,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 96,
+     "selected": 96,
+     "unresolved_reasons": {}
+    }
+   }
+  },
+  "S": {
+   "era_venue": {
+    "from_0920": {
+     "AGREE": 837,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 837,
+     "selected": 837,
+     "unresolved_reasons": {}
+    },
+    "pre_0920": {
+     "AGREE": 163,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 163,
+     "selected": 163,
+     "unresolved_reasons": {}
+    }
+   },
+   "file_date": {
+    "20260916": {
+     "AGREE": 32,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 32,
+     "selected": 32,
+     "unresolved_reasons": {}
+    },
+    "20260917": {
+     "AGREE": 51,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 51,
+     "selected": 51,
+     "unresolved_reasons": {}
+    },
+    "20260918": {
+     "AGREE": 45,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 45,
+     "selected": 45,
+     "unresolved_reasons": {}
+    },
+    "20260919": {
+     "AGREE": 35,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 35,
+     "selected": 35,
+     "unresolved_reasons": {}
+    },
+    "20260920": {
+     "AGREE": 49,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 49,
+     "selected": 49,
+     "unresolved_reasons": {}
+    },
+    "20260921": {
+     "AGREE": 56,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 56,
+     "selected": 56,
+     "unresolved_reasons": {}
+    },
+    "20260922": {
+     "AGREE": 72,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 72,
+     "selected": 72,
+     "unresolved_reasons": {}
+    },
+    "20260923": {
+     "AGREE": 59,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 59,
+     "selected": 59,
+     "unresolved_reasons": {}
+    },
+    "20260924": {
+     "AGREE": 72,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 72,
+     "selected": 72,
+     "unresolved_reasons": {}
+    },
+    "20260925": {
+     "AGREE": 44,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 44,
+     "selected": 44,
+     "unresolved_reasons": {}
+    },
+    "20260926": {
+     "AGREE": 44,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 44,
+     "selected": 44,
+     "unresolved_reasons": {}
+    },
+    "20260927": {
+     "AGREE": 52,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 52,
+     "selected": 52,
+     "unresolved_reasons": {}
+    },
+    "20260928": {
+     "AGREE": 55,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 55,
+     "selected": 55,
+     "unresolved_reasons": {}
+    },
+    "20260929": {
+     "AGREE": 61,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 61,
+     "selected": 61,
+     "unresolved_reasons": {}
+    },
+    "20260930": {
+     "AGREE": 51,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 51,
+     "selected": 51,
+     "unresolved_reasons": {}
+    },
+    "20261001": {
+     "AGREE": 62,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 62,
+     "selected": 62,
+     "unresolved_reasons": {}
+    },
+    "20261002": {
+     "AGREE": 56,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 56,
+     "selected": 56,
+     "unresolved_reasons": {}
+    },
+    "20261003": {
+     "AGREE": 68,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 68,
+     "selected": 68,
+     "unresolved_reasons": {}
+    },
+    "20261004": {
+     "AGREE": 36,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 36,
+     "selected": 36,
+     "unresolved_reasons": {}
+    }
+   },
+   "join": {
+    "single_candidate": {
+     "AGREE": 1000,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 1000,
+     "selected": 1000,
+     "unresolved_reasons": {}
+    }
+   },
+   "leg": {
+    "DN": {
+     "AGREE": 428,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 428,
+     "selected": 428,
+     "unresolved_reasons": {}
+    },
+    "UP": {
+     "AGREE": 572,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 572,
+     "selected": 572,
+     "unresolved_reasons": {}
+    }
+   },
+   "route": {
+    "DIRECT_ONLY": 731,
+    "MERGE_CONTAINING": 269
+   },
+   "sidecar_status": {
+    "shared_1to1": {
+     "AGREE": 769,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 769,
+     "selected": 769,
+     "unresolved_reasons": {}
+    },
+    "ws_only": {
+     "AGREE": 231,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 231,
+     "selected": 231,
+     "unresolved_reasons": {}
+    }
+   },
+   "trade_price_band": {
+    "[0.00,0.05)": {
+     "AGREE": 45,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 45,
+     "selected": 45,
+     "unresolved_reasons": {}
+    },
+    "[0.05,0.20)": {
+     "AGREE": 140,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 140,
+     "selected": 140,
+     "unresolved_reasons": {}
+    },
+    "[0.20,0.40)": {
+     "AGREE": 183,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 183,
+     "selected": 183,
+     "unresolved_reasons": {}
+    },
+    "[0.40,0.60)": {
+     "AGREE": 194,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 194,
+     "selected": 194,
+     "unresolved_reasons": {}
+    },
+    "[0.60,0.80)": {
+     "AGREE": 177,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 177,
+     "selected": 177,
+     "unresolved_reasons": {}
+    },
+    "[0.80,0.95)": {
+     "AGREE": 125,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 125,
+     "selected": 125,
+     "unresolved_reasons": {}
+    },
+    "[0.95,1.00]": {
+     "AGREE": 136,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 136,
+     "selected": 136,
+     "unresolved_reasons": {}
+    }
+   },
+   "ws_side": {
+    "SELL": {
+     "AGREE": 1000,
+     "DISAGREE": 0,
+     "UNRESOLVED": 0,
+     "resolved": 1000,
+     "selected": 1000,
+     "unresolved_reasons": {}
+    }
+   }
+  }
+ },
+ "by_sample": {
+  "D": {
+   "AGREE": 50,
+   "DISAGREE": 0,
+   "UNRESOLVED": 0,
+   "resolved": 50,
+   "selected": 50,
+   "unresolved_reasons": {}
+  },
+  "R": {
+   "AGREE": 1000,
+   "DISAGREE": 0,
+   "UNRESOLVED": 0,
+   "resolved": 1000,
+   "selected": 1000,
+   "unresolved_reasons": {}
+  },
+  "S": {
+   "AGREE": 1000,
+   "DISAGREE": 0,
+   "UNRESOLVED": 0,
+   "resolved": 1000,
+   "selected": 1000,
+   "unresolved_reasons": {}
+  }
+ },
+ "census_sha256": "ce073834f84fff42712c76761b7c05b3783d62193a82137ffacabfa11af76055",
+ "decoder_comparison_sha256": "9abebd1aafb763dd0d036d441cf2170b2f73b277b77c86bf5987794ea36f0d5f",
+ "decoders_agree": true,
+ "error_bounds_one_sided_95": {
+  "BUY_labelled_from_R": {
+   "disagree": 0,
+   "n_selected": 904,
+   "unresolved": 0,
+   "upper95_resolved_only": 0.003308378350306156,
+   "upper95_unresolved_as_errors": 0.003308378350306156
+  },
+  "SELL_labelled_from_R_and_S": {
+   "disagree": 0,
+   "n_selected": 1096,
+   "unresolved": 0,
+   "upper95_resolved_only": 0.002729600214646929,
+   "upper95_unresolved_as_errors": 0.002729600214646929
+  },
+  "note": "individual one-sided 95% Clopper-Pearson bounds for notification proportions; binomial approximation to sampling without replacement; D excluded; not bounds on window-weighted E1 means",
+  "overall_from_R": {
+   "disagree": 0,
+   "n_selected": 1000,
+   "unresolved": 0,
+   "upper95_resolved_only": 0.002991249545095295,
+   "upper95_unresolved_as_errors": 0.002991249545095295
+  }
+ },
+ "generated_utc": "2026-10-08T08:38:39.112961Z",
+ "script_sha256": "d3cda6a6691dd3563b17640e2943cac76edebfbd68c41b4f808c1f85bac52fff",
+ "verdict": "PASS",
+ "verdict_rule": "PASS: decoders agree, zero DISAGREE in R, S and D, UNRESOLVED <= 10 in each of R and S; FAIL: any confirmed DISAGREE; INCONCLUSIVE otherwise (QMS #93 section 6)"
+}

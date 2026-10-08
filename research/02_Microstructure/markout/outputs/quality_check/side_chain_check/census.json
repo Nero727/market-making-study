@@ -1,0 +1,486 @@
+{
+ "blind_cases_path": "C:\\polybot_recorder\\task7_runs\\side_chain_check_2026-10-08\\blind_packet\\cases.json",
+ "blind_cases_sha256": "b3d79f62d412327e0f58b5298bca2eaa15051a6a31f762eec5ec862e52532565",
+ "census": {
+  "BUY": 1376101,
+  "BUY_DN": 662272,
+  "BUY_UP": 713829,
+  "N": 1535441,
+  "SELL": 159340,
+  "SELL_DN": 67484,
+  "SELL_UP": 91856
+ },
+ "census_daily": {
+  "20260916": {
+   "BUY": 30997,
+   "BUY_DN": 15032,
+   "BUY_UP": 15965,
+   "N": 35727,
+   "SELL": 4730,
+   "SELL_DN": 1861,
+   "SELL_UP": 2869
+  },
+  "20260917": {
+   "BUY": 55757,
+   "BUY_DN": 27481,
+   "BUY_UP": 28276,
+   "N": 63440,
+   "SELL": 7683,
+   "SELL_DN": 3214,
+   "SELL_UP": 4469
+  },
+  "20260918": {
+   "BUY": 75678,
+   "BUY_DN": 34458,
+   "BUY_UP": 41220,
+   "N": 85979,
+   "SELL": 10301,
+   "SELL_DN": 4124,
+   "SELL_UP": 6177
+  },
+  "20260919": {
+   "BUY": 59018,
+   "BUY_DN": 27985,
+   "BUY_UP": 31033,
+   "N": 66729,
+   "SELL": 7711,
+   "SELL_DN": 2860,
+   "SELL_UP": 4851
+  },
+  "20260920": {
+   "BUY": 62808,
+   "BUY_DN": 30147,
+   "BUY_UP": 32661,
+   "N": 70741,
+   "SELL": 7933,
+   "SELL_DN": 3399,
+   "SELL_UP": 4534
+  },
+  "20260921": {
+   "BUY": 64684,
+   "BUY_DN": 29814,
+   "BUY_UP": 34870,
+   "N": 73772,
+   "SELL": 9088,
+   "SELL_DN": 3873,
+   "SELL_UP": 5215
+  },
+  "20260922": {
+   "BUY": 69778,
+   "BUY_DN": 33980,
+   "BUY_UP": 35798,
+   "N": 79924,
+   "SELL": 10146,
+   "SELL_DN": 4035,
+   "SELL_UP": 6111
+  },
+  "20260923": {
+   "BUY": 64737,
+   "BUY_DN": 31818,
+   "BUY_UP": 32919,
+   "N": 73769,
+   "SELL": 9032,
+   "SELL_DN": 3617,
+   "SELL_UP": 5415
+  },
+  "20260924": {
+   "BUY": 67209,
+   "BUY_DN": 32160,
+   "BUY_UP": 35049,
+   "N": 77383,
+   "SELL": 10174,
+   "SELL_DN": 4037,
+   "SELL_UP": 6137
+  },
+  "20260925": {
+   "BUY": 61465,
+   "BUY_DN": 29048,
+   "BUY_UP": 32417,
+   "N": 69589,
+   "SELL": 8124,
+   "SELL_DN": 3282,
+   "SELL_UP": 4842
+  },
+  "20260926": {
+   "BUY": 98936,
+   "BUY_DN": 47219,
+   "BUY_UP": 51717,
+   "N": 106447,
+   "SELL": 7511,
+   "SELL_DN": 3236,
+   "SELL_UP": 4275
+  },
+  "20260927": {
+   "BUY": 118446,
+   "BUY_DN": 56376,
+   "BUY_UP": 62070,
+   "N": 126810,
+   "SELL": 8364,
+   "SELL_DN": 3556,
+   "SELL_UP": 4808
+  },
+  "20260928": {
+   "BUY": 62535,
+   "BUY_DN": 30573,
+   "BUY_UP": 31962,
+   "N": 71117,
+   "SELL": 8582,
+   "SELL_DN": 3892,
+   "SELL_UP": 4690
+  },
+  "20260929": {
+   "BUY": 63807,
+   "BUY_DN": 30700,
+   "BUY_UP": 33107,
+   "N": 72102,
+   "SELL": 8295,
+   "SELL_DN": 3715,
+   "SELL_UP": 4580
+  },
+  "20260930": {
+   "BUY": 72694,
+   "BUY_DN": 35481,
+   "BUY_UP": 37213,
+   "N": 81433,
+   "SELL": 8739,
+   "SELL_DN": 3815,
+   "SELL_UP": 4924
+  },
+  "20261001": {
+   "BUY": 77471,
+   "BUY_DN": 34051,
+   "BUY_UP": 43420,
+   "N": 86199,
+   "SELL": 8728,
+   "SELL_DN": 3931,
+   "SELL_UP": 4797
+  },
+  "20261002": {
+   "BUY": 95676,
+   "BUY_DN": 48586,
+   "BUY_UP": 47090,
+   "N": 105189,
+   "SELL": 9513,
+   "SELL_DN": 4621,
+   "SELL_UP": 4892
+  },
+  "20261003": {
+   "BUY": 110271,
+   "BUY_DN": 54277,
+   "BUY_UP": 55994,
+   "N": 119556,
+   "SELL": 9285,
+   "SELL_DN": 3891,
+   "SELL_UP": 5394
+  },
+  "20261004": {
+   "BUY": 64134,
+   "BUY_DN": 33086,
+   "BUY_UP": 31048,
+   "N": 69535,
+   "SELL": 5401,
+   "SELL_DN": 2525,
+   "SELL_UP": 2876
+  }
+ },
+ "census_reproduces_qa": true,
+ "generated_utc": "2026-10-08T07:40:53.518127Z",
+ "hash_multiplicity": {
+  "distinct_hashes": 1535441,
+  "hashes_with_more_than_one_row": 0,
+  "max_rows_per_hash": 1
+ },
+ "normalisation_differences": {},
+ "pins": {
+  "SHA256SUMS_canonical": "c9f78461f92891a3f646a1945b623ff63b82faa281797106ee1ef2d7327df970",
+  "files_verified_raw_sha256": [
+   {
+    "class": "v3_recorder",
+    "date": "20260916",
+    "name": "recorder_1789555227_20260916.jsonl.gz",
+    "sha256": "9607b1a35cb33e4c9accca26d8f0826e5d98db7c501d6ede4ef49a5b333681de"
+   },
+   {
+    "class": "v3_recorder",
+    "date": "20260917",
+    "name": "recorder_1789555227_20260917.jsonl.gz",
+    "sha256": "8a28540c4f0960ad2c8fd465a9533d2acd24d37d3a2720d49b3bedc313a08777"
+   },
+   {
+    "class": "v3_recorder",
+    "date": "20260918",
+    "name": "recorder_1789555227_20260918.jsonl.gz",
+    "sha256": "d2d33cabd4f220f99dba74c378f492d28fb09bcc2b0900d144192b78edd6c57a"
+   },
+   {
+    "class": "v3_recorder",
+    "date": "20260919",
+    "name": "recorder_1789555227_20260919.jsonl.gz",
+    "sha256": "cc06218740474fba4e9368e93a3248d31a39bcc9b36b9b2acccc7a45a5e8e8bc"
+   },
+   {
+    "class": "v3_recorder",
+    "date": "20260920",
+    "name": "recorder_1789555227_20260920.jsonl.gz",
+    "sha256": "1f2f752d92c345a1fd79f807835e627eadc42c4dda6c6d075989a38f5ea11698"
+   },
+   {
+    "class": "v3_recorder",
+    "date": "20260921",
+    "name": "recorder_1789555227_20260921.jsonl.gz",
+    "sha256": "771d95d79f0ebba2d09aa98edabfc9114c7114430f76129ab16832fb39443235"
+   },
+   {
+    "class": "v3_recorder",
+    "date": "20260922",
+    "name": "recorder_1789555227_20260922.jsonl.gz",
+    "sha256": "cf10d911a7349e2a2977b652d65b63811d7bc4f87874369b0d05c1d1a2ce3fc9"
+   },
+   {
+    "class": "v3_recorder",
+    "date": "20260923",
+    "name": "recorder_1789555227_20260923.jsonl.gz",
+    "sha256": "906bc57020cc02e1f6f919e580f53391c143d66eb6dafe456a81e73766f03fa1"
+   },
+   {
+    "class": "v3_recorder",
+    "date": "20260923",
+    "name": "recorder_1790145009_20260923.jsonl.gz",
+    "sha256": "7bae22a9d7c1f6c6bd865cb3f402b7dc206388f100869def02d1c42e3e27b362"
+   },
+   {
+    "class": "v3_recorder",
+    "date": "20260924",
+    "name": "recorder_1790145009_20260924.jsonl.gz",
+    "sha256": "2e9da308247fb05cd9841b4df365ee22e6f533ed5ed73e27181de3dafdcf7f8f"
+   },
+   {
+    "class": "v3_recorder",
+    "date": "20260925",
+    "name": "recorder_1790145009_20260925.jsonl.gz",
+    "sha256": "5471c40c7d8bea3889106621936de421816956583d8c24a81b30181b075162eb"
+   },
+   {
+    "class": "v3_recorder",
+    "date": "20260925",
+    "name": "recorder_1790317101_20260925.jsonl.gz",
+    "sha256": "595d3228fc4acc1cd253e1eeb92aea7366c9cce14d707ff1d3963b427f2671db"
+   },
+   {
+    "class": "v3_recorder",
+    "date": "20260926",
+    "name": "recorder_1790317101_20260926.jsonl.gz",
+    "sha256": "170b42e1d9df4aa52350965ca5ca83acd11afe0f72e2ebf585d9629b6732f9ab"
+   },
+   {
+    "class": "v3_recorder",
+    "date": "20260927",
+    "name": "recorder_1790317101_20260927.jsonl.gz",
+    "sha256": "468b69a408f76d8576e7f5d08a0f5144d7d9168e98bada043547f4f66fde49ff"
+   },
+   {
+    "class": "v3_recorder",
+    "date": "20260928",
+    "name": "recorder_1790317101_20260928.jsonl.gz",
+    "sha256": "e9be808a6074b1a6e31b4b76a7617f26df9ef2036e5eb5ee6f5f5cf6c28e9c0a"
+   },
+   {
+    "class": "v3_recorder",
+    "date": "20260929",
+    "name": "recorder_1790317101_20260929.jsonl.gz",
+    "sha256": "66bc8889142ae8cc9ba0f15a6c5e4aa5b52f8d8db5b5c8960a4e845d16a24d64"
+   },
+   {
+    "class": "v3_recorder",
+    "date": "20260930",
+    "name": "recorder_1790317101_20260930.jsonl.gz",
+    "sha256": "65cb07e41abd84cebf08f49b203139b163b8b8961e2809e29d38156cb39ae131"
+   },
+   {
+    "class": "v3_recorder",
+    "date": "20261001",
+    "name": "recorder_1790317101_20261001.jsonl.gz",
+    "sha256": "f6e04bbb7c4041bb75ad6d578194312e1dabea5f3f8df325d40dc03adb9a8c8b"
+   },
+   {
+    "class": "v3_recorder",
+    "date": "20261001",
+    "name": "recorder_1790836080_20261001.jsonl.gz",
+    "sha256": "818d1855f4344dda5d8b5e32f091858d13fb61ab27212eb4113c3f30c7a3d411"
+   },
+   {
+    "class": "v3_recorder",
+    "date": "20261002",
+    "name": "recorder_1790836080_20261002.jsonl.gz",
+    "sha256": "8853929af7cfca4011d6b136a43ff78c19047a9ea22804fd1ea35fb92686a0ca"
+   },
+   {
+    "class": "v3_recorder",
+    "date": "20261003",
+    "name": "recorder_1790836080_20261003.jsonl.gz",
+    "sha256": "301c2dfc5ea252b8b6898683e66a60c12f0c089e228097df29f4d3e8676d101f"
+   },
+   {
+    "class": "v3_recorder",
+    "date": "20261004",
+    "name": "recorder_1790836080_20261004.jsonl.gz",
+    "sha256": "114208dfdd6747fd13eee871af2d8d25523536e9b58c29869465c65eb0d2255e"
+   },
+   {
+    "class": "sidecar",
+    "date": "20260915",
+    "name": "venue_trades_20260915.jsonl.gz",
+    "sha256": "bad67ec772553ae4764beb11f1b58e67ebf575c57a4eed41f0e9c39be5f32af4"
+   },
+   {
+    "class": "sidecar",
+    "date": "20260916",
+    "name": "venue_trades_20260916.jsonl.gz",
+    "sha256": "bd63cb38f41d6e8d8f1b6ef6282c73bd78d2cd282549db3cb9f578a295fc7c6d"
+   },
+   {
+    "class": "sidecar",
+    "date": "20260917",
+    "name": "venue_trades_20260917.jsonl.gz",
+    "sha256": "cc68ac056e2a3c75499e36f6031cd2e968f692ca0e9ed78f69bfcc8f31c8fe8d"
+   },
+   {
+    "class": "sidecar",
+    "date": "20260918",
+    "name": "venue_trades_20260918.jsonl.gz",
+    "sha256": "500933c361800dbd75851f31e9a3a846beaeb0bc981d82f307d7ccfa92973214"
+   },
+   {
+    "class": "sidecar",
+    "date": "20260919",
+    "name": "venue_trades_20260919.jsonl.gz",
+    "sha256": "7a996fa15a3dea14f7fdc6f13fa1c3fd112fdbe20ec53d8d33506756019df129"
+   },
+   {
+    "class": "sidecar",
+    "date": "20260920",
+    "name": "venue_trades_20260920.jsonl.gz",
+    "sha256": "fb4b71b614aba181937846310f8d5a24e02e596a1c564c086ada7bbc459d552c"
+   },
+   {
+    "class": "sidecar",
+    "date": "20260921",
+    "name": "venue_trades_20260921.jsonl.gz",
+    "sha256": "c470da5678eff16fbd643f5511c73d258d5e22070df29008e845a401a757c127"
+   },
+   {
+    "class": "sidecar",
+    "date": "20260922",
+    "name": "venue_trades_20260922.jsonl.gz",
+    "sha256": "14746b7bd54b0847805e8062e862a59fb7058ba1d7c9a4aafef203da928efe94"
+   },
+   {
+    "class": "sidecar",
+    "date": "20260923",
+    "name": "venue_trades_20260923.jsonl.gz",
+    "sha256": "e9cc7efaedcda86c95fda957ac58e94804cb8ca4d5bb3d5e6e739b3fd76b2e9a"
+   },
+   {
+    "class": "sidecar",
+    "date": "20260924",
+    "name": "venue_trades_20260924.jsonl.gz",
+    "sha256": "d8091d232d94b2e63c414edd6ad3b8b060f26be8e17333c468ae93f15b4f85f3"
+   },
+   {
+    "class": "sidecar",
+    "date": "20260925",
+    "name": "venue_trades_20260925.jsonl.gz",
+    "sha256": "429629f82b5c9cd477c5efb982d06c5196a25c4dfa42b7d15b8998ed045577f0"
+   },
+   {
+    "class": "sidecar",
+    "date": "20260926",
+    "name": "venue_trades_20260926.jsonl.gz",
+    "sha256": "408fca498e60b79deafdd1633642d3437b1d0681f83258e925aad6c94b19bcc7"
+   },
+   {
+    "class": "sidecar",
+    "date": "20260927",
+    "name": "venue_trades_20260927.jsonl.gz",
+    "sha256": "d729140ff78117b927338cad3942bf2cda99895bad2d2ed81ac763eae2997749"
+   },
+   {
+    "class": "sidecar",
+    "date": "20260928",
+    "name": "venue_trades_20260928.jsonl.gz",
+    "sha256": "8e62c2c4f35c0b9c202cc5548e0f21e2a3e57303f527f51ffa08244a470e7e20"
+   },
+   {
+    "class": "sidecar",
+    "date": "20260929",
+    "name": "venue_trades_20260929.jsonl.gz",
+    "sha256": "7600df444d4205ab2569b98c2a0508d9f8b729de5924ac116fdf6868495449a0"
+   },
+   {
+    "class": "sidecar",
+    "date": "20260930",
+    "name": "venue_trades_20260930.jsonl.gz",
+    "sha256": "9a3dc14dc7b8f7caa6c92c045c7de1793bc8baf3b8fdd12074d912bc7c778296"
+   },
+   {
+    "class": "sidecar",
+    "date": "20261001",
+    "name": "venue_trades_20261001.jsonl.gz",
+    "sha256": "f22650111153dba84bace00b2fb12015d082a79e835edb6116ba8c1f68dce6c3"
+   },
+   {
+    "class": "sidecar",
+    "date": "20261002",
+    "name": "venue_trades_20261002.jsonl.gz",
+    "sha256": "340dba030b333ce4d40c020947626a2f0d6cec2a65224e7d6661e992144392d6"
+   },
+   {
+    "class": "sidecar",
+    "date": "20261003",
+    "name": "venue_trades_20261003.jsonl.gz",
+    "sha256": "842a3a8b64e3066f3b27fa61c11b05da6a61f405a4bce744d710ce0bc1f57a10"
+   },
+   {
+    "class": "sidecar",
+    "date": "20261004",
+    "name": "venue_trades_20261004.jsonl.gz",
+    "sha256": "6092de4adeb68783f1bb1efaf26800d418716118a2346f1e1411cbfcf42c0d27"
+   }
+  ],
+  "input_manifest_canonical": "c9ccf7103fed258d7e91c44f817b18251f559a43071ad3bb0e78e4c16f6191c9"
+ },
+ "plan": "QMS #93 (AGREE WITH CHANGES), operator directive 2026-10-08",
+ "pm_trade_reject_rows": 0,
+ "python": "3.12.10",
+ "sampling": {
+  "algorithm": "hash-rank simple random sampling without replacement: every frame identity (recorder basename, 1-based line number) gets the key sha256('20261008|<stream>|<basename>|<line>'); a sample is the k identities with the smallest keys among its eligible set. Streams: R (k=1000, whole frame), S (k=1000, SELL-labelled identities outside R), D-BUY and D-SELL (k=25 each, or all if fewer, ambiguous-sidecar identities outside R and S). The keys are independent of frame order, Python's RNG and its version.",
+  "eligible": {
+   "S_sell_outside_R": 159244
+  },
+  "seed": 20261008,
+  "sizes": {
+   "D": 50,
+   "D_BUY": 25,
+   "D_SELL": 25,
+   "R": 1000,
+   "S": 1000
+  },
+  "unique_transactions": 2050
+ },
+ "script_sha256": "d3cda6a6691dd3563b17640e2943cac76edebfbd68c41b4f808c1f85bac52fff",
+ "sealed_sample_path": "C:\\polybot_recorder\\task7_runs\\side_chain_check_2026-10-08\\sealed\\sample_full.csv",
+ "sealed_sample_sha256": "5a1a4dcbf836f484a4b20b0909a656526f4f76d431f979fba1de1999978bdfe3",
+ "sidecar_status": {
+  "ambiguous": 442,
+  "shared_1to1": 1225111,
+  "ws_only": 309888
+ },
+ "sidecar_status_by_side": {
+  "ambiguous|BUY": 410,
+  "ambiguous|SELL": 32,
+  "shared_1to1|BUY": 1103851,
+  "shared_1to1|SELL": 121260,
+  "ws_only|BUY": 271840,
+  "ws_only|SELL": 38048
+ }
+}

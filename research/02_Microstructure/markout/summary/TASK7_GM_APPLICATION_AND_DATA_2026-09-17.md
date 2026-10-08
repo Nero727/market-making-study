@@ -420,6 +420,91 @@ comparison. Side and leg stay separate: buying DN is not an upward BTC signal.
 The cause of BUY dominance is unestablished. Check semantics, settlement
 routes, price bands and matched/unmatched subsets; do not force balancing.
 
+### 3.5a On-chain validation of the side label (added 2026-10-08; plan QMS #93, decoder B QMS #94)
+
+**Why.** Every E1 result is signed by the WS `side` field, read as the taker's side. Until this check
+it had been compared only with Polymarket's trade API (agreement in all 1,225,111 unambiguous 1:1
+pairs), and both feeds are Polymarket's. On 2026-09-15 Opus judged chain data unnecessary for a
+market-level GM test and Dune went on hold (QMS #80); that left the sign of every result validated
+only within Polymarket. The operator challenged this on 2026-10-08, and Astra agreed the plan with
+changes at QMS #93.
+
+**Method** (`code/quality_check/task7_side_chain_check.py`; outputs in
+`outputs/quality_check/side_chain_check/`, which has a README).
+
+- **Frame.** All PM_TRADE rows of the 22 pinned v3 recorder files, after verifying the archive
+  self-pin, the input manifest and all 42 selected files' raw sha256. The frame reproduces exactly:
+  N 1,535,441; BUY 1,376,101; SELL 159,340; BUY UP/DN 713,829/662,272; SELL UP/DN 91,856/67,484;
+  every day's N, BUY and side-by-leg count; 0 normalisation differences; 0 reject rows. Applying
+  the QA's trade-API status definition to every frame row reproduces its aggregate counts exactly:
+  shared_1to1 1,225,111, ws_only 309,888,
+  ambiguous 442 (410 BUY / 32 SELL), null_tx 0. Every notification carries a settlement hash, and
+  no hash occurs twice in the frame.
+- **Samples.** Hash-rank simple random sampling: the k identities with the smallest
+  sha256('20261008|stream|basename|line'). The three samples were sealed before any receipt was
+  requested.
+  - **R:** 1,000 from the whole frame.
+  - **S:** 1,000 SELL-labelled notifications outside R.
+  - **D:** 25 BUY and 25 SELL from the ambiguous trade-API status outside R and S. D is a
+    diagnostic only.
+- **Chain data.** eth_getTransactionReceipt and the block header for each of the 2,050
+  transactions, from a public Polygon RPC: chain id 137, all 2,038 blocks at or below the finalized
+  head, and no failures. Returned hash, log membership and block hash/number were checked on every
+  receipt. The exchange code at the first and last sampled blocks is 21,037 bytes with keccak
+  `0xa08da89b…fd58401`, equal to the July audit; the second provider served the historical code
+  that the first refused.
+- **Decoders.**
+  - Decoder A decodes every V2 exchange OrderFilled and OrdersMatched event. It pairs each
+    OrdersMatched with the OrderFilled immediately before it: same emitter, order hash, owner, side,
+    token and both amounts, with the exchange as taker. That is the order in which the pinned source
+    emits them.
+  - Decoder B was written by Astra from the pinned ABI and source without importing decoder A. It
+    was run on a label-blind packet: opaque case ID, transaction and token only.
+  - The two agree on all nine compared fields in all 2,050 cases.
+- **Matching rule**, frozen before unblinding:
+  - candidates are the paired terminal groups of the recorded token;
+  - one candidate must match the raw WS size exactly in integer base units;
+  - several candidates may be separated only by an exact share amount;
+  - the recorded side is never used to choose.
+
+**Results.**
+
+| Sample | Selected | Agree | Disagree | Unresolved |
+|---|---:|---:|---:|---:|
+| R | 1,000 | 1,000 | 0 | 0 |
+| S | 1,000 | 1,000 | 0 | 0 |
+| D | 50 | 50 | 0 | 0 |
+
+- **Linkage.** Every transaction has exactly one terminal group of the recorded token. Its share
+  amount equals the WS size exactly in all 2,050 cases.
+- **Breakdowns.** R covers all 19 dates. Agreement is complete in both eras (166 pre_0920, 834
+  from_0920), both legs, and both trade-API statuses (783 shared_1to1, 217 ws_only).
+- **Bounds.** One-sided 95% Clopper–Pearson upper bounds on the mislabelled notification share:
+  - 0.30% overall (R);
+  - 0.33% for BUY labels (R's 904 buys);
+  - 0.27% for SELL labels (R's 96 sells plus S).
+
+  These use the binomial approximation to sampling without replacement. They bound notification
+  labels, not window-weighted E1 means or individual cells.
+- **Buy share.** The chain BUY share in R is 90.4% (Wilson 95% interval 88.4–92.1%); the frame's
+  89.6% lies inside.
+- **Routes in R** (descriptive): 801 groups contain a mint, 174 are direct only, 25 contain a merge;
+  decoder B's independently derived, CTF-linked route labels agree case by case in all 2,050 (96 of the 801 also contain direct fills). These counts are consistent with the BUY dominance
+  but do not establish its cause.
+- **Timing and price.** Block time minus the WS venue timestamp is 0.66–4.51 s (median 2.26 s). The
+  terminal gross amount ratio differs from the WS price by at most 0.005.
+
+**Verdict: PASS** under the rule fixed at QMS #93.
+
+**Limits.**
+- The check found no side-label disagreements in the sampled notifications; the reported bounds
+  concern the captured notification frame. It cannot detect trades the capture missed or establish
+  off-chain order-arrival priority. Coverage would need a chain-originated enumeration matched back
+  to WS in both directions, which is not done.
+- It does not explain the BUY share.
+- RPC responses are cached and hash-pinned, with internal-consistency checks. Receipt-trie proofs
+  were not verified.
+
 ### 3.6 Capture boundaries and operational qualifications
 
 Prior operational inventory reports a sidecar absence for Jul 31–Aug 11
@@ -1034,6 +1119,8 @@ One task folder, sorted into subfolders by what each file does (operator request
         shared/task7_eligibility.py                    the shared, revision-free §4 eligibility path and the one named
                                                        CONTRACT block (Ruling, QMS #85)
         quality_check/task7_quality_report.py          the §3.7 quality report (full-archive QA)
+        quality_check/task7_side_chain_check.py        the §3.5a on-chain side-label check (frame, fetch, decode,
+                                                       packet, compare, match)
         measurement/task7_gm_measurement.py            E1 revisions and statistics exactly as §4 defines them
         presentation/task7_e1_summary.py               presentation only: condenses outputs/measurement/csv into
                                                        summary/E1_SUMMARY.md
@@ -1049,10 +1136,13 @@ One task folder, sorted into subfolders by what each file does (operator request
         test_task7_qa.py                               QA counterexamples
         test_task7_stage2.py                           integration, admission and hand-counted parity fixtures
         test_task7_review_repairs.py                   independent-review counterexamples and literal expectations
+        test_task7_side_chain_check.py                 §3.5a decoder, matching-rule and interval tests
       outputs/
         README.md                                      what is in outputs/ and how to read it
         quality_check/input_manifest.json              frozen (see below); in the byte-identity gate
         quality_check/run_log.json                     QA execution log (time, versions) — not part of the byte-identity gate
+        quality_check/side_chain_check/                §3.5a on-chain side-label check: census, sealed sample, both
+                                                       decodings, comparison, result (README inside)
         quality_check/qa/                              full-archive QA: qa_YYYYMMDD.json ×19, qa_summary.csv,
                                                        session_ledger.csv, silence_windows.csv
         measurement/csv/                               deterministic E1 tables, named e1_*, excl_*, ledger_*

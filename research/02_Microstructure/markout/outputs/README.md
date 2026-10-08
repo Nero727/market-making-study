@@ -16,6 +16,8 @@ quality files are written by the scripts in `../code/`, and the approval record 
    needed when you want one specific cell; the next section explains how to read a row.
 4. **Why trades were left out** — `measurement/csv/excl_*.csv` and `measurement/csv/ledger_windows.csv`.
 5. **The data quality check** — `quality_check/`. Read it to judge how far the data can be trusted.
+   The on-chain check of the BUY/SELL labels is in `quality_check/side_chain_check/README.md`
+   (PASS: 2,050 of 2,050 sampled labels agree with the blockchain).
 6. **The approval record** — `admission/`. Bookkeeping that ties the run to the approved data; you
    do not need to read it.
 
@@ -91,6 +93,7 @@ Open the CSVs in Excel and filter the columns. To find a cell, filter `horizon`,
 | `qa/session_ledger.csv` | the four recorder sessions and their launch settings |
 | `input_manifest.json` | the list of every archive file with its fingerprint (SHA-256) and classification; the measurement reads only the files listed here |
 | `run_log.json` | when and how the check ran |
+| `side_chain_check/` | the on-chain check of the BUY/SELL labels (written by `../code/quality_check/task7_side_chain_check.py`, decoder B by Astra): a random sample of trades compared with their settlement on the blockchain. Its own README explains the files |
 
 Daily window counts overlap: a window that crosses midnight appears in two days. For the whole run, use
 `run_population_counts` in section 7 of any daily file (identical in all of them) or
@@ -102,6 +105,10 @@ Daily window counts overlap: a window that crosses midnight appears in two days.
 |---|---|
 | `admission.json` | written by `../code/admission/make_admission.py`; ties the measurement to the approved data: the 22 recorder files with their fingerprints, all 1,752 windows, the report version, and your DATA_MAP listing of 2026-10-05 |
 | `admission_bound_report_r6.md` | the exact report version `admission.json` refers to, kept so the run can be repeated |
+
+DATA_MAP.md was extended on 2026-10-08 with the on-chain side-check entry, so it no longer hashes to the version
+`admission.json` binds. That version (`97fab34b…`) is preserved outside git as
+`C:\polybot_recorder\task7_runs\admission_bound_DATA_MAP_97fab34b.md`; pass it as `--data-map` to repeat the E1 run.
 
 ## What the outputs cannot tell you
 
