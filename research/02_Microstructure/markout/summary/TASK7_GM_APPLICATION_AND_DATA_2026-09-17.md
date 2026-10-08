@@ -438,7 +438,7 @@ changes at QMS #93.
   every day's N, BUY and side-by-leg count; 0 normalisation differences; 0 reject rows. Applying
   the QA's trade-API status definition to every frame row reproduces its aggregate counts exactly:
   shared_1to1 1,225,111, ws_only 309,888,
-  ambiguous 442 (410 BUY / 32 SELL), null_tx 0. Every notification carries a settlement hash, and
+  ambiguous 442 (410 BUY / 32 SELL), null_tx 0. Every notification carries a transaction hash, and
   no hash occurs twice in the frame.
 - **Samples.** Hash-rank simple random sampling: the k identities with the smallest
   sha256('20261008|stream|basename|line'). The three samples were sealed before any receipt was
@@ -499,11 +499,109 @@ changes at QMS #93.
 **Limits.**
 - The check found no side-label disagreements in the sampled notifications; the reported bounds
   concern the captured notification frame. It cannot detect trades the capture missed or establish
-  off-chain order-arrival priority. Coverage would need a chain-originated enumeration matched back
-  to WS in both directions, which is not done.
+  off-chain order-arrival priority. Coverage needs a chain-originated enumeration matched back to WS
+  in both directions; §3.5b does this for a random sample of windows.
 - It does not explain the BUY share.
 - RPC responses are cached and hash-pinned, with internal-consistency checks. Receipt-trie proofs
   were not verified.
+
+### 3.5b Chain-originated completeness check (added 2026-10-08; design QMS #96, decoder B QMS #97)
+
+**Why.** §3.5a starts from recorded notifications and so cannot see trades the capture never delivered.
+The operator asked for a completeness check approved by Astra. Astra agreed the design with changes at
+QMS #96 (replacements A–H) and wrote the independent decoder blind at QMS #97.
+
+**Method** (`code/quality_check/task7_completeness_check.py`; outputs and README in
+`outputs/quality_check/completeness_check/`).
+
+- **Frame.** All 1,750 nominal windows wholly inside the schema-3 span (2026-09-16T10:40:27.392214Z to
+  2026-10-04T16:15:01.366316Z, from the session ledger and equal to the raw row-time extrema). E1
+  exclusions are not applied: 1,737 retained plus 13 excluded windows; the two partial boundary windows
+  lie outside. The ledger has one cid per 900-s slot with no gaps. Every cid's UP/DN pair is stable across
+  all feed_start and pm_subscribe rows.
+- **Samples.** R: 60 windows by hash rank of sha256('20261009|R|wts|cid'), 59 retained and 1 excluded,
+  17 dates. T: the 5 retained windows outside R with the most QA within-coverage sidecar-only rows. T is a
+  diagnostic only. The frame, samples and rules were sealed before enumeration; the earlier volume and
+  topic probes are disclosed in the seal.
+- **Token identity.** For all 65 windows the CTF contract's position IDs (USDC.e collateral, index sets 1
+  and 2) equal the recorder's pair, in order, at two providers.
+- **Enumeration.**
+  - Address-free eth_getLogs for V2 OrdersMatched, V1 OrdersMatched and V1 OrderFilled over the blocks
+    bracketing [wts − 120, wts + 1020] by header time.
+  - Provider A (Tenderly, at most 250 blocks per request) and provider B (drpc, at most 100). Errors and
+    caps are split, never treated as empty.
+  - The full normalized event sets are identical at both providers in all 65 windows: 1,192,294 events
+    at A, contiguous coverage, 0 failed blocks, 0 removed logs, all blocks finalized, chain id 137.
+  - Selected-token events come only from the main V2 exchange. Two other V2 emitters and five V1
+    emitters appear, none with a selected token.
+- **Decoders.** Decoder A and Astra's blind decoder B find the same 60,279 positive-share terminal groups,
+  identical in all 15 fields. Every event block hash matches its checked header.
+- **Linkage.** By (tx hash, token) only, never side, size or price.
+  - The primary cohort is groups whose header time lies in C_w = [wts + 10, wts + 890).
+  - A group with no notification anywhere in the 22 pinned files is a miss once its receipt is
+    confirmed at both providers.
+  - Reverse: notifications with venue time in C_w are looked up in the pull, else by receipt.
+
+**Results (R).**
+- **Misses.** 47,428 settled groups in the cores; 46,996 linked, 432 confirmed missing (0.91%), 0
+  ambiguous or unresolved. Window-bootstrap 95% interval 0.57–1.32% (10,000 replicates, seed 20261010).
+- **Variation across windows.** 41 of 60 windows have at least one miss; the worst has 65 of 1,221 (5.3%).
+- **Breakdowns.**
+  - Era: 2.89% before September 20 (319 of 11,021, 17 windows) and 0.31% from September 20 (113 of
+    36,407, 43 windows).
+  - Side: BUY 0.92% (387 of 41,994) and SELL 0.83% (45 of 5,434); the paired-window 95% interval for SELL
+    minus BUY is −0.45 to +0.27 percentage points.
+  - Leg: UP 0.99% and DN 0.82%.
+  - Settlement-price bands: 0.31–1.14%.
+  - Settlement-clock time left: 1.19% under 3 minutes, 0.88% for 3–8 minutes, 0.82% for 8–15 minutes.
+- **BUY share** in one chain-defined cohort: 88.54% of all settled groups, 88.53% of the linked subset
+  by chain side and 88.53% by recorded side. The linked pairs show 0 side and 0 size disagreements in
+  46,996.
+- **Timing association.** 64 of the 432 misses (15%) lie within ±30 s of a recorded ws_reconnect,
+  force_reconnect, ws_error or ws_close, or a QA genuine-book silence over 60 s. That holds for 314 of
+  47,428 settled groups (0.7%). The comparison is across clocks and shows association only.
+- **Trade API.** 350 of the 432 misses have exactly one API row with the same token; all 350 rows
+  fall within QA's WS coverage envelope, and these are exactly the API-only identities that settle in
+  the R cores. The remaining 82 misses have no API row. Of 37 further API-only identities settling in
+  the pull outside the cores, 8 settle in the nominal edge strips and 29 in the outer padding. The
+  receipts of the remaining 872 confirm settlement before the pull; their API trade times also precede
+  it. In T, 841 of 1,040 core misses have one same-token API row within QA coverage and 199 have none;
+  9 further API-only identities settle outside the core but inside the pull (8 edge, 1 outer padding),
+  and 62 settle before the pull. QA coverage is a cross-clock envelope, not continuous reception.
+- **Reverse.** Of 46,819 notifications in the cores, 46,812 settle in the pull and 7 belong to
+  transactions that failed on-chain. Both providers agree on all 7.
+- **Wider intervals.** Over the full nominal windows: 440 of 48,570. The edge strips: 8 of 1,142.
+
+**Targeted windows (T, diagnostic).** 1,040 of 10,291 settled groups were missed (10.1%), 6.4–31.1%
+per window. Reverse: 6 failed transactions and 4 notifications with no receipt at either provider.
+
+**Conclusion (QMS #96 G): OMISSIONS OBSERVED.** About 0.9% of settled trades in the sampled cores have
+no recorded notification (0.3% from September 20). The paired-window interval includes zero side
+difference; it does not establish equal capture rates. Including the missing groups raises the
+sampled BUY share by 0.0096 percentage points, leaving BUY dominance intact. Omission rates vary by
+window and era.
+
+**Relevance to E1.** In the 59 retained R windows, 430 of 46,882 settled groups are missing, spread
+over 40 windows: 319 before September 20 and 111 from that date, 386 BUY and 44 SELL, 243 UP and 187 DN.
+The BUY shares are 41,517/46,882 (88.5564%) for all groups and 41,131/46,452 (88.5452%) for the matched
+subset, identical by chain and WS side within that subset. Thus the QA exclusions do not remove
+these omissions. These are candidate affected populations, not reconstructed E1-eligible observations:
+settlement-price bands cannot assign a missing notification to its E1 baseline-midpoint band. A
+settlement-weighted omission rate does not bound changes to E1's pooled or equal-window revisions.
+All seven failed-transaction notifications in R occur in retained windows; their per-cell E1
+eligibility and influence were not measured.
+
+**Limits.**
+- This is a sample of windows, not a certificate for the archive. The rates are settlement-weighted
+  ratios on the block clock.
+- E1 was not re-estimated. Missing notifications lack their paired WS venue and receipt timestamps;
+  recorded quotes or API timestamps may still exist. Inserting events using chain or API time would
+  require a separately specified measurement. The effect of omissions and failed-transaction
+  notifications on E1 revisions was not assessed. A failed transaction does not prove that an order
+  never executed through a later transaction.
+- Bootstrap intervals are approximate and based on the sampled windows. The targeted T sample and
+  the single excluded R window support descriptive counts, not population confidence intervals.
+- Two-provider equality is not a receipt-trie proof, and shared upstream infrastructure remains possible.
 
 ### 3.6 Capture boundaries and operational qualifications
 
@@ -1121,6 +1219,8 @@ One task folder, sorted into subfolders by what each file does (operator request
         quality_check/task7_quality_report.py          the §3.7 quality report (full-archive QA)
         quality_check/task7_side_chain_check.py        the §3.5a on-chain side-label check (frame, fetch, decode,
                                                        packet, compare, match)
+        quality_check/task7_completeness_check.py      the §3.5b chain-originated completeness check (frame, fetch,
+                                                       decode, packet, compare, match, stats)
         measurement/task7_gm_measurement.py            E1 revisions and statistics exactly as §4 defines them
         presentation/task7_e1_summary.py               presentation only: condenses outputs/measurement/csv into
                                                        summary/E1_SUMMARY.md
@@ -1137,12 +1237,15 @@ One task folder, sorted into subfolders by what each file does (operator request
         test_task7_stage2.py                           integration, admission and hand-counted parity fixtures
         test_task7_review_repairs.py                   independent-review counterexamples and literal expectations
         test_task7_side_chain_check.py                 §3.5a decoder, matching-rule and interval tests
+        test_task7_completeness_check.py               §3.5b enumeration, linkage and bootstrap tests
       outputs/
         README.md                                      what is in outputs/ and how to read it
         quality_check/input_manifest.json              frozen (see below); in the byte-identity gate
         quality_check/run_log.json                     QA execution log (time, versions) — not part of the byte-identity gate
         quality_check/side_chain_check/                §3.5a on-chain side-label check: census, sealed sample, both
                                                        decodings, comparison, result (README inside)
+        quality_check/completeness_check/              §3.5b completeness check: frame seal, samples, linkage,
+                                                       misses, per-window counts, result (README inside)
         quality_check/qa/                              full-archive QA: qa_YYYYMMDD.json ×19, qa_summary.csv,
                                                        session_ledger.csv, silence_windows.csv
         measurement/csv/                               deterministic E1 tables, named e1_*, excl_*, ledger_*

@@ -1863,6 +1863,34 @@ Last updated: 2026-09-10
   root pytest runs; it is guarded in the task-7 `conftest.py` and task 1 is not edited. Pytest from
   the root: 274 passed.
 
+- 2026-10-08 — **Task-7 capture completeness checked from the chain: OMISSIONS OBSERVED (QMS #96–#98).**
+  The side check could not see trades the feed never delivered, so the operator asked for a completeness
+  check approved by Astra. Design: Astra agreed with changes (QMS #96).
+  `code/quality_check/task7_completeness_check.py` built the frame of 1,750 complete windows, with no E1
+  exclusions applied, and sealed R (60 random windows, seed 20261009) and T (5 targeted windows) before any
+  enumeration. For each window it pulled every settlement event address-free from two providers; the two
+  event sets were identical in all 65 windows, 1.19 million events. Every token pair was checked against
+  the CTF contract. Opus's decoder and Astra's blind decoder (QMS #97) agree on all 60,279 settlement groups
+  of our tokens. Each settlement was linked to the recording by transaction and token only, and every miss
+  was confirmed by receipts from both providers.
+  - **Result:** in R's cores, 432 of 47,428 settled trades have no recorded notification (0.91%;
+    window-bootstrap 0.57–1.32%). That is 2.89% before September 20 and 0.31% from that date; BUY 0.92% and
+    SELL 0.83%.
+  - **BUY share:** 88.54% of all settled trades against 88.53% of the recorded ones (+0.0096 points).
+  - **Recorded trades:** 0 side or size disagreements among the 46,996 linked pairs. 7 of 46,819 recorded
+    notifications in the cores belong to transactions that failed on-chain.
+  - **T:** 10.1% missed.
+  - **Review:** Astra's result review (QMS #98) reproduced every count independently and approved with 29
+    exact edits, all applied. The edits removed overclaims about the BUY share and side selectivity, named
+    all timing event types, split the non-core trade-API records into edge and padding, nulled the intervals
+    for T and the single-window subgroup, fixed a window count, and added a beyond-padding test. The comparison,
+    linkage and statistics were regenerated from the cache and match Astra's expected outputs.
+  - **E1 was not re-estimated:** missing trades lack the paired WS timestamps, and E1 stays notification-level.
+  - **Where things are:** paper section 4 and shortcomings, report §3.5b, and
+    `outputs/quality_check/completeness_check/` (README). The raw pulls are outside git under
+    `C:\polybot_recorder\task7_runs\`. DATA_MAP gained a narrow entry. Pytest from the root:
+    291 passed.
+
 ## Current checkpoint
 
 Reported milestone (2026-08-04): everything up to Chapter 11 of Larry Harris's

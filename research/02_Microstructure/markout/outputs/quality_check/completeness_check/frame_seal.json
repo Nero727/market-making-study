@@ -1,0 +1,316 @@
+{
+ "files_verified": [
+  {
+   "class": "v3_recorder",
+   "date": "20260916",
+   "name": "recorder_1789555227_20260916.jsonl.gz",
+   "sha256": "9607b1a35cb33e4c9accca26d8f0826e5d98db7c501d6ede4ef49a5b333681de"
+  },
+  {
+   "class": "v3_recorder",
+   "date": "20260917",
+   "name": "recorder_1789555227_20260917.jsonl.gz",
+   "sha256": "8a28540c4f0960ad2c8fd465a9533d2acd24d37d3a2720d49b3bedc313a08777"
+  },
+  {
+   "class": "v3_recorder",
+   "date": "20260918",
+   "name": "recorder_1789555227_20260918.jsonl.gz",
+   "sha256": "d2d33cabd4f220f99dba74c378f492d28fb09bcc2b0900d144192b78edd6c57a"
+  },
+  {
+   "class": "v3_recorder",
+   "date": "20260919",
+   "name": "recorder_1789555227_20260919.jsonl.gz",
+   "sha256": "cc06218740474fba4e9368e93a3248d31a39bcc9b36b9b2acccc7a45a5e8e8bc"
+  },
+  {
+   "class": "v3_recorder",
+   "date": "20260920",
+   "name": "recorder_1789555227_20260920.jsonl.gz",
+   "sha256": "1f2f752d92c345a1fd79f807835e627eadc42c4dda6c6d075989a38f5ea11698"
+  },
+  {
+   "class": "v3_recorder",
+   "date": "20260921",
+   "name": "recorder_1789555227_20260921.jsonl.gz",
+   "sha256": "771d95d79f0ebba2d09aa98edabfc9114c7114430f76129ab16832fb39443235"
+  },
+  {
+   "class": "v3_recorder",
+   "date": "20260922",
+   "name": "recorder_1789555227_20260922.jsonl.gz",
+   "sha256": "cf10d911a7349e2a2977b652d65b63811d7bc4f87874369b0d05c1d1a2ce3fc9"
+  },
+  {
+   "class": "v3_recorder",
+   "date": "20260923",
+   "name": "recorder_1789555227_20260923.jsonl.gz",
+   "sha256": "906bc57020cc02e1f6f919e580f53391c143d66eb6dafe456a81e73766f03fa1"
+  },
+  {
+   "class": "v3_recorder",
+   "date": "20260923",
+   "name": "recorder_1790145009_20260923.jsonl.gz",
+   "sha256": "7bae22a9d7c1f6c6bd865cb3f402b7dc206388f100869def02d1c42e3e27b362"
+  },
+  {
+   "class": "v3_recorder",
+   "date": "20260924",
+   "name": "recorder_1790145009_20260924.jsonl.gz",
+   "sha256": "2e9da308247fb05cd9841b4df365ee22e6f533ed5ed73e27181de3dafdcf7f8f"
+  },
+  {
+   "class": "v3_recorder",
+   "date": "20260925",
+   "name": "recorder_1790145009_20260925.jsonl.gz",
+   "sha256": "5471c40c7d8bea3889106621936de421816956583d8c24a81b30181b075162eb"
+  },
+  {
+   "class": "v3_recorder",
+   "date": "20260925",
+   "name": "recorder_1790317101_20260925.jsonl.gz",
+   "sha256": "595d3228fc4acc1cd253e1eeb92aea7366c9cce14d707ff1d3963b427f2671db"
+  },
+  {
+   "class": "v3_recorder",
+   "date": "20260926",
+   "name": "recorder_1790317101_20260926.jsonl.gz",
+   "sha256": "170b42e1d9df4aa52350965ca5ca83acd11afe0f72e2ebf585d9629b6732f9ab"
+  },
+  {
+   "class": "v3_recorder",
+   "date": "20260927",
+   "name": "recorder_1790317101_20260927.jsonl.gz",
+   "sha256": "468b69a408f76d8576e7f5d08a0f5144d7d9168e98bada043547f4f66fde49ff"
+  },
+  {
+   "class": "v3_recorder",
+   "date": "20260928",
+   "name": "recorder_1790317101_20260928.jsonl.gz",
+   "sha256": "e9be808a6074b1a6e31b4b76a7617f26df9ef2036e5eb5ee6f5f5cf6c28e9c0a"
+  },
+  {
+   "class": "v3_recorder",
+   "date": "20260929",
+   "name": "recorder_1790317101_20260929.jsonl.gz",
+   "sha256": "66bc8889142ae8cc9ba0f15a6c5e4aa5b52f8d8db5b5c8960a4e845d16a24d64"
+  },
+  {
+   "class": "v3_recorder",
+   "date": "20260930",
+   "name": "recorder_1790317101_20260930.jsonl.gz",
+   "sha256": "65cb07e41abd84cebf08f49b203139b163b8b8961e2809e29d38156cb39ae131"
+  },
+  {
+   "class": "v3_recorder",
+   "date": "20261001",
+   "name": "recorder_1790317101_20261001.jsonl.gz",
+   "sha256": "f6e04bbb7c4041bb75ad6d578194312e1dabea5f3f8df325d40dc03adb9a8c8b"
+  },
+  {
+   "class": "v3_recorder",
+   "date": "20261001",
+   "name": "recorder_1790836080_20261001.jsonl.gz",
+   "sha256": "818d1855f4344dda5d8b5e32f091858d13fb61ab27212eb4113c3f30c7a3d411"
+  },
+  {
+   "class": "v3_recorder",
+   "date": "20261002",
+   "name": "recorder_1790836080_20261002.jsonl.gz",
+   "sha256": "8853929af7cfca4011d6b136a43ff78c19047a9ea22804fd1ea35fb92686a0ca"
+  },
+  {
+   "class": "v3_recorder",
+   "date": "20261003",
+   "name": "recorder_1790836080_20261003.jsonl.gz",
+   "sha256": "301c2dfc5ea252b8b6898683e66a60c12f0c089e228097df29f4d3e8676d101f"
+  },
+  {
+   "class": "v3_recorder",
+   "date": "20261004",
+   "name": "recorder_1790836080_20261004.jsonl.gz",
+   "sha256": "114208dfdd6747fd13eee871af2d8d25523536e9b58c29869465c65eb0d2255e"
+  },
+  {
+   "class": "sidecar",
+   "date": "20260915",
+   "name": "venue_trades_20260915.jsonl.gz",
+   "sha256": "bad67ec772553ae4764beb11f1b58e67ebf575c57a4eed41f0e9c39be5f32af4"
+  },
+  {
+   "class": "sidecar",
+   "date": "20260916",
+   "name": "venue_trades_20260916.jsonl.gz",
+   "sha256": "bd63cb38f41d6e8d8f1b6ef6282c73bd78d2cd282549db3cb9f578a295fc7c6d"
+  },
+  {
+   "class": "sidecar",
+   "date": "20260917",
+   "name": "venue_trades_20260917.jsonl.gz",
+   "sha256": "cc68ac056e2a3c75499e36f6031cd2e968f692ca0e9ed78f69bfcc8f31c8fe8d"
+  },
+  {
+   "class": "sidecar",
+   "date": "20260918",
+   "name": "venue_trades_20260918.jsonl.gz",
+   "sha256": "500933c361800dbd75851f31e9a3a846beaeb0bc981d82f307d7ccfa92973214"
+  },
+  {
+   "class": "sidecar",
+   "date": "20260919",
+   "name": "venue_trades_20260919.jsonl.gz",
+   "sha256": "7a996fa15a3dea14f7fdc6f13fa1c3fd112fdbe20ec53d8d33506756019df129"
+  },
+  {
+   "class": "sidecar",
+   "date": "20260920",
+   "name": "venue_trades_20260920.jsonl.gz",
+   "sha256": "fb4b71b614aba181937846310f8d5a24e02e596a1c564c086ada7bbc459d552c"
+  },
+  {
+   "class": "sidecar",
+   "date": "20260921",
+   "name": "venue_trades_20260921.jsonl.gz",
+   "sha256": "c470da5678eff16fbd643f5511c73d258d5e22070df29008e845a401a757c127"
+  },
+  {
+   "class": "sidecar",
+   "date": "20260922",
+   "name": "venue_trades_20260922.jsonl.gz",
+   "sha256": "14746b7bd54b0847805e8062e862a59fb7058ba1d7c9a4aafef203da928efe94"
+  },
+  {
+   "class": "sidecar",
+   "date": "20260923",
+   "name": "venue_trades_20260923.jsonl.gz",
+   "sha256": "e9cc7efaedcda86c95fda957ac58e94804cb8ca4d5bb3d5e6e739b3fd76b2e9a"
+  },
+  {
+   "class": "sidecar",
+   "date": "20260924",
+   "name": "venue_trades_20260924.jsonl.gz",
+   "sha256": "d8091d232d94b2e63c414edd6ad3b8b060f26be8e17333c468ae93f15b4f85f3"
+  },
+  {
+   "class": "sidecar",
+   "date": "20260925",
+   "name": "venue_trades_20260925.jsonl.gz",
+   "sha256": "429629f82b5c9cd477c5efb982d06c5196a25c4dfa42b7d15b8998ed045577f0"
+  },
+  {
+   "class": "sidecar",
+   "date": "20260926",
+   "name": "venue_trades_20260926.jsonl.gz",
+   "sha256": "408fca498e60b79deafdd1633642d3437b1d0681f83258e925aad6c94b19bcc7"
+  },
+  {
+   "class": "sidecar",
+   "date": "20260927",
+   "name": "venue_trades_20260927.jsonl.gz",
+   "sha256": "d729140ff78117b927338cad3942bf2cda99895bad2d2ed81ac763eae2997749"
+  },
+  {
+   "class": "sidecar",
+   "date": "20260928",
+   "name": "venue_trades_20260928.jsonl.gz",
+   "sha256": "8e62c2c4f35c0b9c202cc5548e0f21e2a3e57303f527f51ffa08244a470e7e20"
+  },
+  {
+   "class": "sidecar",
+   "date": "20260929",
+   "name": "venue_trades_20260929.jsonl.gz",
+   "sha256": "7600df444d4205ab2569b98c2a0508d9f8b729de5924ac116fdf6868495449a0"
+  },
+  {
+   "class": "sidecar",
+   "date": "20260930",
+   "name": "venue_trades_20260930.jsonl.gz",
+   "sha256": "9a3dc14dc7b8f7caa6c92c045c7de1793bc8baf3b8fdd12074d912bc7c778296"
+  },
+  {
+   "class": "sidecar",
+   "date": "20261001",
+   "name": "venue_trades_20261001.jsonl.gz",
+   "sha256": "f22650111153dba84bace00b2fb12015d082a79e835edb6116ba8c1f68dce6c3"
+  },
+  {
+   "class": "sidecar",
+   "date": "20261002",
+   "name": "venue_trades_20261002.jsonl.gz",
+   "sha256": "340dba030b333ce4d40c020947626a2f0d6cec2a65224e7d6661e992144392d6"
+  },
+  {
+   "class": "sidecar",
+   "date": "20261003",
+   "name": "venue_trades_20261003.jsonl.gz",
+   "sha256": "842a3a8b64e3066f3b27fa61c11b05da6a61f405a4bce744d710ce0bc1f57a10"
+  },
+  {
+   "class": "sidecar",
+   "date": "20261004",
+   "name": "venue_trades_20261004.jsonl.gz",
+   "sha256": "6092de4adeb68783f1bb1efaf26800d418716118a2346f1e1411cbfcf42c0d27"
+  }
+ ],
+ "frame": {
+  "excluded": 13,
+  "grid": "one cid per 900-s slot, no gaps",
+  "outside_span": [
+   {
+    "cid": "0x5be4f3f365fa3b6a4e0bc80f901d0421fd9817e4c4409537697d7df16982bcfe",
+    "wts": 1789554600
+   },
+   {
+    "cid": "0x57452674c845ea92027fe9186d8dcc0bf1cef290d81e1973f36359860bc75a04",
+    "wts": 1791130500
+   }
+  ],
+  "retained": 1737,
+  "windows": 1750
+ },
+ "frame_sha256": "536d1b406882bdfc710ad26466bf4ccb0a54eac4975aebba2226b766328d0655",
+ "generated_utc": "2026-10-08T10:51:28.085333Z",
+ "plan": "QMS #96 AGREE WITH CHANGES",
+ "python": "3.12.10",
+ "rules": {
+  "R_selection": "sha256('20261009|R|<wts>|<cid>') hex, ascending; ties by (wts, cid); first 60",
+  "T_selection": "retained windows outside R, by QA sc_only_within_ws_coverage rows descending, ties (wts, cid); first 5",
+  "bootstrap": {
+   "replicates": 10000,
+   "seed": 20261010,
+   "unit": "window"
+  },
+  "chunks": {
+   "A": 250,
+   "B": 100
+  },
+  "core_interval": "C_w = [wts + 10, wts + 890), half-open, by checked block timestamp (QMS #96 D)",
+  "earlier_chain_requests": "2026-10-08, before the frame was sealed: eth_getLogs probes of blocks 94,000,000-94,000,249 and 94,500,000-94,500,024 (volume, range limits, topic-only support across public endpoints) and one eth_call pair on the CTF contract for window 1790380800; none selected or examined a sampled window.",
+  "linkage": "(asset ledger, cid, tx hash, token); never side, size or price",
+  "nominal_interval": "[wts, wts + 900), with edge strips [wts, wts+10) and [wts+890, wts+900) reported separately",
+  "providers": {
+   "A": "https://polygon.gateway.tenderly.co",
+   "B": [
+    "https://polygon.drpc.org",
+    "https://rpc-mainnet.matic.quiknode.pro",
+    "https://polygon-mainnet.gateway.tatum.io"
+   ]
+  },
+  "pull_interval": "blocks bracketing [wts - 120, wts + 1020] by header time (retrieval context, not a lag bound)",
+  "topics": [
+   "0x174b3811690657c217184f89418266767c87e4805d09680c39fc9c031c0cab7c",
+   "0x63bf4d16b7fa898ef4c4b2b6d90fd201e9c56313b65638af6088d149d2ce956c",
+   "0xd0a08e8c493f9c94f29311604c9de1b4e8c8d4c06bd0c789af57f2d65bfec0f6"
+  ]
+ },
+ "sample_sha256": "abe5a24fed8b1693edb6aecfcc9f52d10a3f1ad65845b16588641338ba0e4dd6",
+ "script_sha256": "b9a55b721b423aec48ef319d4a7832476234556b5a52c428ae9880f89d60d440",
+ "span": {
+  "end": "2026-10-04T16:15:01.366316Z",
+  "raw_tmax": 1791130501.3663156,
+  "raw_tmin": 1789555227.3922138,
+  "start": "2026-09-16T10:40:27.392214Z"
+ },
+ "token_mapping_problems": {}
+}

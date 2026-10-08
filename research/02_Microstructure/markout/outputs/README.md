@@ -17,7 +17,8 @@ quality files are written by the scripts in `../code/`, and the approval record 
 4. **Why trades were left out** — `measurement/csv/excl_*.csv` and `measurement/csv/ledger_windows.csv`.
 5. **The data quality check** — `quality_check/`. Read it to judge how far the data can be trusted.
    The on-chain check of the BUY/SELL labels is in `quality_check/side_chain_check/README.md`
-   (PASS: 2,050 of 2,050 sampled labels agree with the blockchain).
+   (PASS: 2,050 of 2,050 sampled labels agree with the blockchain). Whether the recording missed trades
+   is in `quality_check/completeness_check/README.md` (0.91% of settled trades in 60 random windows).
 6. **The approval record** — `admission/`. Bookkeeping that ties the run to the approved data; you
    do not need to read it.
 
@@ -94,6 +95,7 @@ Open the CSVs in Excel and filter the columns. To find a cell, filter `horizon`,
 | `input_manifest.json` | the list of every archive file with its fingerprint (SHA-256) and classification; the measurement reads only the files listed here |
 | `run_log.json` | when and how the check ran |
 | `side_chain_check/` | the on-chain check of the BUY/SELL labels (written by `../code/quality_check/task7_side_chain_check.py`, decoder B by Astra): a random sample of trades compared with their settlement on the blockchain. Its own README explains the files |
+| `completeness_check/` | the chain-originated check for trades missing from the recording (written by `../code/quality_check/task7_completeness_check.py`, decoder B by Astra): 60 random windows, every settlement looked up in the recording. Its own README explains the files |
 
 Daily window counts overlap: a window that crosses midnight appears in two days. For the whole run, use
 `run_population_counts` in section 7 of any daily file (identical in all of them) or
