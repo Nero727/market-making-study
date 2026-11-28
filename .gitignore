@@ -41,3 +41,16 @@ desktop.ini
 
 # Personal operator notes - never committed.
 /OVERVIEW.md
+
+# Raw trade samples of the task-7 checks - kept locally, never published (2026-11-28).
+research/02_Microstructure/markout/outputs/quality_check/side_chain_check/blind_cases.json
+research/02_Microstructure/markout/outputs/quality_check/side_chain_check/cases.csv
+research/02_Microstructure/markout/outputs/quality_check/side_chain_check/decoded_A.json
+research/02_Microstructure/markout/outputs/quality_check/side_chain_check/decoded_B.json
+research/02_Microstructure/markout/outputs/quality_check/side_chain_check/sample_full.csv
+research/02_Microstructure/markout/outputs/quality_check/side_chain_check/fetch_manifest.json
+research/02_Microstructure/markout/outputs/quality_check/completeness_check/linkage.json.gz
+research/02_Microstructure/markout/outputs/quality_check/completeness_check/reverse.json.gz
+research/02_Microstructure/markout/outputs/quality_check/completeness_check/absences.csv
+research/02_Microstructure/markout/outputs/quality_check/completeness_check/sample.json
+research/02_Microstructure/markout/outputs/quality_check/completeness_check/sidecar_diagnostic.json

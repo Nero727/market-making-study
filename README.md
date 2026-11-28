@@ -1,4 +1,4 @@
-# Quant Market Making Study
+# Market Making Study
 
 A structured reading, research, and engineering programme for learning market microstructure and building a defensible prediction-market market-making portfolio.
 
